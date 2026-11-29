@@ -327,7 +327,7 @@ async function renderCurrentReport(tab, version) {
   details.append(summary, scroll);
   panel.replaceChildren(details);
   panel.hidden = false;
-  const failure = matching.find(run => run.mode === latest.mode && run.state !== "OK" && Date.parse(run.synced_at) > Date.parse(latest.synced_at));
+  const failure = matching.find(run => run.state !== "OK" && Date.parse(run.synced_at) > Date.parse(latest.synced_at));
   const reconciled = result.data.every(entry => entry.payload?.verification !== "SOURCE_EXPORT_UNRECONCILED");
   const previewLimited = result.data.some(entry => entry.payload?.coverage === "VISIBLE_ROWS_ONLY");
   const sourceNote = previewLimited ? "تصدير Windsor.ai ⸱ التغطية حسب الصفوف المتاحة ⸱ لم تُطابق الأرقام مع منصة الإعلانات بعد ⸱ " :
@@ -335,7 +335,7 @@ async function renderCurrentReport(tab, version) {
   el("source").textContent = sourceNote + (latest.mode === "AUTOMATIC" ? "مزامنة تلقائية" : "استيراد تقارير") +
     " ⸱ " + latest.coverage_from + " – " + latest.coverage_through +
     " ⸱ آخر تحديث " + date.format(new Date(latest.synced_at)) +
-    (failure ? " ⸱ تعذر التحديث الأخير" : "") + " ⸱ المقاييس بعملة المصدر";
+    (failure ? " ⸱ تعذر التحديث الأخير في " + date.format(new Date(failure.synced_at)) : "") + " ⸱ المقاييس بعملة المصدر";
   return reportModel;
 }
 
