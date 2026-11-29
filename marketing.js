@@ -192,8 +192,75 @@
     if (config.tiktokPixelId) dispatch('TikTok', () => initializeTikTok(config.tiktokPixelId));
   }
 
+  // First-party analytics uses the existing analytics consent and route hooks.
+  const collectorEndpoint = 'https://ihxhdvyzyonphrrufhdw.supabase.co/functions/v1/safwat-v2-ingest';
+  const collectorRoutes = new Set(['/', '/works', '/apartments', '/buildings', '/properties',
+    '/properties/king-fahd-building', '/properties/mb-246', '/villas/ranouna-200',
+    '/tours', '/about', '/contact', '/privacy']);
+  const collectorProperties = new Set(['/properties', '/properties/king-fahd-building',
+    '/properties/mb-246', '/villas/ranouna-200']);
+  const sourceUrl = new URL(landingUrl);
+  const sourceParams = sourceUrl.searchParams;
+  const collectorQa = sourceUrl.origin === 'https://safwatalengaz.com' && sourceParams.get('safwat_measurement_qa') === '1';
+  const campaignSource = (() => {
+    const source = sourceParams.get('utm_source')?.toLowerCase();
+    if (['google', 'snapchat', 'tiktok'].includes(source)) return source;
+    if (sourceParams.has('gclid') || sourceParams.has('gbraid') || sourceParams.has('wbraid')) return 'google';
+    if (sourceParams.has('ttclid')) return 'tiktok';
+    if (sourceParams.has('ScCid') || sourceParams.has('sccid')) return 'snapchat';
+    return source || document.referrer ? 'other' : 'direct';
+  })();
+  let collectorPage;
+  let collectorStarted = false;
+
+  function collectIndependent(types, path) {
+    if (!collectorQa || !analyticsAllowed() || !entranceOpened || !collectorRoutes.has(path) || !crypto.randomUUID) return false;
+    const timestamp = new Date().toISOString();
+    const body = types.map((type) => ({
+      event_id: crypto.randomUUID(),
+      event_type: type,
+      event_timestamp: timestamp,
+      page_path: path,
+      campaign_source: campaignSource,
+      utm_source: ['google', 'snapchat', 'tiktok'].includes(campaignSource) ? campaignSource : null,
+      utm_medium: ['cpc', 'ppc', 'paid_search', 'paid_social', 'social', 'organic', 'referral'].includes(sourceParams.get('utm_medium')) ? sourceParams.get('utm_medium') : null,
+      utm_campaign: ['king-fahd', 'king-fahd-search', 'ranouna', 'al-salam'].includes(sourceParams.get('utm_campaign')) ? sourceParams.get('utm_campaign') : null,
+      utm_content: ['video', 'walkthrough', 'photo', 'whatsapp', 'search'].includes(sourceParams.get('utm_content')) ? sourceParams.get('utm_content') : null,
+      consent_state: 'allow',
+      test_event_flag: true,
+    }));
+    void fetch(collectorEndpoint, {
+      method: 'POST', headers: {'Content-Type': 'text/plain;charset=UTF-8'},
+      credentials: 'omit', referrerPolicy: 'no-referrer', keepalive: true, body: JSON.stringify(body),
+    }).catch(() => {});
+    return true;
+  }
+
+  function collectIndependentPage() {
+    if (collectorPage === currentPage) return;
+    const types = ['website_page_view'];
+    if (!collectorStarted) types.unshift('landing_page_view');
+    if (collectorProperties.has(currentPage)) types.push('property_page_view', 'property_details_view');
+    if (collectIndependent(types, currentPage)) {
+      collectorPage = currentPage;
+      collectorStarted = true;
+    }
+  }
+
+  if (collectorQa) {
+    // Flutter mounts native video elements dynamically and may retarget media events.
+    const recordedVideos = new WeakSet();
+    setInterval(() => {
+      for (const video of document.querySelectorAll('video')) {
+        if (video.paused || video.currentTime <= 0 || recordedVideos.has(video)) continue;
+        if (collectIndependent(['video_play'], currentPage)) recordedVideos.add(video);
+      }
+    }, 150);
+  }
+
   function sendPage() {
     if (!entranceOpened || !currentPage) return;
+    collectIndependentPage();
     if (analyticsAllowed() && lastAnalyticsPage !== currentPage) {
       lastAnalyticsPage = currentPage;
       sendAnalytics('page_view');
@@ -265,6 +332,7 @@
     },
     contact(channel) {
       if (!entranceOpened || (channel !== 'phone' && channel !== 'whatsapp')) return;
+      collectIndependent([channel === 'phone' ? 'phone_button_click' : 'whatsapp_button_click'], currentPage);
       const fullMeasurement = allowed();
       if (!fullMeasurement && !googleLimited()) return;
       if (fullMeasurement) initialize();
