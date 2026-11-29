@@ -45,7 +45,7 @@ function startRealtime() {
     event: "INSERT",
     schema: "safwat_measurement",
     table: "events",
-    filter: "test_event_flag=eq." + (el("testing").value === "yes")
+    filter: "test_event_flag=eq." + websiteFilters.includeTest
   }, () => { if (realtime === channel) void refreshLive(); }).subscribe((state) => {
     if (realtime !== channel) return;
     subscribed = state === "SUBSCRIBED";
@@ -411,7 +411,7 @@ function websiteChart(title, rows, description) {
 
 const dayLength = 86400000;
 const riyadhDay = new Intl.DateTimeFormat("sv-SE", {timeZone:"Asia/Riyadh", year:"numeric",month:"2-digit",day:"2-digit"});
-let websitePeriod = {mode:"7"};
+let websiteFilters = {mode:"7",includeTest:false,property:null,source:null};
 
 function dateBounds(period, now) {
   if (period.mode === "7" || period.mode === "30") return [new Date(now - Number(period.mode) * dayLength), now];
@@ -420,7 +420,8 @@ function dateBounds(period, now) {
   const start = new Date(first + "T00:00:00+03:00");
   const end = new Date(new Date(last + "T00:00:00+03:00").getTime() + dayLength);
   if (!(end > start && start <= now && end - start <= 32 * dayLength)) return null;
-  return [start, end < now ? end : now];
+  const through = end < now ? end : now;
+  return through > start ? [start, through] : null;
 }
 
 function updateDateFields() {
@@ -444,13 +445,16 @@ async function refreshLive() {
   const version = generation;
   const request = ++liveRequest;
   const now = new Date();
-  const [from, through] = dateBounds(websitePeriod, now);
+  const filters = websiteFilters;
+  const bounds = dateBounds(filters, now);
+  if (!bounds) return;
+  const [from, through] = bounds;
   const { data, error } = await client.rpc("safwat_v2_live", {
     from_time: from.toISOString(),
     through_time: through.toISOString(),
-    include_test: el("testing").value === "yes",
-    property_filter: el("property").value || null,
-    source_filter: el("traffic").value || null
+    include_test: filters.includeTest,
+    property_filter: filters.property,
+    source_filter: filters.source
   });
   if (version !== generation || request !== liveRequest || activeTab !== "website") return;
   if (error || !data) {
@@ -461,7 +465,7 @@ async function refreshLive() {
   options("property", data.options.properties);
   for (const item of el("property").options) if (item.value) item.textContent = propertyName(item.value);
 
-  el("freshness").textContent = (el("testing").value === "yes" ? "بيانات الاختبار" : "بيانات الإنتاج") + (subscribed ? " ⸱ تحديث مباشر" : " ⸱ تحديث دوري كل 30 ثانية") + " ⸱ آخر قراءة " + date.format(new Date(data.server_time));
+  el("freshness").textContent = (filters.includeTest ? "بيانات الاختبار" : "بيانات الإنتاج") + (subscribed ? " ⸱ تحديث مباشر" : " ⸱ تحديث دوري كل 30 ثانية") + " ⸱ آخر قراءة " + date.format(new Date(data.server_time));
   el("counts").replaceChildren(...Object.entries(metrics).map(([key, label]) => {
     const card = document.createElement("article");
     card.className = key === "website_page_view" ? "card primary" : "card";
@@ -619,7 +623,8 @@ el("filters").onsubmit = (event) => {
     return;
   }
   warning.hidden = true;
-  websitePeriod = period;
+  websiteFilters = {...period,includeTest:el("testing").value === "yes",
+    property:el("property").value || null,source:el("traffic").value || null};
   stopRealtime();
   startRealtime();
   refreshLive();
