@@ -59,28 +59,6 @@
 @media(max-width:620px){#dashboard nav,#breakdown{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:390px){#breakdown{grid-template-columns:1fr}}
 
-
-#website{background:#edf1f4;color:#172737;--line:#dce3e9;color-scheme:light;overflow:hidden}
-#website h1{color:#172737;margin-bottom:.4rem}
-#website #freshness{color:#526479;margin:.7rem 0}
-#website .card,#website .website-chart,#website #filters{background:#fff;border:1px solid #e1e6eb;border-radius:18px;box-shadow:0 2px 5px #21384a08}
-#website #filters{padding:.35rem .85rem;align-items:center}
-#website select{background:#f5f7f8;color:#25394b;border:1px solid #dbe2e7;padding:.55rem}
-#website .card{min-height:95px}
-#website .card span,#website .chart-empty{color:#526479}
-#website .card b{color:#16354a}
-#website .card:nth-child(3n) b{color:#077d72}
-#website .card:nth-child(4n) b{color:#88631e}
-#website .website-chart meter::-webkit-meter-optimum-value{background:#23445a}
-#website .event-panel{margin-top:1rem}
-#website .event-head{display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap}
-#website .event-head label{display:flex;align-items:center;margin:0}
-#website .event-head select{width:auto;min-width:105px}
-#website .scroll table{min-width:0;table-layout:fixed;font-size:.91rem}
-#website th,#website td{overflow-wrap:anywhere;padding:.65rem .35rem}
-#website thead{background:#f2f5f7}
-#website .event-source-badge{display:inline-block;background:#e5edf3;border-radius:8px;padding:.15rem .42rem}
-#landing-pages details{border-top:1px solid #e4e9ed;padding:.55rem 0}
-#landing-pages summary{cursor:pointer;font-weight:600}
-#landing-pages li{display:block}
-@media(max-width:520px){#website .cards{grid-template-columns:repeat(2,minmax(0,1fr))}#website .scroll table{font-size:.75rem}#website th,#website td{padding:.48rem .22rem}}
+#journeys summary{cursor:pointer;overflow-wrap:anywhere;color:#f0cc83;padding-block:.35rem}
+#journeys ol{display:block;padding-inline-start:1.7rem}
+#journeys li{display:list-item;color:#a3b2c5;overflow-wrap:anywhere}

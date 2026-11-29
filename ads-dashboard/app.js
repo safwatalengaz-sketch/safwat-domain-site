@@ -65,7 +65,7 @@ function clearReports() {
   el("report").replaceChildren();
   el("current-report").replaceChildren();
   el("current-report").hidden = true;
-  for (const id of ["counts", "breakdown", "events", "landing-pages"]) el(id).replaceChildren();
+  for (const id of ["counts", "breakdown", "events", "journeys"]) el(id).replaceChildren();
   el("dashboard").hidden = true;
 }
 
@@ -228,7 +228,7 @@ async function selectTab(tab) {
 }
 
 const number = new Intl.NumberFormat("ar-SA");
-const date = new Intl.DateTimeFormat("ar-SA-u-ca-gregory", { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Riyadh" });
+const date = new Intl.DateTimeFormat("ar-SA", { dateStyle: "short", timeStyle: "short", timeZone: "Asia/Riyadh" });
 const metrics = {
   landing_page_view: "مشاهدات صفحات الهبوط",
   property_details_view: "تفاصيل العقارات",
@@ -383,12 +383,12 @@ async function refreshLive() {
   });
   if (version !== generation || request !== liveRequest || activeTab !== "website") return;
   if (error || !data) {
-    for (const id of ["counts", "breakdown", "events", "landing-pages"]) el(id).replaceChildren();
+    for (const id of ["counts", "breakdown", "events", "journeys"]) el(id).replaceChildren();
     el("freshness").textContent = "تعذر تحديث قياس الموقع.";
     return;
   }
   options("property", data.options.properties);
-
+  if (!el("traffic").value) options("traffic", [...new Set(data.sources.map((item) => item.label).filter(Boolean))]);
   el("freshness").textContent = (el("testing").value === "yes" ? "بيانات الاختبار" : "بيانات الإنتاج") + (subscribed ? " ⸱ تحديث مباشر" : " ⸱ تحديث دوري كل 30 ثانية") + " ⸱ آخر قراءة " + date.format(new Date(data.server_time));
   el("counts").replaceChildren(...Object.entries(metrics).map(([key, label]) => {
     const card = document.createElement("article");
@@ -407,93 +407,47 @@ async function refreshLive() {
     websiteChart("توزيع زيارات العقارات", data.properties),
     websiteChart("مصادر الهبوط", data.sources)
   );
-  renderLandingPages(data.stream);
-  el("event-source").onchange = () => renderWebsiteHistory(data.stream);
-  renderWebsiteHistory(data.stream);
-}
-
-const sourceNames = {google:"جوجل",snapchat:"سناب شات",tiktok:"تيك توك",direct:"مباشر",other:"أخرى"};
-const pageNames = {"/":"الرئيسية","/works":"أعمالنا","/apartments":"الشقق","/buildings":"العمائر",
-  "/properties":"العقارات","/properties/king-fahd-building":"عمارة حي الملك فهد",
-  "/properties/mb-246":"عقار السلام","/villas/ranouna-200":"فيلا الرانوناء",
-  "/tours":"الجولات","/about":"عن صفوة الإنجاز","/contact":"التواصل","/privacy":"الخصوصية"};
-const eventNames = {
-  landing_page_view:"هبوط", website_page_view:"مشاهدة صفحة", property_page_view:"مشاهدة عقار",
-  property_detail_view:"عرض تفاصيل العقار", property_details_view:"عرض تفاصيل العقار",
-  whatsapp_button_click:"نقرة واتساب", phone_button_click:"نقرة اتصال", other_contact_click:"نقرة تواصل",
-  video_play:"تشغيل فيديو"
-};
-const eventName = (type) => eventNames[type] ?? metrics[type] ?? "حدث موقع";
-function normalizedPagePath(path) {
-  return (path ?? "").split(/[?#]/)[0].replace(/^\/safwat-property-site(?=\/|$)/, "").replace(/\/+$/, "") || "/";
-}
-const pageName = (path) => path ? (pageNames[normalizedPagePath(path)] ?? "صفحة أخرى") : "غير محددة";
-
-function groupEvents(events, key) {
-  const groups = new Map();
-  for (const event of events) {
-    const value = key(event);
-    if (!groups.has(value)) groups.set(value, []);
-    groups.get(value).push(event);
-  }
-  return groups;
-}
-
-function renderLandingPages(stream) {
-  const panel = el("landing-pages");
-  const title = document.createElement("h2");
-  title.textContent = "صفحات الهبوط";
-  const note = document.createElement("p");
-  note.className = "chart-empty";
-  note.textContent = "الزيارات وأنواع الأحداث ضمن السجل الأخير";
-  panel.replaceChildren(title, note);
-  const groups = groupEvents(stream.filter(event=>event.landing_path), event=>normalizedPagePath(event.landing_path));
-  if (!groups.size) {
-    const empty = document.createElement("p");
-    empty.textContent = "لا توجد صفحات هبوط في السجل المعروض.";
-    panel.append(empty);
-    return;
-  }
-  for (const [path, events] of groups) {
-    const detail = document.createElement("details");
-    const label = document.createElement("summary");
-    const visits = events.filter(event=>event.event_type==="landing_page_view").length;
-    label.textContent = pageName(path) + " · " + number.format(visits) + " هبوط";
-    const counts = groupEvents(events, event=>event.event_type);
-    const list = document.createElement("ul");
-    for (const [type, rows] of counts) {
-      const item = document.createElement("li");
-      item.textContent = eventName(type) + " · " + number.format(rows.length);
-      list.append(item);
-    }
-    detail.append(label, list);
-    panel.append(detail);
-  }
+  options("event-origin", [...new Set(data.stream.map(event=>event.site_origin).filter(Boolean))]);
+  const renderHistory = () => renderWebsiteHistory(data.stream);
+  el("event-origin").onchange = renderHistory;
+  renderHistory();
 }
 
 function renderWebsiteHistory(stream) {
-  const source = el("event-source").value;
-  const events = source ? stream.filter(event=>event.campaign_source===source) : stream;
-  const rows = events.map(event => {
+  const origin = el("event-origin").value;
+  const events = origin ? stream.filter(event=>event.site_origin===origin) : stream;
+  const title = document.createElement("h2");
+  title.textContent = "رحلات الجلسات في آخر الأحداث";
+  const sessions = Object.entries(Object.groupBy(events.filter(event=>event.session_id),event=>event.session_id));
+  const panels = sessions.map(([id, events]) => {
+    const details = document.createElement("details");
+    const summary = document.createElement("summary");
+    summary.textContent = id.slice(0,8) + " · " + (events[0].landing_path ?? "—") + " · " +
+      (events[0].acquisition ?? events[0].campaign_source);
+    const steps = document.createElement("ol");
+    for (const event of [...events].reverse()) {
+      const step = document.createElement("li");
+      step.textContent = date.format(new Date(event.event_timestamp)) + " · " +
+        (metrics[event.event_type] ?? event.event_type) + " · " + event.page_path;
+      steps.append(step);
+    }
+    details.append(summary, steps);
+    return details;
+  });
+  if (!panels.length) {
+    const empty = document.createElement("p");
+    empty.className = "chart-empty";
+    empty.textContent = "لا توجد رحلات مسجّلة في الأحداث المعروضة.";
+    panels.push(empty);
+  }
+  el("journeys").replaceChildren(title, ...panels);
+  el("events").replaceChildren(...events.map((event) => {
     const row = document.createElement("tr");
-    const sourceCell = row.insertCell();
-    const badge = document.createElement("span");
-    badge.className = "event-source-badge";
-    badge.textContent = sourceNames[event.campaign_source] ?? "غير محدد";
-    sourceCell.append(badge);
-    for (const value of [pageName(event.page_path),eventName(event.event_type),date.format(new Date(event.event_timestamp))]) {
-      row.insertCell().textContent = value;
+    for (const value of [date.format(new Date(event.event_timestamp)), metrics[event.event_type] ?? event.event_type, event.page_path, event.acquisition ?? event.campaign_source, event.site_origin, event.landing_path, event.previous_path, event.session_id?.slice(0, 8)]) {
+      row.insertCell().textContent = value ?? "—";
     }
     return row;
-  });
-  if (!rows.length) {
-    const row = document.createElement("tr");
-    const cell = row.insertCell();
-    cell.colSpan = 4;
-    cell.textContent = "لا توجد أحداث مطابقة.";
-    rows.push(row);
-  }
-  el("events").replaceChildren(...rows);
+  }));
 }
 
 for (const button of document.querySelectorAll("[data-tab]")) button.onclick = () => selectTab(button.dataset.tab);
