@@ -34,3 +34,31 @@
 #status:empty{display:none}
 @media(max-width:820px){.auth-mode .auth-shell{grid-template-columns:1fr;grid-template-rows:auto 1fr}.auth-brand{padding:1.5rem;text-align:center;align-items:center}.brand-lockup{justify-content:center}.brand-lockup img{width:52px}.brand-story{margin:1rem 0 0}.brand-story h2,.brand-story p{display:none}.auth-panel{padding:1.35rem 1rem 2rem}}
 @media(prefers-reduced-motion:reduce){.auth-card button{transition:none}}
+
+#dashboard,#report,#website,#current-report{min-width:0;max-width:100%}
+#dashboard nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.65rem}
+#dashboard nav button{min-width:0;min-height:44px;overflow-wrap:anywhere}
+#report iframe{display:block;height:1000px}
+#current-report details,#website .card,.website-chart{background:#141f30;border:1px solid #26374a;border-radius:16px;padding:1rem;box-shadow:0 8px 20px #0002}
+#current-report details{margin-block:.7rem 1.25rem}
+#current-report summary{cursor:pointer;color:#f0cc83}
+#current-report table{min-width:740px}
+#website{padding:clamp(.7rem,2vw,1.3rem);border-radius:18px}
+#website .cards{grid-template-columns:repeat(auto-fit,minmax(min(135px,100%),1fr))}
+#website .card span{color:#a3b2c5}
+#website .card b{font-size:clamp(1.35rem,3vw,2rem);color:#f0cc83}
+#breakdown{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;margin-block:1rem}
+.website-chart h2{font-size:1.05rem;margin:0 0 .65rem}
+.website-chart ul{list-style:none;padding:0;margin:0;max-height:16rem;overflow:auto}
+.website-chart li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.2rem .55rem;align-items:center;padding-block:.25rem}
+.website-chart li span{overflow-wrap:anywhere}
+.website-chart meter{grid-column:1/-1;width:100%;height:.7rem}
+.website-chart meter::-webkit-meter-optimum-value{background:#e8bf77}
+.chart-empty{color:#a3b2c5;margin:0;padding-block:.8rem}
+#website .scroll table{min-width:850px}
+@media(max-width:620px){#dashboard nav,#breakdown{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:390px){#breakdown{grid-template-columns:1fr}}
+
+#journeys summary{cursor:pointer;overflow-wrap:anywhere;color:#f0cc83;padding-block:.35rem}
+#journeys ol{display:block;padding-inline-start:1.7rem}
+#journeys li{display:list-item;color:#a3b2c5;overflow-wrap:anywhere}

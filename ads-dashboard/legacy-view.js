@@ -77,7 +77,7 @@ function drawGraph(canvas,points,metric,mode){
    const x=xline(i),y=py(p.value), label=dayShort(p.date);
    ctx.fillStyle=tint;ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fill();
    ctx.fillStyle=soft;ctx.textAlign="center";ctx.fillText(label,x,h-12);
-   pointsForFocus.push({x,width:inner/points.length,items:[["اليوم",label],[finance?"ر.س":"العدد",fmt(p.value,digits)]]});
+   pointsForFocus.push({x,width:inner/points.length,items:[["اليوم",label],[finance?currencyUnit():"العدد",fmt(p.value,digits)]]});
   });
  }
  const show=i=>{
@@ -113,10 +113,11 @@ const stat=(name,value)=>'<div class="stat"><span>'+name+'</span><strong>'+value
 const empty=label=>'<div class="empty">'+label+'</div>';
 const marker=(name,pick,selected)=>'<button type="button" data-pick="'+pick+'" aria-pressed="'+(selected===pick)+'">'+name+'</button>';
 const count=(v)=>val(v);
-const sar=(v)=>v==null?"—":val(v,2)+' <span class="unit">ر.س</span>';
-const fx=(p,v)=>v==null?null:p==="snapchat"?d.fx*v:v;
-const periodNote=(p,period)=>period.id!==variants[p]?"":p==="tiktok"?"04:15 الرياض":p==="snapchat"?"04:01 الرياض":"28/11 · الرياض";
-const currencyNote=(p)=>p==="snapchat"?" · USD × 3.75":"";
+const currencyUnit=()=>d.reportCurrency==="USD"?"USD":"ر.س";
+const sar=(v)=>v==null?"—":val(v,2)+' <span class="unit">'+currencyUnit()+'</span>';
+const fx=(p,v)=>v==null?null:p==="snapchat"&&!d.reportCurrency?d.fx*v:v;
+const periodNote=(p,period)=>d.reportCurrency?"":period.id!==variants[p]?"":p==="tiktok"?"04:15 الرياض":p==="snapchat"?"04:01 الرياض":"28/11 · الرياض";
+const currencyNote=(p)=>d.reportCurrency?" · "+d.reportCurrency:p==="snapchat"?" · USD × 3.75":"";
 const prettyStatus=(c)=>c.status?.split("·")[0].trim()??"";
 function delta(last,prev,isCost=false){
  if(last==null||prev==null)return '<span class="delta-label">—</span>';
@@ -134,6 +135,7 @@ function indicators(p,s){
  return '<section class="pane"><div class="subhead"><h2>النسب</h2><span class="small">%</span></div><div class="rings">'+gauge("نقرات / ظهور",ctr,themes[p])+gauge("هبوط / نقرات",land,"#8cbbff")+gauge("إحالات / نقرات",conv,"#e6ba77")+'</div></section>';
 }
 function eventSection(p,s){
+ if (d.reportCurrency) return '<section class="pane"><div class="subhead"><h2>مقاييس المصدر</h2></div><div class="rowstats">'+stat("السحب لأعلى",count(s.swipe_ups))+stat("التحويلات",count(s.primary))+'</div></section>';
  const pixel=d.pixels[p]?.current;
  const pageviews=pixel?.pageview;
  const list=p==="tiktok"?[["مشاهدة صفحة",pixel?.pageview],["Contact",pixel?.contact],["واتساب",pixel?.whatsapp],["هاتف",pixel?.phone]]:
@@ -159,7 +161,7 @@ function campaignShares(p,rowset,s){
 }
 function flow(p,s){
  const signal=s.primary??s.otherConversions;
- const steps=[["الظهور",s.impressions],["النقرات",s.clicks],["مشاهدة الهبوط",s.lpv],...(p==="tiktok"?[["تحويلات التحسين",signal]]:[["واتساب منسوب",s.whatsapp],["هاتف منسوب",s.phone]])];
+ const steps=[["الظهور",s.impressions],["النقرات",s.clicks],["مشاهدة الهبوط",s.lpv],...(p==="tiktok"?[["تحويلات التحسين",signal]]:[["واتساب منسوب",s.whatsapp],["هاتف منسوب",s.phone]]),...(d.reportCurrency&&p!=="tiktok"?[["تحويلات منسوبة",signal]]:[])];
  const maximum=Math.log1p(s.impressions??0);
  return '<section class="pane"><div class="subhead"><h2>مسار الإعلان</h2></div><div class="flowlist">'+steps.map(([n,v],i)=>'<div><span>'+n+'</span>'+band(rate(Math.log1p(v??0),maximum),i===0?themes[p]:i===1?"#8cbbff":"#efc478")+'<b>'+count(v)+'</b></div>').join("")+'</div></section>';
 }
@@ -167,7 +169,7 @@ function chartMarkup(series,chosen,effective,hasClicks){
  const availableClicks=hasClicks;
  const possible=series.length>=2;
  const chartName=(chosen==="spend"?"الإنفاق اليومي":chosen==="impressions"?"الظهور اليومي":"النقرات اليومية");
- const dateUnit=chosen==="spend"?"ر.س":"العدد";
+ const dateUnit=chosen==="spend"?currencyUnit():"العدد";
  const control=(id)=>'<div class="seg" data-control="'+id+'">';
  const options=control("metric")+marker("الإنفاق","spend",chosen)+marker("الظهور","impressions",chosen)+(availableClicks?marker("النقرات","clicks",chosen):"")+'</div>';
  const mode=possible?control("type")+marker("شموع","candles",effective)+marker("خط","line",effective)+'</div>':"";
@@ -184,11 +186,11 @@ function render(){
  const selected=pref.campaign?rows.find(c=>c.key===pref.campaign):null;
  const s=selected??period.total??{};
  const spend=fx(p,s.spend);
- const daily=!selected&&(period.id===variants[p]||p==="tiktok")?d.daily[p].filter(row=>row.date>=period.from&&row.date<=period.to):[];
+ const daily=d.reportCurrency?(selected?.daily??d.daily[p]).filter(row=>row.date>=period.from&&row.date<=period.to):!selected&&(period.id===variants[p]||p==="tiktok")?d.daily[p].filter(row=>row.date>=period.from&&row.date<=period.to):[];
  const chosen=scr.metric==="clicks"&&!daily.some(r=>r.clicks!=null)?"spend":scr.metric;
  const series=daily.filter(r=>r[chosen]!=null).map(r=>({date:r.date,value:chosen==="spend"?fx(p,r.spend):r[chosen]}));
  const effective=series.length<2?"line":scr.type;
- const completed=daily.filter(r=>r.date!=="2026-11-28");
+ const completed=d.reportCurrency?daily:daily.filter(r=>r.date!=="2026-11-28");
  const latest=completed.at(-1),prev=completed.at(-2);
  const compare=latest&&prev?"<span class='delta-label'><bdi>"+dayShort(latest.date)+" / "+dayShort(prev.date)+"</bdi></span>":"";
  const kpis=[
@@ -205,7 +207,7 @@ function render(){
  const mark=periodNote(p,period);
  root.innerHTML='<div class="hero-row"><div><h1>'+title[p]+'</h1><div class="meta"><span>'+(p==="tiktok"?"فيديو الجولة الأولى · ":"")+'<bdi>'+label(period)+'</bdi></span>'+(mark?'<span><bdi>'+mark+'</bdi></span>':'')+'</div></div><div class="filters">'+picker+campaigns+'</div></div><section class="kpis" aria-label="المؤشرات الرئيسية">'+kpis.map(([n,v,a],i)=>'<article class="kpi '+(i===0?"primary":"")+'"><span class="kpi-label">'+n+'</span><strong>'+v+'</strong><div class="delta">'+a+(i<3&&latest!=null&&prev!=null?compare:"")+'</div></article>').join("")+'</section>'+
  '<div class="desk">'+chartMarkup(series,chosen,effective,daily.some(r=>r.clicks!=null))+'<aside class="panelside">'+indicators(p,s)+eventSection(p,s)+'</aside></div><div class="lower">'+campaignShares(p,selected?[selected]:rows,s)+flow(p,s)+'</div>'+
- '<div class="source data-note">'+names[p]+' Ads · <bdi>'+label(period)+'</bdi>'+currencyNote(p)+(p==="google"?" · البلاغ 9-1824000042303":"")+'</div>';
+ '<div class="source data-note">'+names[p]+' Ads · <bdi>'+label(period)+'</bdi>'+currencyNote(p)+(p==="google"&&!d.reportCurrency?" · البلاغ 9-1824000042303":"")+'</div>';
  topbar.querySelectorAll("[data-platform]").forEach(b=>b.addEventListener("click",()=>{document.body.dataset.platform=b.dataset.platform;render();}));
  root.querySelector("#range").addEventListener("change",e=>{pref.period=e.target.value;pref.campaign=null;render();root.querySelector("#range").focus();});
  root.querySelector("#campaign")?.addEventListener("change",e=>{pref.campaign=e.target.value;render();root.querySelector("#campaign")?.focus();});
@@ -217,3 +219,5 @@ function render(){
 addEventListener("hashchange",render);
 addEventListener("resize",()=>activeChart?.());
 render();
+
+new ResizeObserver(() => parent.postMessage({reportHeight:root.offsetHeight+28}, "*")).observe(root);

@@ -6,10 +6,10 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <title>صفوة الإنجاز | لوحة الإعلانات</title>
-<link rel="stylesheet" href="app.css"><link rel="stylesheet" href="auth-font.css">
+<link rel="stylesheet" href="app.css?v=visual-v2"><link rel="stylesheet" href="auth-font.css">
 <script defer src="supabase-2.89.0.js"></script>
 <script defer src="config.js"></script>
-<script defer src="app.js"></script>
+<script defer src="app.js?v=visual-v2"></script>
 </head>
 <body class="auth-mode">
 <header class="dashboard-header"><img src="brand.jpeg" alt=""><strong>صفوة الإنجاز العقارية</strong><button id="logout" hidden>تسجيل الخروج</button></header>
@@ -51,7 +51,7 @@
   </form>
 </details>
 <p id="source"></p>
-<section id="current-report" hidden></section><div id="report"></div>
+<div id="report"></div><section id="current-report" hidden></section>
 <section id="website" hidden>
   <h1>قياس الموقع</h1>
   <form id="filters">
@@ -62,7 +62,8 @@
     <button type="submit">تحديث</button>
   </form>
   <p id="freshness"></p><div id="counts" class="cards"></div><div id="breakdown"></div>
-  <h2>آخر الأحداث</h2>
+  <section id="journeys" class="website-chart"></section><h2>آخر الأحداث</h2>
+<label>نطاق الموقع في سجل الأحداث<select id="event-origin"><option value="">كل النطاقات</option></select></label>
   <div class="scroll"><table><thead><tr><th>التوقيت</th><th>الحدث</th><th>الصفحة</th><th>المصدر</th><th>الموقع</th><th>الهبوط</th><th>المسار السابق</th><th>الجلسة</th></tr></thead><tbody id="events"></tbody></table></div>
 </section>
 </section>
