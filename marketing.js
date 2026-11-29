@@ -201,7 +201,8 @@
     '/properties/mb-246', '/villas/ranouna-200']);
   const sourceUrl = new URL(landingUrl);
   const sourceParams = sourceUrl.searchParams;
-  const collectorQa = sourceUrl.origin === 'https://safwatalengaz.com' && sourceParams.get('safwat_measurement_qa') === '1';
+  const collectorEnabled = sourceUrl.origin === 'https://safwatalengaz.com';
+  const collectorQa = sourceParams.get('safwat_measurement_qa') === '1';
   const campaignSource = (() => {
     const source = sourceParams.get('utm_source')?.toLowerCase();
     if (['google', 'snapchat', 'tiktok'].includes(source)) return source;
@@ -214,7 +215,7 @@
   let collectorStarted = false;
 
   function collectIndependent(types, path) {
-    if (!collectorQa || !analyticsAllowed() || !entranceOpened || !collectorRoutes.has(path) || !crypto.randomUUID) return false;
+    if (!collectorEnabled || !analyticsAllowed() || !entranceOpened || !collectorRoutes.has(path) || !crypto.randomUUID) return false;
     const timestamp = new Date().toISOString();
     const body = types.map((type) => ({
       event_id: crypto.randomUUID(),
@@ -227,7 +228,7 @@
       utm_campaign: ['king-fahd', 'king-fahd-search', 'ranouna', 'al-salam'].includes(sourceParams.get('utm_campaign')) ? sourceParams.get('utm_campaign') : null,
       utm_content: ['video', 'walkthrough', 'photo', 'whatsapp', 'search'].includes(sourceParams.get('utm_content')) ? sourceParams.get('utm_content') : null,
       consent_state: 'allow',
-      test_event_flag: true,
+      test_event_flag: collectorQa,
     }));
     void fetch(collectorEndpoint, {
       method: 'POST', headers: {'Content-Type': 'text/plain;charset=UTF-8'},
@@ -247,10 +248,11 @@
     }
   }
 
-  if (collectorQa) {
+  if (collectorEnabled) {
     // Flutter mounts native video elements dynamically and may retarget media events.
     const recordedVideos = new WeakSet();
     setInterval(() => {
+      if (!analyticsAllowed() || document.hidden || !collectorProperties.has(currentPage)) return;
       for (const video of document.querySelectorAll('video')) {
         if (video.paused || video.currentTime <= 0 || recordedVideos.has(video)) continue;
         if (collectIndependent(['video_play'], currentPage)) recordedVideos.add(video);
