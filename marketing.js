@@ -212,21 +212,63 @@
     return source || document.referrer ? 'other' : 'direct';
   })();
   let collectorPage;
-  let collectorStarted = false;
+  let journey;
+  const journeyKey = 'safwat-measurement-journey-v1';
+  const attributionSlug = (value) => /^[a-z][a-z0-9-]{0,39}$/.test(value || '') ? value : null;
+  function acquisition() {
+    const source = sourceParams.get('utm_source')?.toLowerCase();
+    const medium = sourceParams.get('utm_medium')?.toLowerCase();
+    const paid = ['cpc', 'ppc', 'paid_search', 'paid_social'].includes(medium);
+    let referrer = '';
+    try { referrer = new URL(document.referrer).hostname; } catch {}
+    if (['gclid', 'gbraid', 'wbraid'].some(key => sourceParams.has(key)) || source === 'google' && paid) return 'google_ads';
+    if (sourceParams.has('ttclid') || source === 'tiktok' && paid) return 'tiktok_ads';
+    if (sourceParams.has('ScCid') || sourceParams.has('sccid') || source === 'snapchat' && paid) return 'snapchat_ads';
+    if (source === 'google' && medium === 'organic' || /(^|\.)google\.(com|com\.sa|sa)$/.test(referrer)) return 'google_organic';
+    if (['facebook', 'fb', 'meta'].includes(source) || /(^|\.)facebook\.com$/.test(referrer)) return 'facebook_meta';
+    if (source === 'instagram' || /(^|\.)instagram\.com$/.test(referrer)) return 'instagram';
+    if (source === 'whatsapp' || /(^|\.)whatsapp\.com$/.test(referrer) || referrer === 'wa.me') return 'whatsapp_referral';
+    return source || referrer && referrer !== location.hostname ? 'other_referral' : 'direct_or_unknown';
+  }
+
+  function readJourney() {
+    if (!journey) {
+      try { journey = JSON.parse(sessionStorage.getItem(journeyKey + (collectorQa ? '-qa' : ''))); } catch {}
+    }
+    return journey && typeof journey.id === 'string' && Date.now() - journey.last < 1800000 ? journey : null;
+  }
+
+  function clearJourney() {
+    journey = null;
+    collectorPage = null;
+    try { sessionStorage.removeItem(journeyKey); sessionStorage.removeItem(journeyKey + '-qa'); } catch {}
+  }
 
   function collectIndependent(types, path) {
     if (!collectorEnabled || !analyticsAllowed() || !entranceOpened || !collectorRoutes.has(path) || !crypto.randomUUID) return false;
+    const previousJourney = readJourney();
+    journey = previousJourney || {id: crypto.randomUUID(), landing: path, acquisition: acquisition(), source: campaignSource,
+      campaign: attributionSlug(sourceParams.get('utm_campaign')), content: attributionSlug(sourceParams.get('utm_content'))};
+    const previousPath = journey.page !== path ? journey.page : journey.previous;
+    journey.previous = previousPath;
+    journey.page = path;
+    journey.last = Date.now();
+    try { sessionStorage.setItem(journeyKey + (collectorQa ? '-qa' : ''), JSON.stringify(journey)); } catch {}
     const timestamp = new Date().toISOString();
     const body = types.map((type) => ({
       event_id: crypto.randomUUID(),
       event_type: type,
       event_timestamp: timestamp,
       page_path: path,
-      campaign_source: campaignSource,
+      campaign_source: journey.source,
+      session_id: journey.id,
+      landing_path: journey.landing,
+      previous_path: previousPath ?? null,
+      acquisition: journey.acquisition,
       utm_source: ['google', 'snapchat', 'tiktok'].includes(campaignSource) ? campaignSource : null,
       utm_medium: ['cpc', 'ppc', 'paid_search', 'paid_social', 'social', 'organic', 'referral'].includes(sourceParams.get('utm_medium')) ? sourceParams.get('utm_medium') : null,
-      utm_campaign: ['king-fahd', 'king-fahd-search', 'ranouna', 'al-salam'].includes(sourceParams.get('utm_campaign')) ? sourceParams.get('utm_campaign') : null,
-      utm_content: ['video', 'walkthrough', 'photo', 'whatsapp', 'search'].includes(sourceParams.get('utm_content')) ? sourceParams.get('utm_content') : null,
+      utm_campaign: journey.campaign,
+      utm_content: journey.content,
       consent_state: 'allow',
       test_event_flag: collectorQa,
     }));
@@ -240,11 +282,11 @@
   function collectIndependentPage() {
     if (collectorPage === currentPage) return;
     const types = ['website_page_view'];
-    if (!collectorStarted) types.unshift('landing_page_view');
+    if (analyticsAllowed() && !readJourney()) types.unshift('landing_page_view');
     if (collectorProperties.has(currentPage)) types.push('property_page_view', 'property_details_view');
     if (collectIndependent(types, currentPage)) {
       collectorPage = currentPage;
-      collectorStarted = true;
+
     }
   }
 
@@ -305,6 +347,7 @@
     },
     setAllowed(value) {
       if (value && navigator.globalPrivacyControl) return;
+      if (!value) clearJourney();
       preference = value ? (config.googleAnalyticsId ? analyticsGrant : 'allow') : 'deny';
       let saved = false;
       try {
@@ -363,6 +406,7 @@
     if (event.storageArea !== localStorage ||
         (event.key !== preferenceKey && event.key !== null)) return;
     preference = event.newValue;
+    if (!analyticsAllowed()) clearJourney();
     if (analyticsInitialized && !analyticsAllowed()) {
       location.reload();
     } else if (allowed() && entranceOpened) {
