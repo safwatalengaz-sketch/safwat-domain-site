@@ -173,7 +173,7 @@ function chartMarkup(series,chosen,effective,hasClicks){
  const control=(id)=>'<div class="seg" data-control="'+id+'">';
  const options=control("metric")+marker("الإنفاق","spend",chosen)+marker("الظهور","impressions",chosen)+(availableClicks?marker("النقرات","clicks",chosen):"")+'</div>';
  const mode=possible?control("type")+marker("شموع","candles",effective)+marker("خط","line",effective)+'</div>':"";
- const guide=possible&&effective==="candles"?'<div class="legend"><span><i class="swatch" style="background:var(--pos)"></i>ارتفاع</span><span><i class="swatch" style="background:var(--neg)"></i>انخفاض</span><span>كل شمعة ٢–٣ أيام</span></div>':"";
+ const guide=possible&&effective==="candles"?'<div class="legend"><span><i class="swatch" style="background:var(--pos)"></i>ارتفاع</span><span><i class="swatch" style="background:var(--neg)"></i>انخفاض</span><span>كل شمعة 2–3 أيام</span></div>':"";
  return '<section class="pane"><div class="subhead"><h2>'+chartName+' <span class="unit">· '+dateUnit+'</span></h2><div class="chart-actions">'+options+mode+'</div></div>'+
  (series.length?'<div class="chart-wrap"><canvas aria-label="'+chartName+'" role="img"></canvas><div class="chart-buttons"></div></div><div class="readout" aria-live="polite"></div>'+guide:empty("السلسلة اليومية غير متاحة"))+'</section>';
 }

@@ -69,7 +69,22 @@
 .event-panel{margin-top:.7rem}
 .event-controls{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap}
 .event-controls label{margin:0}
-.event-row{display:grid;grid-template-columns:1.2fr 1fr .65fr 1fr;gap:.4rem .7rem;padding:.65rem 0;border-top:1px solid #26374a;align-items:center;overflow-wrap:anywhere}
-.event-row time{color:#a3b2c5;font-size:.85rem}
-@media(max-width:620px){.event-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);font-size:.9rem}.event-row time{text-align:end}}
 @media(max-width:420px){#website .cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+#website{font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif}
+#website .card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;gap:.2rem .45rem;min-height:6rem}
+#website .card svg{grid-column:2;grid-row:1 / span 2;width:2rem;height:2rem;padding:.37rem;align-self:center;color:#f0cc83;background:#302a22;border-radius:8px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+#website .card b,#website .card span{grid-column:1}
+#website .card span{font-size:.86rem}
+.chart-caption{color:#a3b2c5;font-size:.9rem;margin:0}
+#landing-pages summary{display:flex;align-items:center;justify-content:space-between;gap:.55rem;flex-wrap:wrap}
+#landing-pages summary::after{content:"+";margin-inline-start:auto}
+#landing-pages details[open] summary::after{content:"−"}
+.landing-count{background:#233349;color:#e8edf5;padding:.2rem .5rem;border-radius:7px;font-size:.85rem}
+.event-scroll{max-height:23rem;overflow:auto;margin-block:.75rem}
+.event-table{table-layout:fixed;font-size:.91rem}
+.event-table th{position:sticky;top:0;background:#1c2a3e;color:#f0cc83;z-index:1}
+.event-table th,.event-table td{overflow-wrap:anywhere;padding:.6rem .4rem}
+.event-table time{color:#b6c5d8}
+.event-table td:first-child{font-weight:600}
+@media(max-width:480px){.event-table{font-size:.76rem}.event-table th,.event-table td{padding:.45rem .16rem}#website .card svg{width:1.65rem;height:1.65rem}}

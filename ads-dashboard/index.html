@@ -6,10 +6,10 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <title>صفوة الإنجاز | لوحة الإعلانات</title>
-<link rel="stylesheet" href="app.css?v=website-dashboard"><link rel="stylesheet" href="auth-font.css">
+<link rel="stylesheet" href="app.css?v=website-polished"><link rel="stylesheet" href="auth-font.css">
 <script defer src="supabase-2.89.0.js"></script>
 <script defer src="config.js"></script>
-<script defer src="app.js?v=website-dashboard"></script>
+<script defer src="app.js?v=website-polished"></script>
 </head>
 <body class="auth-mode">
 <header class="dashboard-header"><img src="brand.jpeg" alt=""><strong>صفوة الإنجاز العقارية</strong><button id="logout" hidden>تسجيل الخروج</button></header>
@@ -69,7 +69,13 @@
     <div class="event-controls"><h2>آخر الأحداث</h2>
       <label>المصدر<select id="event-source"><option value="">كل المصادر</option></select></label>
     </div>
-    <div id="events" role="list"></div>
+    <div class="event-scroll">
+      <table class="event-table">
+        <thead><tr><th scope="col">اسم الصفحة</th><th scope="col">نوع الحدث</th><th scope="col">المصدر</th><th scope="col">التاريخ والوقت</th></tr></thead>
+        <tbody id="events"></tbody>
+      </table>
+    </div>
+    <button type="button" id="event-toggle" aria-controls="events" aria-expanded="false" hidden>عرض كل الأحداث</button>
   </section>
 </section>
 </section>
