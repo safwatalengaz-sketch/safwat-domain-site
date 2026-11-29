@@ -52,13 +52,24 @@
 .website-chart ul{list-style:none;padding:0;margin:0;max-height:16rem;overflow:auto}
 .website-chart li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.2rem .55rem;align-items:center;padding-block:.25rem}
 .website-chart li span{overflow-wrap:anywhere}
-.website-chart meter{grid-column:1/-1;width:100%;height:.7rem}
-.website-chart meter::-webkit-meter-optimum-value{background:#e8bf77}
 .chart-empty{color:#a3b2c5;margin:0;padding-block:.8rem}
-#website .scroll table{min-width:850px}
 @media(max-width:620px){#dashboard nav,#breakdown{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:390px){#breakdown{grid-template-columns:1fr}}
 
-#journeys summary{cursor:pointer;overflow-wrap:anywhere;color:#f0cc83;padding-block:.35rem}
-#journeys ol{display:block;padding-inline-start:1.7rem}
-#journeys li{display:list-item;color:#a3b2c5;overflow-wrap:anywhere}
+
+#website .card{display:flex;flex-direction:column-reverse;justify-content:center;min-height:5.25rem}
+#website .website-chart{min-width:0}
+#website .website-donut{width:7.4rem;aspect-ratio:1;margin:.85rem auto;border-radius:50%;background:#26374a;display:grid;place-items:center}
+#website .website-donut b{display:grid;place-items:center;width:73%;aspect-ratio:1;border-radius:50%;background:#141f30;color:#f0cc83;font-size:1.35rem}
+#breakdown li span::before{content:"";display:inline-block;width:.55rem;height:.55rem;border-radius:50%;margin-inline-end:.4rem;background:var(--segment)}
+#breakdown li b{font-size:.83rem;white-space:nowrap}
+#website #date-error{color:#ffb5b0}
+#landing-pages details{border-top:1px solid #26374a;padding:.58rem 0}
+#landing-pages summary{cursor:pointer;color:#f0cc83}
+.event-panel{margin-top:.7rem}
+.event-controls{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap}
+.event-controls label{margin:0}
+.event-row{display:grid;grid-template-columns:1.2fr 1fr .65fr 1fr;gap:.4rem .7rem;padding:.65rem 0;border-top:1px solid #26374a;align-items:center;overflow-wrap:anywhere}
+.event-row time{color:#a3b2c5;font-size:.85rem}
+@media(max-width:620px){.event-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);font-size:.9rem}.event-row time{text-align:end}}
+@media(max-width:420px){#website .cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
