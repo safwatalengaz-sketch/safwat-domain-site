@@ -6,10 +6,10 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <title>صفوة الإنجاز | لوحة الإعلانات</title>
-<link rel="stylesheet" href="app.css?v=visual-v2"><link rel="stylesheet" href="auth-font.css">
+<link rel="stylesheet" href="app.css?v=website-overview"><link rel="stylesheet" href="auth-font.css">
 <script defer src="supabase-2.89.0.js"></script>
 <script defer src="config.js"></script>
-<script defer src="app.js?v=visual-v2"></script>
+<script defer src="app.js?v=website-overview"></script>
 </head>
 <body class="auth-mode">
 <header class="dashboard-header"><img src="brand.jpeg" alt=""><strong>صفوة الإنجاز العقارية</strong><button id="logout" hidden>تسجيل الخروج</button></header>
@@ -57,14 +57,12 @@
   <form id="filters">
     <label>الفترة<select id="days"><option value="7">آخر 7 أيام</option><option value="30">آخر 30 يومًا</option></select></label>
     <label>العقار<select id="property"><option value="">كل العقارات</option></select></label>
-    <label>المصدر<select id="traffic"><option value="">كل المصادر</option></select></label>
+    <label>المصدر<select id="traffic"><option value="">كل المصادر</option><option value="google">جوجل</option><option value="snapchat">سناب شات</option><option value="tiktok">تيك توك</option><option value="direct">مباشر</option><option value="other">أخرى</option></select></label>
     <label>نوع البيانات<select id="testing"><option value="no">إنتاج</option><option value="yes">اختبار</option></select></label>
     <button type="submit">تحديث</button>
   </form>
   <p id="freshness"></p><div id="counts" class="cards"></div><div id="breakdown"></div>
-  <section id="journeys" class="website-chart"></section><h2>آخر الأحداث</h2>
-<label>نطاق الموقع في سجل الأحداث<select id="event-origin"><option value="">كل النطاقات</option></select></label>
-  <div class="scroll"><table><thead><tr><th>التوقيت</th><th>الحدث</th><th>الصفحة</th><th>المصدر</th><th>الموقع</th><th>الهبوط</th><th>المسار السابق</th><th>الجلسة</th></tr></thead><tbody id="events"></tbody></table></div>
+  <section id="landing-pages" class="website-chart"></section><section class="website-chart event-panel"><div class="event-head"><h2>آخر الأحداث</h2><label>المصدر<select id="event-source"><option value="">كل المصادر</option><option value="google">جوجل</option><option value="snapchat">سناب شات</option><option value="tiktok">تيك توك</option><option value="direct">مباشر</option><option value="other">أخرى</option></select></label></div><div class="scroll"><table><thead><tr><th>المصدر</th><th>اسم الصفحة</th><th>نوع الحدث</th><th>التوقيت</th></tr></thead><tbody id="events"></tbody></table></div></section>
 </section>
 </section>
 </main>
