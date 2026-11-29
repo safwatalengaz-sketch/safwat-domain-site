@@ -6,10 +6,10 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <title>صفوة الإنجاز | لوحة الإعلانات</title>
-<link rel="stylesheet" href="app.css?v=website-polished"><link rel="stylesheet" href="auth-font.css">
+<link rel="stylesheet" href="app.css?v=website-unified"><link rel="stylesheet" href="auth-font.css">
 <script defer src="supabase-2.89.0.js"></script>
 <script defer src="config.js"></script>
-<script defer src="app.js?v=website-polished"></script>
+<script defer src="app.js?v=website-unified"></script>
 </head>
 <body class="auth-mode">
 <header class="dashboard-header"><img src="brand.jpeg" alt=""><strong>صفوة الإنجاز العقارية</strong><button id="logout" hidden>تسجيل الخروج</button></header>
@@ -53,7 +53,7 @@
 <p id="source"></p>
 <div id="report"></div><section id="current-report" hidden></section>
 <section id="website" hidden>
-  <h1>قياس الموقع</h1>
+  <div class="website-hero"><h1>قياس الموقع</h1><p id="freshness" role="status"></p></div>
   <form id="filters">
     <label>الفترة<select id="days"><option value="today">اليوم</option><option value="7" selected>آخر 7 أيام</option><option value="30">آخر 30 يومًا</option><option value="day">يوم محدد</option><option value="range">فترة مخصصة</option></select></label>
     <label id="date-start-label" hidden><span id="date-start-text">من تاريخ</span><input id="date-start" type="date"></label>
@@ -63,8 +63,8 @@
     <label>نوع البيانات<select id="testing"><option value="no">إنتاج</option><option value="yes">اختبار</option></select></label>
     <button type="submit">تحديث</button>
   </form>
-  <p id="date-error" role="alert" hidden></p><p id="freshness" role="status"></p><div id="counts" class="cards"></div><div id="breakdown"></div>
-  <section id="landing-pages" class="website-chart"></section>
+  <p id="date-error" role="alert" hidden></p><section id="counts" class="cards" aria-label="المؤشرات الرئيسية"></section><div id="breakdown"></div>
+  <div class="website-lower"><section id="landing-pages" class="website-chart"></section>
   <section class="website-chart event-panel">
     <div class="event-controls"><h2>آخر الأحداث</h2>
       <label>المصدر<select id="event-source"><option value="">كل المصادر</option></select></label>
@@ -76,7 +76,7 @@
       </table>
     </div>
     <button type="button" id="event-toggle" aria-controls="events" aria-expanded="false" hidden>عرض كل الأحداث</button>
-  </section>
+  </section></div>
 </section>
 </section>
 </main>

@@ -88,3 +88,18 @@
 .event-table time{color:#b6c5d8}
 .event-table td:first-child{font-weight:600}
 @media(max-width:480px){.event-table{font-size:.76rem}.event-table th,.event-table td{padding:.45rem .16rem}#website .card svg{width:1.65rem;height:1.65rem}}
+
+#website{background:radial-gradient(ellipse at 85% -12%,#1b314c 0,transparent 42%),#0a111c}
+.website-hero{margin:.35rem 0 1rem}
+.website-hero h1{margin:0 0 .25rem;font-size:clamp(1.65rem,3.4vw,2.6rem);line-height:1.15}
+.website-hero #freshness{margin:0;color:#a3b2c5;font-size:.85rem}
+#website #filters{background:#101c2b;border:1px solid #26374a;border-radius:13px;padding:.65rem .85rem;margin-bottom:.8rem}
+#website #filters label{margin:.25rem 0;font-size:.86rem}
+#website .card,#website .website-chart{background:#101c2b;border-color:#26374a;border-radius:13px}
+#website .card.primary{background:linear-gradient(120deg,#183541,#152233);border-color:#41604f}
+#website .card b{font-variant-numeric:tabular-nums;color:#f0f5fa}
+#website .card.primary b{color:#68dfb4}
+#website .website-donut b{background:#101c2b;font-variant-numeric:tabular-nums}
+.website-lower{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.65fr);gap:.7rem;align-items:start}
+.website-lower .event-panel{margin:0}
+@media(max-width:760px){.website-lower{grid-template-columns:minmax(0,1fr)}}

@@ -205,7 +205,7 @@ async function selectTab(tab) {
   try {
     assets ??= Promise.all([
       asset("legacy-view.css", "text"),
-      asset("legacy-view.js?v=website-polished", "text"),
+      asset("legacy-view.js?v=website-unified", "text"),
       asset("brand.jpeg", "blob").then((blob) => new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(String(reader.result).split(",")[1]);
@@ -230,9 +230,9 @@ async function selectTab(tab) {
 const number = new Intl.NumberFormat("ar-SA-u-nu-latn");
 const date = new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-latn", { dateStyle: "short", timeStyle: "short", timeZone: "Asia/Riyadh" });
 const metrics = {
+  website_page_view: "مشاهدات الموقع",
   landing_page_view: "مشاهدات صفحات الهبوط",
   property_details_view: "تفاصيل العقارات",
-  website_page_view: "مشاهدات الموقع",
   property_page_view: "مشاهدات العقارات",
   whatsapp_button_click: "نقرات واتساب",
   phone_button_click: "نقرات الاتصال",
@@ -461,7 +461,7 @@ async function refreshLive() {
   el("freshness").textContent = (el("testing").value === "yes" ? "بيانات الاختبار" : "بيانات الإنتاج") + (subscribed ? " ⸱ تحديث مباشر" : " ⸱ تحديث دوري كل 30 ثانية") + " ⸱ آخر قراءة " + date.format(new Date(data.server_time));
   el("counts").replaceChildren(...Object.entries(metrics).map(([key, label]) => {
     const card = document.createElement("article");
-    card.className = "card";
+    card.className = key === "website_page_view" ? "card primary" : "card";
     const name = document.createElement("span");
     name.textContent = label;
     const value = document.createElement("b");
