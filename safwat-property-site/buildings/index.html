@@ -1,0 +1,8 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>صفوة الإنجاز</title>
+<script>
+const preview = location.hostname === "safwatalengaz-sketch.github.io" ? "/safwat-domain-site" : "";
+const path = location.pathname.slice(preview.length + "/safwat-property-site".length) || "/";
+location.replace(location.origin + preview + path + location.search + location.hash);
+</script>
