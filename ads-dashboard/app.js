@@ -329,7 +329,10 @@ async function renderCurrentReport(tab, version) {
   panel.hidden = false;
   const failure = matching.find(run => run.mode === latest.mode && run.state !== "OK" && Date.parse(run.synced_at) > Date.parse(latest.synced_at));
   const reconciled = result.data.every(entry => entry.payload?.verification !== "SOURCE_EXPORT_UNRECONCILED");
-  el("source").textContent = (reconciled ? "" : "تصدير Windsor.ai ⸱ تغطية محدودة بالفترة المعروضة ⸱ المطابقة والمنطقة الزمنية غير مؤكّدتين ⸱ ") + (latest.mode === "AUTOMATIC" ? "مزامنة تلقائية" : "استيراد تقارير") +
+  const previewLimited = result.data.some(entry => entry.payload?.coverage === "VISIBLE_ROWS_ONLY");
+  const sourceNote = previewLimited ? "تصدير Windsor.ai ⸱ التغطية حسب الصفوف المتاحة ⸱ لم تُطابق الأرقام مع منصة الإعلانات بعد ⸱ " :
+    reconciled ? "" : "تصدير Windsor.ai ⸱ تغطية محدودة بالفترة المعروضة ⸱ المطابقة والمنطقة الزمنية غير مؤكّدتين ⸱ ";
+  el("source").textContent = sourceNote + (latest.mode === "AUTOMATIC" ? "مزامنة تلقائية" : "استيراد تقارير") +
     " ⸱ " + latest.coverage_from + " – " + latest.coverage_through +
     " ⸱ آخر تحديث " + date.format(new Date(latest.synced_at)) +
     (failure ? " ⸱ تعذر التحديث الأخير" : "") + " ⸱ المقاييس بعملة المصدر";
