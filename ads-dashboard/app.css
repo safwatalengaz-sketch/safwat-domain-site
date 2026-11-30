@@ -103,3 +103,13 @@
 .website-lower{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.65fr);gap:.7rem;align-items:start}
 .website-lower .event-panel{margin:0}
 @media(max-width:760px){.website-lower{grid-template-columns:minmax(0,1fr)}}
+
+#platform-site{margin-block:1rem;padding:1rem;background:#101c2b;border:1px solid #26374a;border-radius:13px}
+#platform-site h2{margin:0;font-size:1.15rem}
+#platform-site-status{margin:.25rem 0 .75rem;color:#a3b2c5;font-size:.85rem}
+#platform-site-note{margin:.75rem 0 0;color:#a3b2c5;font-size:.85rem}
+#platform-site .cards{grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr))}
+#platform-site .card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;gap:.2rem .45rem;background:#141f30;border-radius:12px}
+#platform-site .card b{grid-column:1;color:#f0f5fa;font-variant-numeric:tabular-nums}
+#platform-site .card span{grid-column:1;color:#a3b2c5;font-size:.86rem}
+#platform-site .card svg{grid-column:2;grid-row:1 / span 2;width:1.85rem;height:1.85rem;padding:.3rem;align-self:center;color:#f0cc83;background:#302a22;border-radius:8px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}

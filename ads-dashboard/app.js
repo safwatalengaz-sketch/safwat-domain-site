@@ -22,6 +22,7 @@ let archive;
 let activeTab = "tiktok";
 let generation = 0;
 let liveRequest = 0;
+let platformSiteRequest = 0;
 let recovery = false;
 let currentUser;
 let assets;
@@ -65,6 +66,7 @@ function clearReports() {
   el("report").replaceChildren();
   el("current-report").replaceChildren();
   el("current-report").hidden = true;
+  clearPlatformSite();
   for (const id of ["counts", "breakdown", "events", "landing-pages"]) el(id).replaceChildren();
   el("dashboard").hidden = true;
 }
@@ -197,10 +199,12 @@ async function selectTab(tab) {
   el("report").replaceChildren();
   el("current-report").replaceChildren();
   el("current-report").hidden = true;
+  clearPlatformSite();
   el("website").hidden = tab !== "website";
   el("source").textContent = tab === "website" ? "" : "أرشيف التقارير ⸱ الربط المباشر غير متصل (NOT_CONNECTED)";
   if (tab === "website") { startRealtime(); return refreshLive(); }
   const current = role === "OWNER_ADMIN" ? renderCurrentReport(tab, version) : null;
+  void refreshPlatformSite();
   stopRealtime();
   try {
     assets ??= Promise.all([
@@ -449,6 +453,60 @@ function updateDateFields() {
 updateDateFields();
 el("days").onchange = updateDateFields;
 
+function websiteMeasurement([from, through], {includeTest, property, source}) {
+  return client.rpc("safwat_v2_live", {
+    from_time: from.toISOString(),
+    through_time: through.toISOString(),
+    include_test: includeTest,
+    property_filter: property,
+    source_filter: source
+  });
+}
+
+function measurementCard(key, label, value) {
+  const card = document.createElement("article");
+  card.className = key === "website_page_view" ? "card primary" : "card";
+  const name = document.createElement("span");
+  name.textContent = label;
+  const count = document.createElement("b");
+  count.textContent = number.format(value);
+  card.append(metricIcon(key), count, name);
+  return card;
+}
+
+const platformMetrics = ["landing_page_view", "whatsapp_button_click", "phone_button_click"];
+const platformPeriod = "آخر 7 أيام · الفترة مستقلة عن تقرير الإعلانات · أحداث الموقع بعد الموافقة";
+
+function clearPlatformSite() {
+  platformSiteRequest++;
+  el("platform-site").hidden = true;
+  el("platform-site-counts").replaceChildren();
+  el("platform-site-status").textContent = platformPeriod + " · جارٍ التحميل";
+}
+
+async function refreshPlatformSite() {
+  const source = activeTab;
+  if (!archive || role !== "OWNER_ADMIN" || !["google", "snapchat", "tiktok"].includes(source)) return;
+  const version = generation;
+  const request = ++platformSiteRequest;
+  el("platform-site").hidden = false;
+  const result = await websiteMeasurement(dateBounds({mode:"7"}, new Date()),
+    {includeTest:false, property:null, source}).then(result => result, () => null);
+  if (version !== generation || request !== platformSiteRequest || activeTab !== source) return;
+  const counts = result?.data?.counts;
+  const valid = counts && typeof counts === "object" && !Array.isArray(counts) &&
+    platformMetrics.every(key => counts[key] == null ||
+    Number.isSafeInteger(counts[key]) && counts[key] >= 0);
+  const values = el("platform-site-counts");
+  if (result?.error || !valid) {
+    values.replaceChildren();
+    el("platform-site-status").textContent = "تعذّر قراءة أحداث الموقع لآخر 7 أيام.";
+    return;
+  }
+  el("platform-site-status").textContent = platformPeriod;
+  values.replaceChildren(...platformMetrics.map(key => measurementCard(key, metrics[key], counts[key] ?? 0)));
+}
+
 async function refreshLive() {
   if (!archive || activeTab !== "website") return;
   const version = generation;
@@ -457,14 +515,7 @@ async function refreshLive() {
   const filters = websiteFilters;
   const bounds = dateBounds(filters, now);
   if (!bounds) return;
-  const [from, through] = bounds;
-  const { data, error } = await client.rpc("safwat_v2_live", {
-    from_time: from.toISOString(),
-    through_time: through.toISOString(),
-    include_test: filters.includeTest,
-    property_filter: filters.property,
-    source_filter: filters.source
-  });
+  const { data, error } = await websiteMeasurement(bounds, filters);
   if (version !== generation || request !== liveRequest || activeTab !== "website") return;
   if (error || !data) {
     for (const id of ["counts", "breakdown", "events", "landing-pages"]) el(id).replaceChildren();
@@ -475,16 +526,8 @@ async function refreshLive() {
   for (const item of el("property").options) if (item.value) item.textContent = propertyName(item.value);
 
   el("freshness").textContent = (filters.includeTest ? "بيانات الاختبار" : "بيانات الإنتاج") + (subscribed ? " ⸱ تحديث مباشر" : " ⸱ تحديث دوري كل 30 ثانية") + " ⸱ آخر قراءة " + date.format(new Date(data.server_time));
-  el("counts").replaceChildren(...Object.entries(metrics).map(([key, label]) => {
-    const card = document.createElement("article");
-    card.className = key === "website_page_view" ? "card primary" : "card";
-    const name = document.createElement("span");
-    name.textContent = label;
-    const value = document.createElement("b");
-    value.textContent = number.format(data.counts[key] ?? 0);
-    card.append(metricIcon(key), value, name);
-    return card;
-  }));
+  el("counts").replaceChildren(...Object.entries(metrics).map(([key, label]) =>
+    measurementCard(key, label, data.counts[key] ?? 0)));
   const viewDays = data.days.filter(row => row.event_type === "website_page_view");
   el("breakdown").replaceChildren(
     websiteChart("مشاهدات الموقع يوميًا", viewDays),
@@ -639,7 +682,11 @@ el("filters").onsubmit = (event) => {
   refreshLive();
 };
 // A newly received event can enter the time window after its Realtime notification.
-setInterval(() => { if (!document.hidden) void refreshLive(); }, 30000);
+setInterval(() => {
+  if (document.hidden) return;
+  if (activeTab === "website") void refreshLive();
+  else void refreshPlatformSite();
+}, 30000);
 
 
 
