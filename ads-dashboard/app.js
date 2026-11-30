@@ -349,7 +349,7 @@ async function renderCurrentReport(tab, version) {
     } catch {}
   }
   const sourceNote = previewLimited ? "تصدير Windsor.ai ⸱ التغطية حسب الصفوف المتاحة ⸱ لم تُطابق الأرقام مع منصة الإعلانات بعد ⸱ " :
-    reconciled ? "" : "تصدير Windsor.ai ⸱ تغطية محدودة بالفترة المعروضة ⸱ المطابقة مع منصة الإعلانات غير مؤكدة ⸱ ";
+    reconciled ? "" : "تغطية حسب بيانات المصدر المتاحة ⸱ المطابقة مع منصة الإعلانات غير مؤكدة ⸱ ";
   el("source").textContent = sourceNote + (latest.mode === "AUTOMATIC" ? "مزامنة تلقائية" : "استيراد تقارير") +
     " ⸱ " + latest.coverage_from + " – " + latest.coverage_through +
     " ⸱ آخر تحديث " + date.format(new Date(latest.synced_at)) +
