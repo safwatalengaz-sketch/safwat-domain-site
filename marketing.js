@@ -195,10 +195,10 @@
   // First-party analytics uses the existing analytics consent and route hooks.
   const collectorEndpoint = 'https://ihxhdvyzyonphrrufhdw.supabase.co/functions/v1/safwat-v2-ingest';
   const collectorRoutes = new Set(['/', '/works', '/apartments', '/buildings', '/properties',
-    '/properties/king-fahd-building', '/properties/mb-246', '/villas/ranouna-200',
+    '/properties/king-fahd-building', '/properties/mb-246', '/properties/mb-254', '/villas/ranouna-200',
     '/tours', '/about', '/contact', '/privacy']);
   const collectorProperties = new Set(['/properties', '/properties/king-fahd-building',
-    '/properties/mb-246', '/villas/ranouna-200']);
+    '/properties/mb-246', '/properties/mb-254', '/villas/ranouna-200']);
   const sourceUrl = new URL(landingUrl);
   const sourceParams = sourceUrl.searchParams;
   const collectorEnabled = sourceUrl.origin === 'https://safwatalengaz.com';

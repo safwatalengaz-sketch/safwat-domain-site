@@ -560,6 +560,7 @@ const hourLabel = (hour) => {
 const pageNames = {"/":"الرئيسية","/works":"أعمالنا","/apartments":"الشقق","/buildings":"العمائر",
   "/properties":"العقارات","/properties/king-fahd-building":"عمارة حي الملك فهد",
   "/properties/mb-246":"شقق حي السلام","/villas/ranouna-200":"فيلا الرانوناء",
+  "/properties/mb-254":"دور العزيزية",
   "/tours":"الجولات","/about":"عن صفوة الإنجاز","/contact":"التواصل","/privacy":"الخصوصية"};
 const eventNames = {
   landing_page_view:"هبوط", website_page_view:"مشاهدة صفحة", property_page_view:"مشاهدة عقار",
