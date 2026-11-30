@@ -23,6 +23,9 @@ let activeTab = "tiktok";
 let generation = 0;
 let liveRequest = 0;
 let platformSiteRequest = 0;
+let historyRequest = 0;
+let websiteHistory;
+let historyStream = [];
 let recovery = false;
 let currentUser;
 let assets;
@@ -67,6 +70,7 @@ function clearReports() {
   el("current-report").replaceChildren();
   el("current-report").hidden = true;
   clearPlatformSite();
+  clearWebsiteHistory();
   for (const id of ["counts", "breakdown", "events", "landing-pages"]) el(id).replaceChildren();
   el("dashboard").hidden = true;
 }
@@ -200,6 +204,7 @@ async function selectTab(tab) {
   el("current-report").replaceChildren();
   el("current-report").hidden = true;
   clearPlatformSite();
+  clearWebsiteHistory();
   el("website").hidden = tab !== "website";
   el("source").textContent = tab === "website" ? "" : "أرشيف التقارير ⸱ الربط المباشر غير متصل (NOT_CONNECTED)";
   if (tab === "website") { startRealtime(); return refreshLive(); }
@@ -520,6 +525,8 @@ async function refreshLive() {
   if (error || !data) {
     for (const id of ["counts", "breakdown", "events", "landing-pages"]) el(id).replaceChildren();
     el("freshness").textContent = "تعذر تحديث قياس الموقع.";
+    clearWebsiteHistory();
+    renderWebsiteHistory([], "تعذّر تحديث آخر الأحداث.");
     return;
   }
   options("property", data.options.properties);
@@ -537,16 +544,8 @@ async function refreshLive() {
     websiteChart("مصادر الهبوط", data.sources.map(row=>({...row,label:sourceNames[row.label] ?? row.label})))
   );
   renderLandingPages(data.stream);
-  el("event-source").onchange = () => {
-    el("event-toggle").setAttribute("aria-expanded","false");
-    renderWebsiteHistory(data.stream);
-  };
-  el("event-toggle").onclick = () => {
-    const toggle = el("event-toggle");
-    toggle.setAttribute("aria-expanded",String(toggle.getAttribute("aria-expanded") !== "true"));
-    renderWebsiteHistory(data.stream);
-  };
-  renderWebsiteHistory(data.stream);
+  websiteHistory = {bounds, filters, stream:data.stream};
+  void refreshWebsiteHistory();
 }
 
 const sourceNames = {google:"جوجل",snapchat:"سناب شات",tiktok:"تيك توك",direct:"مباشر",other:"أخرى"};
@@ -634,14 +633,58 @@ function renderLandingPages(stream) {
   }
 }
 
-function renderWebsiteHistory(stream) {
+function clearWebsiteHistory() {
+  historyRequest++;
+  websiteHistory = null;
+  historyStream = [];
+  el("events").replaceChildren();
+  el("event-toggle").setAttribute("aria-expanded", "false");
+  el("event-toggle").hidden = true;
+}
+
+async function refreshWebsiteHistory() {
+  const context = websiteHistory;
+  if (!archive || activeTab !== "website" || !["OWNER_ADMIN", "EXISTING_ADMIN"].includes(role) ||
+      !context || context.filters !== websiteFilters) return;
+  const version = generation;
+  const request = ++historyRequest;
   const source = el("event-source").value;
-  const filtered = stream.filter(event=>!source || event.campaign_source === source);
+  const {bounds, filters, stream} = context;
+  if (source && filters.source && source !== filters.source) {
+    historyStream = [];
+  } else if (!source || source === filters.source) {
+    historyStream = stream;
+  } else {
+    const result = await websiteMeasurement(bounds, {...filters, source}).then(result => result, () => null);
+    if (version !== generation || request !== historyRequest || activeTab !== "website" ||
+        filters !== websiteFilters) return;
+    if (result?.error || !Array.isArray(result?.data?.stream)) {
+      historyStream = [];
+      renderWebsiteHistory(historyStream, "تعذّر تحديث آخر الأحداث.");
+      return;
+    }
+    historyStream = result.data.stream;
+  }
+  renderWebsiteHistory(historyStream);
+}
+
+el("event-source").onchange = () => {
+  el("event-toggle").setAttribute("aria-expanded", "false");
+  renderWebsiteHistory([], "جارٍ تحميل آخر الأحداث…");
+  void refreshWebsiteHistory();
+};
+el("event-toggle").onclick = () => {
+  const toggle = el("event-toggle");
+  toggle.setAttribute("aria-expanded", String(toggle.getAttribute("aria-expanded") !== "true"));
+  renderWebsiteHistory(historyStream);
+};
+
+function renderWebsiteHistory(stream, emptyMessage = "لا توجد أحداث مطابقة للفترة والمصدر.") {
   const toggle = el("event-toggle");
   const expanded = toggle.getAttribute("aria-expanded") === "true";
-  toggle.hidden = filtered.length <= 5;
-  toggle.textContent = expanded ? "عرض أقل" : "عرض كل الأحداث (" + number.format(filtered.length) + ")";
-  const rows = (expanded ? filtered : filtered.slice(0,5)).map(event => {
+  toggle.hidden = stream.length <= 5;
+  toggle.textContent = expanded ? "عرض أقل" : "عرض أحدث الأحداث (" + number.format(stream.length) + ")";
+  const rows = (expanded ? stream : stream.slice(0,5)).map(event => {
     const row = document.createElement("tr");
     row.className = "event-row";
     row.insertCell().textContent = pageName(event.page_path);
@@ -658,7 +701,7 @@ function renderWebsiteHistory(stream) {
     const row = document.createElement("tr");
     const cell = row.insertCell();
     cell.colSpan = 4;
-    cell.textContent = "لا توجد أحداث مطابقة للفترة والمصدر.";
+    cell.textContent = emptyMessage;
     rows.push(row);
   }
   el("events").replaceChildren(...rows);
@@ -677,6 +720,8 @@ el("filters").onsubmit = (event) => {
   warning.hidden = true;
   websiteFilters = {...period,includeTest:el("testing").value === "yes",
     property:el("property").value || null,source:el("traffic").value || null};
+  clearWebsiteHistory();
+  renderWebsiteHistory([], "جارٍ تحميل آخر الأحداث…");
   stopRealtime();
   startRealtime();
   refreshLive();
