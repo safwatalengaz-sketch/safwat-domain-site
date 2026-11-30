@@ -638,7 +638,8 @@ el("filters").onsubmit = (event) => {
   startRealtime();
   refreshLive();
 };
-setInterval(() => { if (!document.hidden && !subscribed) refreshLive(); }, 30000);
+// A newly received event can enter the time window after its Realtime notification.
+setInterval(() => { if (!document.hidden) void refreshLive(); }, 30000);
 
 
 
