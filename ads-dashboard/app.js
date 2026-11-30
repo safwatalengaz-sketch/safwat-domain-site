@@ -330,12 +330,21 @@ async function renderCurrentReport(tab, version) {
   const failure = matching.find(run => run.state !== "OK" && Date.parse(run.synced_at) > Date.parse(latest.synced_at));
   const reconciled = result.data.every(entry => entry.payload?.verification !== "SOURCE_EXPORT_UNRECONCILED");
   const previewLimited = result.data.some(entry => entry.payload?.coverage === "VISIBLE_ROWS_ONLY");
+  const reportZones = new Set(result.data.map(entry => entry.timezone));
+  const [reportZone] = reportZones;
+  let zoneNote = " ⸱ المنطقة الزمنية للتقرير غير مؤكدة";
+  if (reportZones.size === 1 && typeof reportZone === "string" && reportZone !== "UNVERIFIED") {
+    try {
+      new Intl.DateTimeFormat("en", {timeZone:reportZone});
+      zoneNote = " ⸱ توقيت التقرير " + reportZone;
+    } catch {}
+  }
   const sourceNote = previewLimited ? "تصدير Windsor.ai ⸱ التغطية حسب الصفوف المتاحة ⸱ لم تُطابق الأرقام مع منصة الإعلانات بعد ⸱ " :
-    reconciled ? "" : "تصدير Windsor.ai ⸱ تغطية محدودة بالفترة المعروضة ⸱ المطابقة والمنطقة الزمنية غير مؤكّدتين ⸱ ";
+    reconciled ? "" : "تصدير Windsor.ai ⸱ تغطية محدودة بالفترة المعروضة ⸱ المطابقة مع منصة الإعلانات غير مؤكدة ⸱ ";
   el("source").textContent = sourceNote + (latest.mode === "AUTOMATIC" ? "مزامنة تلقائية" : "استيراد تقارير") +
     " ⸱ " + latest.coverage_from + " – " + latest.coverage_through +
     " ⸱ آخر تحديث " + date.format(new Date(latest.synced_at)) +
-    (failure ? " ⸱ تعذر التحديث الأخير في " + date.format(new Date(failure.synced_at)) : "") + " ⸱ المقاييس بعملة المصدر";
+    (failure ? " ⸱ تعذر التحديث الأخير في " + date.format(new Date(failure.synced_at)) : "") + zoneNote + " ⸱ المقاييس بعملة المصدر";
   return reportModel;
 }
 
