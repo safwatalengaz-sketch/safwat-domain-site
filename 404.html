@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>صفوة الإنجاز | الصفحة غير متاحة</title>
+<script>
+  const property = /^\/properties\/([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})\/?$/.exec(location.pathname);
+  if (property) {
+    const target = new URL("/properties/listings/", location.origin);
+    target.search = location.search;
+    target.searchParams.set("property", property[1]);
+    target.hash = location.hash;
+    location.replace(target);
+  }
+</script></head>
+<body><main><h1>الصفحة غير متاحة</h1><a href="/properties/listings/">العروض العقارية</a></main></body></html>

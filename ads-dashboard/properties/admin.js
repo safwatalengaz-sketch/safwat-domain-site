@@ -39,10 +39,47 @@ function button(text,action) {
   return item;
 }
 function viewLink(listing) {
-  const link = node("a","معاينة العرض");
+  const link = node("a","معاينة داخلية");
   link.className = "published-preview";
   link.href = "preview/?property=" + encodeURIComponent(listing.slug);
   return link;
+}
+
+function renderMarketingLink() {
+  const panel = get("marketing-link");
+  panel.replaceChildren();
+  panel.hidden = !current;
+  if (!current) return;
+  const url = new URL("/properties/" + encodeURIComponent(current.slug) + "/", location.origin).href;
+  const address = node("input");
+  address.value = url;
+  address.readOnly = true;
+  address.dir = "ltr";
+  address.setAttribute("aria-label", "رابط العقار العام");
+  const copy = button("نسخ الرابط العام", async () => {
+    try {
+      await navigator.clipboard.writeText(url);
+      show("تم نسخ الرابط العام.");
+    } catch {
+      address.focus();
+      address.select();
+      show("انسخ الرابط من الحقل المحدد.");
+    }
+  });
+  panel.append(address, copy, viewLink(current));
+  if (current.published) {
+    const open = node("a","فتح الصفحة العامة");
+    open.href = url;
+    open.target = "_blank";
+    open.rel = "noopener";
+    const share = node("a","مشاركة على واتساب");
+    share.href = "https://wa.me/?text=" + encodeURIComponent(current.title + "\n" + url);
+    share.target = "_blank";
+    share.rel = "noopener";
+    panel.append(open, share);
+  } else {
+    panel.append(node("small","الرابط محجوز ويصبح متاحًا بعد نشر العرض."));
+  }
 }
 
 function choose(slug, focus = false) {
@@ -66,6 +103,7 @@ function choose(slug, focus = false) {
     videos: (current?.videos ?? []).map(path => ({path}))
   };
   renderPreviews();
+  renderMarketingLink();
   if (focus) { show(""); get("editor-title").focus(); }
 }
 
@@ -270,7 +308,7 @@ async function save(publish, hide = false) {
     const mutation = client.from(table);
     const query = current
       ? mutation.update(row).eq("slug",current.slug).eq("updated_at",current.updated_at)
-      : mutation.upsert(row,{onConflict:"slug"});
+      : mutation.insert(row);
     const {data,error} = await query.select().maybeSingle();
     if (!error && !data) throw new Error("العرض اتعدل من جلسة أخرى. حدّث الصفحة قبل الحفظ.");
     if (error) throw new Error("تعذر حفظ العرض. تأكد من الصلاحية وحاول مجددًا.");

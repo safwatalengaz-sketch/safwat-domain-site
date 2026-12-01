@@ -52,7 +52,7 @@ function cover(row) {
 }
 function showCard(row) {
   const card = element("article","","card");
-  const url = "?property=" + encodeURIComponent(row.slug);
+  const url = "/properties/" + encodeURIComponent(row.slug) + "/";
   if (row.cover) card.append(cover(row));
   const body = element("div","","card-body");
   const details = element("a","عرض الصور والتفاصيل","card-link");
@@ -68,7 +68,23 @@ function showDetails(row) {
     get("manage").href = "../?edit=" + encodeURIComponent(row.slug) + "#listing";
     get("manage").hidden = false;
   } else {
-    get("back").href = "./";
+    get("back").href = "/properties/listings/";
+    const canonical = new URL("/properties/" + encodeURIComponent(row.slug) + "/", location.origin);
+    const canonicalLink = element("link");
+    canonicalLink.rel = "canonical";
+    canonicalLink.href = canonical.href;
+    document.head.append(canonicalLink);
+    for (const [property, value] of [["og:title", document.title], ["og:description", row.description], ["og:url", canonical.href]]) {
+      if (!value) continue;
+      const meta = element("meta");
+      meta.setAttribute("property", property);
+      meta.content = value;
+      document.head.append(meta);
+    }
+    const visibleUrl = new URL(location.href);
+    visibleUrl.pathname = canonical.pathname;
+    visibleUrl.searchParams.delete("property");
+    history.replaceState(history.state, "", visibleUrl);
     get("back").textContent = "‹ العروض العقارية";
   }
   const intro = element("article","","card");
