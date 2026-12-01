@@ -229,7 +229,7 @@ async function selectTab(tab) {
   try {
     assets ??= Promise.all([
       asset("legacy-view.css", "text"),
-      asset("legacy-view.js?v=website-unified", "text"),
+      asset("legacy-view.js?v=calendar-filters", "text"),
       asset("brand.jpeg", "blob").then((blob) => new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(String(reader.result).split(",")[1]);
@@ -251,7 +251,7 @@ async function selectTab(tab) {
   }
 }
 
-const number = new Intl.NumberFormat("ar-SA-u-nu-latn");
+const number = new Intl.NumberFormat("ar-SA-u-nu-latn", {maximumFractionDigits:10});
 const date = new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-latn", { dateStyle: "short", timeStyle: "short", timeZone: "Asia/Riyadh" });
 const metrics = {
   website_page_view: "مشاهدات الموقع",

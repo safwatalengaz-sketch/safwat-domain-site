@@ -107,7 +107,7 @@ const prefs={tiktok:{period:"life"},snapchat:{period:"recent"},google:{period:"r
 const scr={type:"candles",metric:"spend"};
 const platforms=Object.keys(names);
 const variants={tiktok:"life",snapchat:"recent",google:"recent"};
-const label=(q)=>q.from===q.to?dayShort(q.from):dayShort(q.from)+" – "+dayShort(q.to);
+const label=(q)=>q.label??(q.from===q.to?dayShort(q.from):dayShort(q.from)+" – "+dayShort(q.to));
 const band=(v,c)=>'<span class="track"><i style="width:'+Math.max(0,Math.min(100,v??0))+'%;--bar:'+c+'"></i></span>';
 const stat=(name,value)=>'<div class="stat"><span>'+name+'</span><strong>'+value+'</strong></div>';
 const empty=label=>'<div class="empty">'+label+'</div>';
@@ -180,11 +180,29 @@ function chartMarkup(series,chosen,effective,hasClicks){
 function render(){
  const hash=document.body.dataset.platform;
  const p=platforms.includes(hash)?hash:"tiktok";
- const pref=prefs[p], periods=d.periods[p];
+ const pref=prefs[p], periods=[...d.periods[p]];
+ const inventory=d.campaigns.filter(c=>c.p===p&&c.date===periods[0].id);
+ if(d.reportCurrency){
+   const dates=d.daily[p].map(r=>r.date);
+   for(const [length,kind] of [[7,"شهر"],[4,"سنة"]]){
+     for(const prefix of [...new Set(dates.map(day=>day.slice(0,length)))]){
+       const days=dates.filter(day=>day.startsWith(prefix));
+       periods.push({id:prefix,from:days[0],to:days.at(-1),label:kind+" "+prefix});
+     }
+   }
+   periods.push({id:"custom",from:pref.from??dates[0],to:pref.to??dates.at(-1),label:"فترة مخصصة"});
+ }
  const period=periods.find(q=>q.id===pref.period)??periods[0];
- const rows=d.campaigns.filter(c=>c.p===p&&c.date===period.id);
+ const inPeriod=row=>row.date>=period.from&&row.date<=period.to;
+ const aggregate=items=>Object.fromEntries(["spend","impressions","clicks","swipe_ups","lpv","primary"].map(key=>[
+   key,items.length&&items.every(item=>Number.isFinite(item[key]))?items.reduce((sum,item)=>sum+item[key],0):null
+ ]));
+ const rows=period.total?d.campaigns.filter(c=>c.p===p&&c.date===period.id):inventory.map(c=>{
+   const daily=c.daily.filter(inPeriod);
+   return {...c,...aggregate(daily),daily};
+ }).filter(c=>c.daily.length);
  const selected=pref.campaign?rows.find(c=>c.key===pref.campaign):null;
- const s=selected??period.total??{};
+ const s=selected??period.total??aggregate(d.daily[p].filter(inPeriod));
  const spend=fx(p,s.spend);
  const daily=d.reportCurrency?(selected?.daily??d.daily[p]).filter(row=>row.date>=period.from&&row.date<=period.to):!selected&&(period.id===variants[p]||p==="tiktok")?d.daily[p].filter(row=>row.date>=period.from&&row.date<=period.to):[];
  const chosen=scr.metric==="clicks"&&!daily.some(r=>r.clicks!=null)?"spend":scr.metric;
@@ -203,12 +221,21 @@ function render(){
  document.documentElement.style.setProperty("--accent",themes[p]);
  topbar.innerHTML='<div class="brand"><img src="data:image/jpeg;base64,'+d.brand+'" alt=""><b>صفوة الإنجاز العقارية</b></div><nav class="tabs" aria-label="منصات الإعلانات">'+platforms.map(id=>'<button type="button" data-platform="'+id+'" aria-selected="'+(id===p)+'">'+names[id]+'</button>').join("")+'</nav><span class="stamp"><bdi>28/11/2026</bdi> · الرياض</span>';
  const picker='<select id="range" aria-label="الفترة">'+periods.map(q=>'<option value="'+q.id+'" '+(q===period?"selected":"")+'>'+label(q)+(q.id==="life"?" · تراكمي":"")+'</option>').join("")+'</select>';
- const campaigns=p!=="tiktok"&&rows.length>1?'<select id="campaign" aria-label="الحملة"><option value="">جميع الحملات</option>'+rows.map(c=>'<option value="'+esc(c.key)+'" '+(selected===c?"selected":"")+'>'+esc(c.name.replace(/^صفوة الإنجاز \| /,""))+'</option>').join("")+'</select>':"";
+ const campaigns=rows.length>1?'<select id="campaign" aria-label="الحملة"><option value="">جميع الحملات</option>'+rows.map(c=>'<option value="'+esc(c.key)+'" '+(selected===c?"selected":"")+'>'+esc(c.name.replace(/^صفوة الإنجاز \| /,""))+'</option>').join("")+'</select>':"";
  const mark=periodNote(p,period);
- root.innerHTML='<div class="hero-row"><div><h1>'+title[p]+'</h1><div class="meta"><span>'+(p==="tiktok"?"فيديو الجولة الأولى · ":"")+'<bdi>'+label(period)+'</bdi></span>'+(mark?'<span><bdi>'+mark+'</bdi></span>':'')+'</div></div><div class="filters">'+picker+campaigns+'</div></div><section class="kpis" aria-label="المؤشرات الرئيسية">'+kpis.map(([n,v,a],i)=>'<article class="kpi '+(i===0?"primary":"")+'"><span class="kpi-label">'+n+'</span><strong>'+v+'</strong><div class="delta">'+a+(i<3&&latest!=null&&prev!=null?compare:"")+'</div></article>').join("")+'</section>'+
+ root.innerHTML='<div class="hero-row"><div><h1>'+title[p]+'</h1><div class="meta"><span>'+(p==="tiktok"?"فيديو الجولة الأولى · ":"")+'<bdi>'+label(period)+'</bdi></span>'+(mark?'<span><bdi>'+mark+'</bdi></span>':'')+'</div></div><div class="filters">'+picker+campaigns+(period.id==="custom"?'<form id="custom-range"><label>من <input aria-label="من تاريخ" name="from" type="date" required value="'+period.from+'"></label><label>إلى <input aria-label="إلى تاريخ" name="to" type="date" required value="'+period.to+'"></label><button>تطبيق الفترة</button></form>':"")+'</div></div><section class="kpis" aria-label="المؤشرات الرئيسية">'+kpis.map(([n,v,a],i)=>'<article class="kpi '+(i===0?"primary":"")+'"><span class="kpi-label">'+n+'</span><strong>'+v+'</strong><div class="delta">'+a+(i<3&&latest!=null&&prev!=null?compare:"")+'</div></article>').join("")+'</section>'+
  '<div class="desk">'+chartMarkup(series,chosen,effective,daily.some(r=>r.clicks!=null))+'<aside class="panelside">'+indicators(p,s)+eventSection(p,s)+'</aside></div><div class="lower">'+campaignShares(p,selected?[selected]:rows,s)+flow(p,s)+'</div>'+
  '<div class="source data-note">'+names[p]+' Ads · <bdi>'+label(period)+'</bdi>'+currencyNote(p)+(p==="google"&&!d.reportCurrency?" · البلاغ 9-1824000042303":"")+'</div>';
  topbar.querySelectorAll("[data-platform]").forEach(b=>b.addEventListener("click",()=>{document.body.dataset.platform=b.dataset.platform;render();}));
+ root.querySelector("#custom-range")?.addEventListener("submit",event=>{
+   event.preventDefault();
+   const {from,to}=event.currentTarget.elements;
+   to.setCustomValidity(from.value>to.value?"تاريخ النهاية يسبق البداية":"");
+   to.reportValidity();
+   if(from.value>to.value) return;
+   pref.from=from.value;pref.to=to.value;render();
+ });
+ root.querySelector("#custom-range")?.addEventListener("input",event=>event.currentTarget.elements.to.setCustomValidity(""));
  root.querySelector("#range").addEventListener("change",e=>{pref.period=e.target.value;pref.campaign=null;render();root.querySelector("#range").focus();});
  root.querySelector("#campaign")?.addEventListener("change",e=>{pref.campaign=e.target.value;render();root.querySelector("#campaign")?.focus();});
  root.querySelectorAll("[data-control] button").forEach(b=>b.addEventListener("click",()=>{const k=b.parentElement.dataset.control;const selected=b.dataset.pick;scr[k]=selected;render();root.querySelector('[data-control="'+k+'"] [data-pick="'+selected+'"]')?.focus();}));
