@@ -19,7 +19,8 @@ const client = window.supabase.createClient(SAFWAT_CONFIG.url, SAFWAT_CONFIG.pub
 });
 
 let archive;
-let activeTab = "tiktok";
+const requestedTab = new URLSearchParams(location.search).get("tab");
+let activeTab = ["tiktok", "snapchat", "website", "google"].includes(requestedTab) ? requestedTab : "tiktok";
 let generation = 0;
 let liveRequest = 0;
 let platformSiteRequest = 0;

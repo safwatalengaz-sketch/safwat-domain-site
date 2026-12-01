@@ -1,0 +1,14 @@
+body:has(.dashboard-bottom-nav:not([hidden])){padding-bottom:calc(102px + env(safe-area-inset-bottom,0px))}
+.dashboard-bottom-nav,#dashboard .dashboard-bottom-nav{
+  position:fixed;z-index:30;inset-inline:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));
+  display:flex;align-items:stretch;gap:4px;max-width:760px;margin-inline:auto;
+  padding:6px;border:1px solid #34465c;border-radius:28px;background:#102b3f;
+  box-shadow:0 8px 28px #07152666;box-sizing:border-box
+}
+.dashboard-bottom-nav button,.dashboard-bottom-nav a{
+  flex:1 1 0;display:grid;place-items:center;min-width:0;min-height:48px;padding:5px 3px;
+  border:0;border-radius:22px;background:transparent;color:#f5e8c5;text-align:center;
+  text-decoration:none;font:inherit;font-size:clamp(.7rem,2.5vw,.95rem);line-height:1.25
+}
+.dashboard-bottom-nav [aria-current=true],.dashboard-bottom-nav [aria-current=page]{background:#eed38e;color:#142639;font-weight:700}
+.dashboard-bottom-nav :is(button,a):focus-visible{outline:2px solid #fff;outline-offset:1px}
