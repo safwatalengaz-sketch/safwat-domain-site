@@ -111,6 +111,19 @@ function renderPreviews() {
       figure.append(caption);
       const actions = node("div");
       actions.className = "media-actions";
+      if (key !== "cover" && !item.detached && !item.removed) {
+        for (const [offset, label] of [[-1, "قدّم"], [1, "أخّر"]]) {
+          const next = mediaItems[key][index + offset];
+          if (!next || next.detached || next.removed) continue;
+          actions.append(button(label, () => {
+            if (busy) return;
+            const items = mediaItems[key];
+            [items[index], items[index + offset]] = [items[index + offset], items[index]];
+            dirty = true;
+            renderPreviews();
+          }));
+        }
+      }
       actions.append(button(item.detached ? "إعادة محاولة الحذف" : "حذف", () => void deleteMedia(key,item)));
       figure.append(actions);
       target.append(figure);
