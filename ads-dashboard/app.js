@@ -422,16 +422,14 @@ async function renderCurrentReport(tab, version) {
   const matching = runs.data.filter(run => run.source === tab);
   const latest = matching.filter(run => run.state === "OK").sort((a,b) => Date.parse(b.synced_at)-Date.parse(a.synced_at))[0];
   if (!latest) return;
-  const result = await client.rpc("safwat_v2_ads", {
-    source_name:tab, start_day:latest.coverage_from, end_day:latest.coverage_through,
-    selected_mode:latest.mode, selected_level:"campaign"
-  });
+  const result = await client.rpc("safwat_v2_campaign_history", {source_name:tab});
   if (generation !== version || activeTab !== tab) return;
   if (result.error || !Array.isArray(result.data) || !result.data.length || result.data.length > 5000) {
     el("source").textContent = "تعذر قراءة تقرير المزامنة ⸱ الأرشيف التاريخي أدناه";
     return;
   }
-  const reportModel = normalizeVisualReport(tab, latest, result.data);
+  const coverage = {coverage_from:result.data[0].day, coverage_through:result.data.at(-1).day};
+  const reportModel = normalizeVisualReport(tab, coverage, result.data);
   if (!reportModel) { el("source").textContent = "بيانات التقرير غير متجانسة ⸱ الأرشيف التاريخي أدناه"; return; }
   const panel = el("current-report");
   const details = document.createElement("details");
@@ -472,7 +470,9 @@ async function renderCurrentReport(tab, version) {
         stat.append(label, amount);
         stats.append(stat);
       }
-      card.append(day, title, stats);
+      const provenance = document.createElement("small");
+      provenance.textContent = [payload.provider, entry.mode === "AUTOMATIC" ? "تلقائي" : "يدوي"].filter(Boolean).join(" · ");
+      card.append(day, title, stats, provenance);
       list.append(card);
     }
     visible += 8;
@@ -503,8 +503,8 @@ async function renderCurrentReport(tab, version) {
     reconciled ? "" : "تغطية حسب بيانات المصدر المتاحة ⸱ المطابقة مع منصة الإعلانات غير مؤكدة ⸱ ");
   el("source").textContent = failure ? "تعذر آخر تحديث · يعرض آخر تقرير متاح" : "";
   el("report-meta").hidden = false;
-  el("report-meta-text").textContent = sourceNote + (latest.mode === "AUTOMATIC" ? "ترحيل مسجّل كتلقائي (لا يثبت تكرار الجدولة)" : "استيراد تقارير") +
-    " ⸱ " + latest.coverage_from + " – " + latest.coverage_through +
+  el("report-meta-text").textContent = sourceNote + (new Set(result.data.map(row => row.mode)).size > 1 ? "سجل يدوي وتلقائي بدون تكرار" : "استيراد تقارير") +
+    " ⸱ " + coverage.coverage_from + " – " + coverage.coverage_through +
     " ⸱ آخر تحديث " + date.format(new Date(latest.synced_at)) +
     (failure ? " ⸱ تعذر التحديث الأخير في " + date.format(new Date(failure.synced_at)) : "") + zoneNote + " ⸱ المقاييس بعملة المصدر";
   return reportModel;
