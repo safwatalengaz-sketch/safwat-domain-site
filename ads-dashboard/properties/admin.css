@@ -1,0 +1,18 @@
+body{background:#f3f6f6;margin:0;color:#102b3f}
+body>header{align-items:center;justify-content:flex-start;gap:.8rem}
+body>header .top-back{flex:0 0 42px}
+main h1{font-size:clamp(1.65rem,5vw,2.5rem);line-height:1.25;margin:1.2rem 0}
+fieldset,.bar{border-radius:22px;box-shadow:0 6px 22px #13273a0c}
+fieldset legend{padding-inline:.65rem;color:#102b3f}
+fieldset:has(input[type=file]) label{padding:.8rem 1rem;border:1px dashed #9fb3bb;background:#f7faf9;border-radius:14px}
+input[type=file]{border:none;padding:.4rem 0;background:transparent;font-weight:400}
+input[type=file]::file-selector-button{background:#e9d29a;color:#102b3f;border:0;border-radius:9px;padding:.4rem .65rem;margin-inline-end:.45rem;font:inherit;cursor:pointer}
+.media-preview{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:.65rem}
+.media-preview figure{margin:0;min-width:0}
+.media-preview :is(img,video){aspect-ratio:4/3;object-fit:contain}
+.media-preview figcaption{font-size:.78rem;overflow-wrap:anywhere}
+.publish-actions{gap:.65rem}
+#publish,.published-preview{background:#eed38e;color:#102b3f;font-weight:750}
+.published-preview{padding:.5rem .85rem;border-radius:11px;text-decoration:none}
+#draft{background:white;color:#102b3f;border:1px solid #526b7d}
+@media(max-width:520px){.publish-actions button{flex:1 1 135px}}

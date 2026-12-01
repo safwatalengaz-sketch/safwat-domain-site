@@ -12,3 +12,7 @@ body:has(#dashboard:not([hidden]) .dashboard-bottom-nav,#admin:not([hidden]) .da
 }
 .dashboard-bottom-nav [aria-current=true],.dashboard-bottom-nav [aria-current=page]{background:#eed38e;color:#142639;font-weight:700}
 .dashboard-bottom-nav :is(button,a):focus-visible{outline:2px solid #fff;outline-offset:1px}
+.top-back{display:grid;place-items:center;width:42px;height:42px;order:-1;border:1px solid #d0b374;border-radius:14px;text-decoration:none;color:inherit;font-size:1.4rem}
+.dashboard-bottom-nav :is(a,button){display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px}
+.dashboard-bottom-nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.dashboard-bottom-nav a.property-nav{background:#eed38e;color:#142639;font-weight:750}

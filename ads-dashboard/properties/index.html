@@ -4,13 +4,13 @@
 <meta name="robots" content="noindex,nofollow">
 <title>إدارة العقارات | صفوة الإنجاز</title>
 <link rel="stylesheet" href="../../properties/listings/listings.css">
-<link rel="stylesheet" href="../bottom-nav.css">
+<link rel="stylesheet" href="../bottom-nav.css?v=fdbd87ff2f9f"><link rel="stylesheet" href="admin.css?v=81a45687dbae">
 <script defer src="../supabase-2.89.0.js"></script><script defer src="../config.js"></script>
-<script defer src="admin.js"></script>
-</head><body><header><a href="../">لوحة التحكم</a><strong>صفوة الإنجاز العقارية</strong></header>
+<script defer src="admin.js?v=146e6a492465"></script>
+</head><body><header><a class="top-back" href="../" aria-label="الرجوع إلى لوحة التحكم">❯</a><strong>صفوة الإنجاز العقارية</strong></header>
 <main><h1>إدارة العقارات</h1><p id="status" role="status" aria-live="polite">جارٍ التحقق من صلاحية الإدارة…</p>
 <section id="admin" hidden>
-<div class="bar"><label>العروض المحفوظة<select id="existing"><option value="">عرض جديد</option></select></label><a href="../../properties/listings/">معاينة العروض المنشورة</a></div>
+<div class="bar"><label>المسودات والعروض المنشورة<select id="existing"><option value="">عرض جديد</option><optgroup id="draft-list" label="المسودات"></optgroup><optgroup id="published-list" label="العروض المنشورة"></optgroup></select></label><a class="published-preview" href="../../properties/listings/">عرض العروض المنشورة</a></div>
 <form id="listing"><fieldset><legend>بيانات العقار</legend><div class="grid">
 <label>العنوان<input name="title" required maxlength="150"></label>
 <label>نوع العقار<select name="kind"><option>شقة</option><option>عمارة</option><option>فيلا</option><option>دور</option><option>أرض</option><option>عقار آخر</option></select></label>
@@ -28,13 +28,13 @@
 <label>صور المعرض<input name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
 <label>الفيديوهات<input name="videos" type="file" accept="video/mp4,video/webm" multiple></label>
 <p>الحد الأقصى 50 ميغابايت للملف. اختيار ملفات جديدة يستبدل المجموعة المقابلة عند الحفظ.</p>
-<div id="media"></div></fieldset>
-<div class="bar"><button id="draft" type="submit" value="draft">حفظ مسودة</button><button id="publish" type="submit" value="publish">نشر العرض</button><button id="hide" type="button" hidden>إخفاء من الموقع</button></div>
+<div id="media"></div><div id="media-preview" class="media-preview" aria-live="polite"></div></fieldset>
+<div class="bar publish-actions"><button id="draft" type="submit" value="draft">حفظ مسودة</button><button id="publish" type="submit" value="publish">نشر العرض</button><button id="hide" type="button" hidden>إخفاء من الموقع</button></div>
 </form>
 <nav class="dashboard-bottom-nav" aria-label="صفحات اللوحة">
-<a href="../?tab=tiktok">TikTok Ads</a>
-<a href="../?tab=snapchat">Snapchat Ads</a>
-<a href="../?tab=website">قياس الموقع</a>
-<a href="./" aria-current="page">إدارة العقارات</a>
-<a href="../?tab=google">Google Ads</a>
+<a href="../?tab=tiktok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l10-2v12M9 18a3 3 0 1 1-3-3h3m10 0a3 3 0 1 1-3-3h3"/></svg><span>تيك توك</span></a>
+<a href="../?tab=snapchat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a4 4 0 0 0-4 4v3l-2 1 2 2-3 3 3 1 1 2 3-1 3 1 1-2 3-1-3-3 2-2-2-1V7a4 4 0 0 0-4-4Z"/></svg><span>سناب</span></a>
+<a href="../?tab=website"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M8 15l4-5 3 3 5-7"/></svg><span>القياس</span></a>
+<a class="property-nav" href="./" aria-label="إدارة العقارات" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/></svg><span>العقارات</span></a>
+<a href="../?tab=google"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12h-8m6-6a8 8 0 1 0 2 6"/></svg><span>جوجل</span></a>
 </nav></section></main></body></html>

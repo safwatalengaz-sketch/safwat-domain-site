@@ -113,3 +113,18 @@
 #platform-site .card b{grid-column:1;color:#f0f5fa;font-variant-numeric:tabular-nums}
 #platform-site .card span{grid-column:1;color:#a3b2c5;font-size:.86rem}
 #platform-site .card svg{grid-column:2;grid-row:1 / span 2;width:1.85rem;height:1.85rem;padding:.3rem;align-self:center;color:#f0cc83;background:#302a22;border-radius:8px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+.auth-mode .dashboard-header{display:none}
+#source:empty{display:none}
+#report-meta{width:fit-content;margin:0 0 .75rem;color:#b6c5d8;font-size:.83rem}
+#report-meta summary{cursor:pointer}
+#report-meta p{max-width:48rem;margin:.35rem 0}
+.dashboard-session{display:grid;justify-items:start;gap:.8rem;margin:1.25rem 0}
+.dashboard-session details{color:#b6c5d8}
+#current-report .daily-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:.65rem;margin:.8rem 0}
+.daily-list article{padding:.75rem;border:1px solid #34465c;background:#102034;border-radius:12px;min-width:0}
+.daily-list time{color:#f0cc83;font-size:.8rem}
+.daily-list h3{font-size:.95rem;margin:.3rem 0 .55rem;overflow-wrap:anywhere}
+.daily-list dl{display:flex;flex-wrap:wrap;gap:.45rem;margin:0}
+.daily-list dl div{padding:.25rem .5rem;background:#17283b;border-radius:8px}
+.daily-list dt{font-size:.75rem;color:#b6c5d8}
+.daily-list dd{margin:0;font-weight:700;text-align:start}

@@ -20,6 +20,7 @@ const uploads = new WeakMap();
 let current;
 let draftSlug;
 let busy = false;
+const previewUrls = [];
 
 function show(message) { get("status").textContent = message; }
 
@@ -27,6 +28,7 @@ function choose(slug) {
   current = listings.get(slug);
   draftSlug = current?.slug ?? crypto.randomUUID();
   form.reset();
+  renderPreviews();
   for (const key of fields) if (current) form.elements.namedItem(key).value = current[key] ?? "";
   get("hide").hidden = !current?.published;
   get("draft").hidden = !!current?.published;
@@ -46,10 +48,34 @@ function addListing(listing) {
   listings.set(listing.slug,listing);
   const select = get("existing");
   const existing = Array.from(select.options).find(option => option.value === listing.slug);
-  const label = listing.title + (listing.published ? " — منشور" : " — مسودة");
-  if (existing) existing.textContent = label;
-  else select.add(new Option(label,listing.slug));
+  const option = existing ?? new Option(listing.title, listing.slug);
+  option.textContent = listing.title;
+  get(listing.published ? "published-list" : "draft-list").append(option);
 }
+
+function renderPreviews() {
+  const target = get("media-preview");
+  target.replaceChildren();
+  for (const url of previewUrls.splice(0)) URL.revokeObjectURL(url);
+  for (const key of Object.keys(sizes)) {
+    for (const file of Array.from(form.elements.namedItem(key).files).slice(0, sizes[key])) {
+      const type = key === "videos" ? "video" : "img";
+      if (!extensions[file.type] || !file.type.startsWith(type === "video" ? "video/" : "image/")) continue;
+      const media = document.createElement(type);
+      const url = URL.createObjectURL(file);
+      previewUrls.push(url);
+      media.src = url;
+      if (type === "video") { media.controls = true; media.preload = "metadata"; media.playsInline = true; }
+      else { media.alt = file.name; media.loading = "lazy"; }
+      const figure = document.createElement("figure");
+      const caption = document.createElement("figcaption");
+      caption.textContent = key === "cover" ? "الغلاف · " + file.name : file.name;
+      figure.append(media, caption);
+      target.append(figure);
+    }
+  }
+}
+for (const key of Object.keys(sizes)) form.elements.namedItem(key).addEventListener("change", renderPreviews);
 
 async function filesFor(key) {
   const files = Array.from(form.elements.namedItem(key).files);

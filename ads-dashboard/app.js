@@ -198,7 +198,7 @@ window.addEventListener("message", event => {
 
 async function selectTab(tab) {
   activeTab = tab;
-  const version = generation;
+  const version = ++generation;
   for (const button of document.querySelectorAll("[data-tab]")) {
     button.setAttribute("aria-current", String(button.dataset.tab === tab));
   }
@@ -208,7 +208,10 @@ async function selectTab(tab) {
   clearPlatformSite();
   clearWebsiteHistory();
   el("website").hidden = tab !== "website";
-  el("source").textContent = tab === "website" ? "" : "أرشيف التقارير ⸱ الربط المباشر غير متصل (NOT_CONNECTED)";
+  el("dashboard-session").hidden = tab !== "website" && role !== "DASHBOARD_VIEWER";
+  el("report-meta").hidden = true;
+  el("report-meta").open = false;
+  el("source").textContent = tab === "website" ? "" : "أرشيف التقارير";
   if (tab === "website") { startRealtime(); return refreshLive(); }
   const current = role === "OWNER_ADMIN" ? renderCurrentReport(tab, version) : null;
   void refreshPlatformSite();
@@ -311,33 +314,52 @@ async function renderCurrentReport(tab, version) {
   }
   const reportModel = normalizeVisualReport(tab, latest, result.data);
   if (!reportModel) { el("source").textContent = "بيانات التقرير غير متجانسة ⸱ الأرشيف التاريخي أدناه"; return; }
-  const table = document.createElement("table");
-  const heading = table.createTHead().insertRow();
-  for (const name of ["التاريخ","الحملة","المعرّف","العملة","الإنفاق","الظهور","النقرات","السحب لأعلى","التحويلات"]) {
-    const cell = document.createElement("th");
-    cell.scope = "col";
-    cell.textContent = name;
-    heading.append(cell);
-  }
-  const body = table.createTBody();
-  for (const entry of result.data) {
-    const payload = entry.payload ?? {};
-    const row = body.insertRow();
-    for (const value of [entry.day,payload.campaign,entry.campaign_id,entry.currency,payload.spend,payload.impressions,payload.clicks,payload.swipe_ups,payload.conversions]) {
-      row.insertCell().textContent = value ?? "—";
-    }
-  }
   const panel = el("current-report");
-  panel.classList.add("scroll");
   const details = document.createElement("details");
   const summary = document.createElement("summary");
-  summary.textContent = "تفاصيل التقرير اليومي";
-  const scroll = document.createElement("div");
-  scroll.className = "scroll";
-  scroll.append(table);
-  details.append(summary, scroll);
+  summary.textContent = "التقرير اليومي";
+  const list = document.createElement("div");
+  list.className = "daily-list";
+  const more = document.createElement("button");
+  more.type = "button";
+  more.textContent = "عرض المزيد";
+  let visible = 0;
+  function appendDailyRows() {
+    for (const entry of result.data.slice(visible, visible + 8)) {
+      const payload = entry.payload ?? {};
+      const card = document.createElement("article");
+      const day = document.createElement("time");
+      day.dateTime = entry.day;
+      day.dir = "ltr";
+      day.textContent = entry.day;
+      const title = document.createElement("h3");
+      title.textContent = payload.campaign || "حملة";
+      const stats = document.createElement("dl");
+      const metrics = [["الإنفاق", payload.spend], ["الظهور", payload.impressions],
+        ["النقرات", payload.clicks], ["السحب لأعلى", payload.swipe_ups], ["التحويلات", payload.conversions]];
+      for (const [name, value] of metrics) {
+        if (value == null) continue;
+        const label = document.createElement("dt");
+        label.textContent = name;
+        const amount = document.createElement("dd");
+        amount.dir = "ltr";
+        amount.textContent = number.format(value) + (name === "الإنفاق" ? " " + entry.currency : "");
+        const stat = document.createElement("div");
+        stat.append(label, amount);
+        stats.append(stat);
+      }
+      card.append(day, title, stats);
+      list.append(card);
+    }
+    visible += 8;
+    more.hidden = visible >= result.data.length;
+  }
+  more.onclick = appendDailyRows;
+  appendDailyRows();
+  details.append(summary, list, more);
   panel.replaceChildren(details);
   panel.hidden = false;
+
   const failure = matching.find(run => run.state !== "OK" && Date.parse(run.synced_at) > Date.parse(latest.synced_at));
   const reconciled = result.data.every(entry => entry.payload?.verification !== "SOURCE_EXPORT_UNRECONCILED");
   const previewLimited = result.data.some(entry => entry.payload?.coverage === "VISIBLE_ROWS_ONLY");
@@ -352,7 +374,9 @@ async function renderCurrentReport(tab, version) {
   }
   const sourceNote = previewLimited ? "تصدير Windsor.ai ⸱ التغطية حسب الصفوف المتاحة ⸱ لم تُطابق الأرقام مع منصة الإعلانات بعد ⸱ " :
     reconciled ? "" : "تغطية حسب بيانات المصدر المتاحة ⸱ المطابقة مع منصة الإعلانات غير مؤكدة ⸱ ";
-  el("source").textContent = sourceNote + (latest.mode === "AUTOMATIC" ? "مزامنة تلقائية" : "استيراد تقارير") +
+  el("source").textContent = failure ? "تعذر آخر تحديث · يعرض آخر تقرير متاح" : "";
+  el("report-meta").hidden = false;
+  el("report-meta-text").textContent = sourceNote + (latest.mode === "AUTOMATIC" ? "مزامنة تلقائية" : "استيراد تقارير") +
     " ⸱ " + latest.coverage_from + " – " + latest.coverage_through +
     " ⸱ آخر تحديث " + date.format(new Date(latest.synced_at)) +
     (failure ? " ⸱ تعذر التحديث الأخير في " + date.format(new Date(failure.synced_at)) : "") + zoneNote + " ⸱ المقاييس بعملة المصدر";
