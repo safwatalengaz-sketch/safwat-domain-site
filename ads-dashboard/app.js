@@ -70,6 +70,8 @@ function clearReports() {
   el("report").replaceChildren();
   el("current-report").replaceChildren();
   el("current-report").hidden = true;
+  el("pixel-receipts").hidden = true;
+  el("pixel-receipts").replaceChildren();
   clearPlatformSite();
   el("contact-history").replaceChildren();
   el("contact-history").hidden = true;
@@ -207,6 +209,8 @@ async function selectTab(tab) {
   el("report").replaceChildren();
   el("current-report").replaceChildren();
   el("current-report").hidden = true;
+  el("pixel-receipts").hidden = true;
+  el("pixel-receipts").replaceChildren();
   clearPlatformSite();
   el("contact-history").replaceChildren();
   el("contact-history").hidden = true;
@@ -220,6 +224,7 @@ async function selectTab(tab) {
   const current = role === "OWNER_ADMIN" ? renderCurrentReport(tab, version) : null;
   void refreshPlatformSite();
   if (role === "OWNER_ADMIN") renderContactHistory(tab, version);
+  if (tab === "tiktok" && role === "OWNER_ADMIN") void renderPixelReceipts(version);
   stopRealtime();
   try {
     assets ??= Promise.all([
@@ -372,6 +377,45 @@ function renderContactHistory(source, version) {
   panel.hidden = false;
 }
 
+async function renderPixelReceipts(version) {
+  const panel = el("pixel-receipts");
+  const title = document.createElement("h2");
+  title.textContent = "أحداث البيكسل المستلمة · Pixel Events Received";
+  const status = document.createElement("p");
+  status.setAttribute("role", "status");
+  status.textContent = "جارٍ تحميل بيانات البيكسل…";
+  panel.replaceChildren(title, status);
+  panel.hidden = false;
+
+  const result = await client.rpc("safwat_v2_tiktok_pixel_receipts").catch(() => null);
+  if (generation !== version || activeTab !== "tiktok" || role !== "OWNER_ADMIN") return;
+  if (result?.error || !Array.isArray(result?.data)) {
+    status.textContent = "تعذّر تحميل بيانات البيكسل.";
+    return;
+  }
+
+  status.textContent = result.data.length
+    ? "كل فترة لقطة مستقلة وقد تتداخل مع غيرها. تحويلات الهاتف وواتساب المنسوبة للحملات غير متاحة."
+    : "لا توجد لقطات متحققة للبيكسل.";
+  const list = document.createElement("div");
+  list.className = "daily-list";
+  const dateTime = new Intl.DateTimeFormat("ar-SA", {
+    calendar: "gregory", timeZone: "Asia/Riyadh", dateStyle: "medium", timeStyle: "short"
+  });
+  for (const row of result.data) {
+    const card = document.createElement("article");
+    const event = document.createElement("h3");
+    event.textContent = row.event_name + " · " + row.received_count;
+    const period = document.createElement("p");
+    period.textContent = row.period_from + " – " + row.period_through + " · " + row.report_timezone;
+    period.dir = "ltr";
+    const provenance = document.createElement("small");
+    provenance.textContent = "TikTok Pixel " + row.pixel_id + " · وقت تسجيل اللقطة " + dateTime.format(new Date(row.captured_at));
+    card.append(event, period, provenance);
+    list.append(card);
+  }
+  panel.append(list);
+}
 async function renderCurrentReport(tab, version) {
   const runs = await client.rpc("safwat_v2_sync_status");
   if (generation !== version || activeTab !== tab || !Array.isArray(runs.data)) return;
