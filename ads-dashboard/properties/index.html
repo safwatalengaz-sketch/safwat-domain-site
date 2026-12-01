@@ -4,14 +4,15 @@
 <meta name="robots" content="noindex,nofollow">
 <title>إدارة العقارات | صفوة الإنجاز</title>
 <link rel="stylesheet" href="../app.css?v=c02ca9309cd9">
-<link rel="stylesheet" href="../bottom-nav.css?v=fdbd87ff2f9f"><link rel="stylesheet" href="admin.css?v=44d1049b1122">
+<link rel="stylesheet" href="../bottom-nav.css?v=fdbd87ff2f9f"><link rel="stylesheet" href="admin.css?v=102e1416a074">
 <script defer src="../supabase-2.89.0.js"></script><script defer src="../config.js"></script>
-<script defer src="admin.js?v=146e6a492465"></script>
+<script defer src="admin.js?v=3e29aab5ad53"></script>
 </head><body><header><a class="top-back" href="../" aria-label="الرجوع إلى لوحة التحكم">❯</a><strong>صفوة الإنجاز العقارية</strong></header>
 <main><h1>إدارة العقارات</h1><p id="status" role="status" aria-live="polite">جارٍ التحقق من صلاحية الإدارة…</p>
 <section id="admin" hidden>
-<div class="bar"><label>المسودات والعروض المنشورة<select id="existing"><option value="">عرض جديد</option><optgroup id="draft-list" label="المسودات"></optgroup><optgroup id="published-list" label="العروض المنشورة"></optgroup></select></label><a class="published-preview" href="../../properties/listings/">عرض العروض المنشورة</a></div>
-<form id="listing"><fieldset><legend>بيانات العقار</legend><div class="grid">
+<div class="bar"><button type="button" id="new-listing">إضافة عقار</button><a class="published-preview" href="../../properties/listings/">عرض المنشور على الموقع</a></div>
+<section id="listing-library" aria-labelledby="library-title"><div class="bar library-heading"><h2 id="library-title">العروض المحفوظة</h2><label>الحالة<select id="listing-filter"><option value="all">الكل</option><option value="published">المنشورة</option><option value="draft">المسودات</option></select></label></div><div id="listing-list" class="listing-list"></div></section>
+<form id="listing"><h2 id="editor-title" tabindex="-1">عرض جديد</h2><p id="editor-status" role="status" aria-live="polite"></p><fieldset><legend>بيانات العقار</legend><div class="grid">
 <label>العنوان<input name="title" required maxlength="150"></label>
 <label>نوع العقار<select name="kind"><option>شقة</option><option>عمارة</option><option>فيلا</option><option>دور</option><option>أرض</option><option>عقار آخر</option></select></label>
 <label>الحي والمدينة<input name="location" required maxlength="200"></label>
@@ -27,8 +28,8 @@
 <label>صورة الغلاف<input name="cover" type="file" accept="image/jpeg,image/png,image/webp"></label>
 <label>صور المعرض<input name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
 <label>الفيديوهات<input name="videos" type="file" accept="video/mp4,video/webm" multiple></label>
-<p>الحد الأقصى 50 ميغابايت للملف. اختيار ملفات جديدة يستبدل المجموعة المقابلة عند الحفظ.</p>
-<div id="media"></div><div id="media-preview" class="media-preview" aria-live="polite"></div></fieldset>
+<p>الحد الأقصى 50 ميغابايت للملف. أضف صورًا وفيديوهات للمعرض، أو أزل أي ملف وتراجع قبل الحفظ.</p>
+<div id="media-preview" class="media-preview" aria-live="polite"></div></fieldset>
 <div class="bar publish-actions"><button id="draft" type="submit" value="draft">حفظ مسودة</button><button id="publish" type="submit" value="publish">نشر العرض</button><button id="hide" type="button" hidden>إخفاء من الموقع</button></div>
 </form>
 <nav class="dashboard-bottom-nav" aria-label="صفحات اللوحة">

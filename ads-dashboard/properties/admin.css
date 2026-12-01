@@ -20,3 +20,17 @@ input[type=file]::file-selector-button{background:var(--panel);color:var(--gold)
 #publish{background:var(--gold);color:#141e2d;font-weight:750}
 #draft{background:var(--panel);color:var(--gold)}
 @media(max-width:520px){.publish-actions button{flex:1 1 135px}}
+.library-heading h2,#editor-title{font-size:1.15rem;margin:.5rem 0}
+.library-heading label{flex:0 1 180px;margin-inline-start:auto}
+.listing-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:.65rem}
+.listing-card{min-width:0;padding:.8rem;background:var(--panel);border:1px solid #26374a;border-radius:13px}
+.listing-card h3{margin:0;overflow-wrap:anywhere}
+.listing-card p,#editor-status{color:#b6c5d8;margin:.3rem 0}
+.listing-actions{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap}
+.media-preview figure{padding:.5rem;border:1px solid var(--line);border-radius:10px}
+.media-preview figure[data-removed=true]{border-style:dashed}
+.media-preview figcaption{margin:.35rem 0}
+.media-preview .media-actions{display:flex;gap:.3rem;flex-wrap:wrap}
+.media-preview button{font-size:.8rem;padding:.35rem .5rem}
+#listing{margin:1.5rem 0}
+#editor-status:empty{display:none}
