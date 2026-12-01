@@ -5,7 +5,13 @@ const client = window.supabase.createClient(SAFWAT_CONFIG.url,SAFWAT_CONFIG.publ
   auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}
 });
 const bucket = client.storage.from("safwat-property-media");
-const selection = new URLSearchParams(location.search).get("property");
+const params = new URLSearchParams(location.search);
+const selection = params.get("property");
+const fromAdmin = params.get("from") === "admin";
+if (fromAdmin) {
+  get("back").href = "../../ads-dashboard/properties/";
+  get("back").textContent = "‹ إدارة العقارات";
+}
 const content = get("content");
 
 function element(tag,text,className) {
@@ -40,22 +46,30 @@ function cover(row) {
   image.className = "cover";
   return image;
 }
+function adminActions(row) {
+  const actions = element("div","","actions");
+  if (fromAdmin) actions.append(
+    link("تعديل","../../ads-dashboard/properties/?edit=" + encodeURIComponent(row.slug)),
+    link("حذف العرض","../../ads-dashboard/properties/?delete=" + encodeURIComponent(row.slug)));
+  return actions;
+}
 function showCard(row) {
   const card = element("article","","card");
-  const url = "?property=" + encodeURIComponent(row.slug);
+  const url = "?property=" + encodeURIComponent(row.slug) + (fromAdmin ? "&from=admin" : "");
   if (row.cover) card.append(cover(row));
   const body = element("div","","card-body");
   const details = element("a","عرض الصور والتفاصيل","card-link");
   details.href = url;
   body.append(element("p",row.location,"location"),element("h2",row.title),chips(row),details);
+  if (fromAdmin) body.append(adminActions(row));
   card.append(body);
   content.append(card);
 }
 function showDetails(row) {
   document.title = row.title + " | صفوة الإنجاز";
   get("title").textContent = row.title;
-  get("back").href = "./";
-  get("back").textContent = "‹ العروض العقارية";
+  if (!fromAdmin) get("back").href = "./";
+  if (!fromAdmin) get("back").textContent = "‹ العروض العقارية";
   const intro = element("article","","card");
   if (row.cover) intro.append(cover(row));
   const introBody = element("div","","card-body");
@@ -66,6 +80,7 @@ function showDetails(row) {
   actions.append(link("اتصال","tel:+966551204411"),link("واتساب","https://wa.me/966551204411?text="+encodeURIComponent(row.inquiry || "السلام عليكم، أود الاستفسار عن " + row.title)));
   if (/^https:\/\//i.test(row.map_url)) actions.append(link("الموقع على الخريطة",row.map_url));
   introBody.append(actions);
+  if (fromAdmin) introBody.append(adminActions(row));
   intro.append(introBody);
   content.append(intro);
   if (row.description || row.features) {

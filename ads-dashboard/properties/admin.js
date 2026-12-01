@@ -22,6 +22,7 @@ let draftSlug;
 let busy = false;
 let dirty = false;
 let mediaItems = {};
+const pendingListingDeletes = new Map();
 const previewUrls = [];
 const mediaNames = {cover:"الغلاف",photos:"صورة",videos:"فيديو"};
 
@@ -40,11 +41,14 @@ function button(text,action) {
 function viewLink(listing) {
   const link = node("a","عرض على الموقع");
   link.className = "published-preview";
-  link.href = "../../properties/listings/?property=" + encodeURIComponent(listing.slug);
+  link.href = "../../properties/listings/?property=" + encodeURIComponent(listing.slug) + "&from=admin";
   return link;
 }
 
 function choose(slug, focus = false) {
+  if (focus && Object.values(mediaItems).some(items => items.some(item => item.detached))) {
+    show("أكمل حذف الملف المعلق قبل الانتقال إلى عرض آخر."); return;
+  }
   if (focus && (busy || (dirty && !confirm("تجاهل التغييرات غير المحفوظة؟")))) return;
   current = listings.get(slug);
   draftSlug = current?.slug ?? crypto.randomUUID();
@@ -68,15 +72,16 @@ function choose(slug, focus = false) {
 function renderListings() {
   const target = get("listing-list");
   const filter = get("listing-filter").value;
+  const pending = [...pendingListingDeletes.values()].map(task => button("إعادة محاولة حذف ملفات " + task.title, () => void deleteListing(task.slug)));
   const filtered = [...listings.values()].filter(item => filter === "all" || item.published === (filter === "published"));
   filtered.sort((a,b) => Date.parse(b.updated_at) - Date.parse(a.updated_at));
-  if (!filtered.length) { target.replaceChildren(node("p","لا توجد عروض بهذه الحالة.")); return; }
-  target.replaceChildren(...filtered.map(item => {
+  if (!filtered.length) { target.replaceChildren(...pending,node("p","لا توجد عروض بهذه الحالة.")); return; }
+  target.replaceChildren(...pending,...filtered.map(item => {
     const card = node("article");
     card.className = "listing-card";
     const actions = node("div");
     actions.className = "listing-actions";
-    actions.append(button("تعديل", () => choose(item.slug,true)));
+    actions.append(button("تعديل", () => choose(item.slug,true)),button("حذف العرض", () => void deleteListing(item.slug)));
     if (item.published) actions.append(viewLink(item));
     card.append(node("h3",item.title), node("p",(item.published ? "منشور" : "مسودة") + " · " + item.location), actions);
     return card;
@@ -89,9 +94,9 @@ function renderPreviews() {
   for (const key of Object.keys(sizes)) {
     for (const [index,item] of mediaItems[key].entries()) {
       const figure = node("figure");
-      figure.dataset.removed = String(!!item.removed);
-      const caption = node("figcaption",mediaNames[key] + " " + (index + 1) + (item.removed ? " · ستُزال عند الحفظ" : item.file ? " · " + item.file.name : ""));
-      if (!item.removed) {
+      figure.dataset.removed = String(!!item.removed || !!item.detached);
+      const caption = node("figcaption",mediaNames[key] + " " + (index + 1) + (item.detached ? " · ينتظر الحذف من التخزين" : item.removed ? " · سيُستبدل عند الحفظ" : item.file ? " · " + item.file.name : ""));
+      if (!item.removed && !item.detached) {
         const media = node(key === "videos" ? "video" : "img");
         if (key === "videos") { media.controls = true; media.preload = "metadata"; media.playsInline = true; }
         else { media.alt = caption.textContent; media.loading = "lazy"; }
@@ -106,16 +111,7 @@ function renderPreviews() {
       figure.append(caption);
       const actions = node("div");
       actions.className = "media-actions";
-      actions.append(button(item.removed ? "استرجاع" : "إزالة", () => {
-        if (busy) return;
-        if (item.removed && key === "cover") mediaItems.cover.forEach(other => { other.removed = true; });
-        if (item.removed && key !== "cover" && mediaItems[key].filter(part => !part.removed).length >= sizes[key]) {
-          show("أزل ملفًا آخر قبل استرجاع هذا الملف."); return;
-        }
-        item.removed = !item.removed;
-        dirty = true;
-        renderPreviews();
-      }));
+      actions.append(button(item.detached ? "إعادة محاولة الحذف" : "حذف", () => void deleteMedia(key,item)));
       figure.append(actions);
       target.append(figure);
     }
@@ -146,10 +142,87 @@ for (const key of Object.keys(sizes)) {
   });
 }
 
+async function removeStoredFile(path) {
+  const store = client.storage.from(bucket);
+  const {data,error} = await store.remove([path]);
+  if (error) throw new Error("تعذر حذف الملف من التخزين. أعد محاولة الحذف.");
+  if (data?.length) return;
+  const separator = path.lastIndexOf("/");
+  const name = path.slice(separator + 1);
+  const check = await store.list(path.slice(0,separator),{search:name});
+  if (check.error || check.data?.some(file => file.name === name))
+    throw new Error("الملف ما زال في التخزين. أعد محاولة الحذف.");
+}
+
+async function deleteListing(slug) {
+  if (busy) return;
+  let task = pendingListingDeletes.get(slug);
+  const listing = listings.get(slug);
+  if (!task && (!listing || !confirm("حذف «" + listing.title + "» نهائيًا مع الغلاف والصور والفيديوهات؟"))) return;
+  busy = true;
+  try {
+    if (!task) {
+      const {data,error} = await client.from(table).delete().eq("slug",slug)
+        .eq("updated_at",listing.updated_at).select("slug").maybeSingle();
+      if (error || !data) throw new Error("تعذر حذف العرض. حدّث الصفحة وأعد المحاولة.");
+      task = {slug,title:listing.title,files:[listing.cover,...listing.photos,...listing.videos].filter(Boolean)};
+      pendingListingDeletes.set(slug,task);
+      listings.delete(slug);
+      if (current?.slug === slug) choose("");
+      renderListings();
+    }
+    while (task.files.length) {
+      await removeStoredFile(task.files[0]);
+      task.files.shift();
+    }
+    pendingListingDeletes.delete(slug);
+    renderListings();
+    show("تم حذف العرض وملفاته نهائيًا.");
+  } catch (error) {
+    show(error.message);
+    renderListings();
+  } finally { busy = false; }
+}
+
+async function deleteMedia(key,item) {
+  if (busy) return;
+  const saved = !!item.path;
+  const path = item.path ?? uploads.get(item.file);
+  const unpublish = saved && key === "cover" && current?.published;
+  if (saved && !item.detached && !confirm(unpublish
+      ? "حذف الغلاف نهائيًا سيخفي العرض حتى ترفع غلافًا جديدًا وتنشره. هل تريد المتابعة؟"
+      : "حذف الملف نهائيًا من العرض والتخزين؟")) return;
+  busy = true;
+  try {
+    if (saved && !item.detached) {
+      const changes = {
+        [key]: key === "cover" ? "" : current[key].filter(value => value !== path),
+        updated_at: new Date().toISOString()
+      };
+      if (unpublish) changes.published = false;
+      const {data,error} = await client.from(table).update(changes)
+        .eq("slug",current.slug).eq("updated_at",current.updated_at).select().maybeSingle();
+      if (error || !data) throw new Error("تعذر تعديل العرض. حدّث الصفحة وأعد المحاولة.");
+      current = data;
+      listings.set(data.slug,data);
+      renderListings();
+      get("hide").hidden = !data.published;
+      get("draft").hidden = data.published;
+      get("publish").textContent = data.published ? "حفظ التعديلات المنشورة" : "نشر العرض";
+      item.detached = true;
+    }
+    if (path) await removeStoredFile(path);
+    mediaItems[key].splice(mediaItems[key].indexOf(item),1);
+    if (item.url) URL.revokeObjectURL(item.url);
+    show(unpublish ? "اتحذف الغلاف واتخفى العرض. ارفع غلافًا جديدًا لإعادة النشر." : "تم حذف الملف.");
+  } catch (error) { show(error.message); }
+  finally { busy = false; renderPreviews(); }
+}
+
 async function filesFor(key) {
   const paths = [];
   for (const item of mediaItems[key]) {
-    if (item.removed) continue;
+    if (item.removed || item.detached) continue;
     if (item.path) { paths.push(item.path); continue; }
     const file = item.file;
     if (!uploads.has(file)) {
@@ -165,6 +238,9 @@ async function filesFor(key) {
 
 async function save(publish, hide = false) {
   if (busy) return;
+  if (Object.values(mediaItems).some(items => items.some(item => item.detached))) {
+    show("أكمل حذف الملفات المعلقة أولًا."); return;
+  }
   busy = true;
   const controls = [get("draft"),get("publish"),get("hide"),...form.querySelectorAll("fieldset")];
   controls.forEach(control => { control.disabled = true; });
@@ -173,7 +249,7 @@ async function save(publish, hide = false) {
     if (!hide && (!row.title || !row.location)) throw new Error("العنوان والموقع مطلوبان.");
     if (row.map_url && !/^https:\/\//i.test(row.map_url)) throw new Error("استخدم رابط خريطة يبدأ بـ HTTPS.");
     const published = hide ? false : publish || !!current?.published;
-    if (published && (!row.description || !row.license || !mediaItems.cover.some(item => !item.removed)))
+    if (published && (!row.description || !row.license || !mediaItems.cover.some(item => !item.removed && !item.detached)))
       throw new Error("أضف الوصف ورقم ترخيص الإعلان والغلاف قبل النشر.");
     show("جارٍ حفظ العرض…");
     if (!hide) for (const key of Object.keys(sizes)) row[key] = await filesFor(key);
@@ -185,6 +261,19 @@ async function save(publish, hide = false) {
     const {data,error} = await query.select().maybeSingle();
     if (!error && !data) throw new Error("العرض اتعدل من جلسة أخرى. حدّث الصفحة قبل الحفظ.");
     if (error) throw new Error("تعذر حفظ العرض. تأكد من الصلاحية وحاول مجددًا.");
+    const previousCover = current?.cover;
+    if (previousCover && previousCover !== data.cover) {
+      try { await removeStoredFile(previousCover); }
+      catch {
+        listings.set(data.slug,data);
+        renderListings();
+        choose(data.slug);
+        mediaItems.cover.push({path:previousCover,detached:true});
+        renderPreviews();
+        show("تم الحفظ. أعد محاولة حذف الغلاف السابق من التخزين.");
+        return;
+      }
+    }
     listings.set(data.slug,data);
     renderListings();
     choose(data.slug);
@@ -199,7 +288,7 @@ async function save(publish, hide = false) {
 get("new-listing").onclick = () => choose("",true);
 get("listing-filter").onchange = renderListings;
 form.addEventListener("input",event => { if (event.target.type !== "file") dirty = true; });
-window.addEventListener("beforeunload",event => { if (dirty || busy) { event.preventDefault(); event.returnValue = ""; } });
+window.addEventListener("beforeunload",event => { if (dirty || busy || pendingListingDeletes.size || Object.values(mediaItems).some(items => items.some(item => item.detached))) { event.preventDefault(); event.returnValue = ""; } });
 form.addEventListener("submit",event => { event.preventDefault(); void save(event.submitter?.value === "publish"); });
 get("hide").addEventListener("click",() => { if (current?.published && (!dirty || confirm("إخفاء العرض وتجاهل التعديلات غير المحفوظة؟"))) void save(false,true); });
 
@@ -212,10 +301,13 @@ async function init() {
   if (error) { show("تعذر تحميل العروض. حاول تحديث الصفحة."); return; }
   data.forEach(item => listings.set(item.slug,item));
   renderListings();
-  choose("");
+  const params = new URLSearchParams(location.search);
+  const slug = params.get("edit") || params.get("delete");
+  choose(listings.has(slug) ? slug : "");
   get("status").textContent = "";
   get("admin").hidden = false;
   show("");
+  if (params.has("delete") && listings.has(slug)) void deleteListing(slug);
 }
 client.auth.onAuthStateChange(event => {
   if (event === "SIGNED_OUT") { get("admin").hidden = true; show("انتهت جلسة الدخول."); }
