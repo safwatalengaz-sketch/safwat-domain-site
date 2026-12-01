@@ -3,6 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
 <title>حسابي | صفوة الإنجاز</title>
 <link rel="stylesheet" href="/ads-dashboard/auth-font.css">
 <style>
@@ -12,7 +13,7 @@ img{width:3.5rem;vertical-align:middle} form,label{display:grid;gap:.5rem}form{g
 </style>
 <script defer src="/ads-dashboard/supabase-2.89.0.js"></script>
 <script defer src="/ads-dashboard/config.js"></script>
-<script defer src="account.js"></script>
+<script defer src="account.js?v=20261201-2"></script>
 <main>
 <a href="/contact/">‹ التواصل</a>
 <h1><img src="/safwat-logo.jpeg" alt=""> حساب صفوة الإنجاز</h1>
@@ -26,6 +27,12 @@ img{width:3.5rem;vertical-align:middle} form,label{display:grid;gap:.5rem}form{g
 <label id="email-field">البريد الإلكتروني<input id="email" type="email" autocomplete="email" required></label>
 <label id="password-field">كلمة المرور<input id="password" type="password" autocomplete="current-password" required></label>
 <button id="submit" type="submit">تسجيل الدخول</button>
+</form>
+<form id="mobile-credentials" hidden>
+<label>رقم الجوال السعودي<input id="mobile" type="tel" inputmode="tel" autocomplete="tel" required placeholder="05XXXXXXXX"></label>
+<label id="code-field" hidden>رمز التحقق<input id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" disabled required></label>
+<button id="mobile-submit" type="submit">إرسال رمز التحقق</button>
+<button id="change-mobile" type="button" hidden>تغيير رقم الجوال</button>
 </form>
 <p id="phone-notice" hidden>تسجيل الدخول بالجوال السعودي غير متاح حاليًا. استخدم البريد الإلكتروني.</p>
 <p id="status" role="status" aria-live="polite"></p>
