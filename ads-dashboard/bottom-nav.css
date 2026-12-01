@@ -1,4 +1,4 @@
-body:has(.dashboard-bottom-nav:not([hidden])){padding-bottom:calc(102px + env(safe-area-inset-bottom,0px))}
+body:has(#dashboard:not([hidden]) .dashboard-bottom-nav,#admin:not([hidden]) .dashboard-bottom-nav){padding-bottom:calc(102px + env(safe-area-inset-bottom,0px))}
 .dashboard-bottom-nav,#dashboard .dashboard-bottom-nav{
   position:fixed;z-index:30;inset-inline:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));
   display:flex;align-items:stretch;gap:4px;max-width:760px;margin-inline:auto;
