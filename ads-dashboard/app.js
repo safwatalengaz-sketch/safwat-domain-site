@@ -496,11 +496,14 @@ async function renderCurrentReport(tab, version) {
       zoneNote = " ⸱ توقيت التقرير " + reportZone;
     } catch {}
   }
-  const sourceNote = previewLimited ? "تصدير Windsor.ai ⸱ التغطية حسب الصفوف المتاحة ⸱ لم تُطابق الأرقام مع منصة الإعلانات بعد ⸱ " :
-    reconciled ? "" : "تغطية حسب بيانات المصدر المتاحة ⸱ المطابقة مع منصة الإعلانات غير مؤكدة ⸱ ";
+  const providers = [...new Set(result.data.map(entry => entry.payload?.provider)
+    .filter(value => typeof value === "string" && value.trim()).map(value => value.trim()))];
+  const providerNote = providers.length ? "المصدر: " + providers.join(" / ") + " ⸱ " : "";
+  const sourceNote = providerNote + (previewLimited ? "التغطية حسب الصفوف المتاحة ⸱ لم تُطابق الأرقام مع منصة الإعلانات بعد ⸱ " :
+    reconciled ? "" : "تغطية حسب بيانات المصدر المتاحة ⸱ المطابقة مع منصة الإعلانات غير مؤكدة ⸱ ");
   el("source").textContent = failure ? "تعذر آخر تحديث · يعرض آخر تقرير متاح" : "";
   el("report-meta").hidden = false;
-  el("report-meta-text").textContent = sourceNote + (latest.mode === "AUTOMATIC" ? "مزامنة تلقائية" : "استيراد تقارير") +
+  el("report-meta-text").textContent = sourceNote + (latest.mode === "AUTOMATIC" ? "ترحيل مسجّل كتلقائي (لا يثبت تكرار الجدولة)" : "استيراد تقارير") +
     " ⸱ " + latest.coverage_from + " – " + latest.coverage_through +
     " ⸱ آخر تحديث " + date.format(new Date(latest.synced_at)) +
     (failure ? " ⸱ تعذر التحديث الأخير في " + date.format(new Date(failure.synced_at)) : "") + zoneNote + " ⸱ المقاييس بعملة المصدر";
