@@ -71,6 +71,8 @@ function clearReports() {
   el("current-report").replaceChildren();
   el("current-report").hidden = true;
   clearPlatformSite();
+  el("contact-history").replaceChildren();
+  el("contact-history").hidden = true;
   clearWebsiteHistory();
   for (const id of ["counts", "breakdown", "events", "landing-pages"]) el(id).replaceChildren();
   el("dashboard").hidden = true;
@@ -206,6 +208,8 @@ async function selectTab(tab) {
   el("current-report").replaceChildren();
   el("current-report").hidden = true;
   clearPlatformSite();
+  el("contact-history").replaceChildren();
+  el("contact-history").hidden = true;
   clearWebsiteHistory();
   el("website").hidden = tab !== "website";
   el("dashboard-session").hidden = tab !== "website" && role !== "DASHBOARD_VIEWER";
@@ -215,6 +219,7 @@ async function selectTab(tab) {
   if (tab === "website") { startRealtime(); return refreshLive(); }
   const current = role === "OWNER_ADMIN" ? renderCurrentReport(tab, version) : null;
   void refreshPlatformSite();
+  if (role === "OWNER_ADMIN") renderContactHistory(tab, version);
   stopRealtime();
   try {
     assets ??= Promise.all([
@@ -297,6 +302,76 @@ function normalizeVisualReport(platform, run, records) {
   return {reportCurrency:currency,periods:{[platform]:periods},daily:{[platform]:daily(rows)},campaigns};
 }
 
+function renderContactHistory(source, version) {
+  const panel = el("contact-history");
+  const details = document.createElement("details");
+  const summary = document.createElement("summary");
+  summary.textContent = "سجل التحويلات المنسوبة للإعلانات";
+  const description = document.createElement("p");
+  description.textContent = "تقارير المنصة حسب الحملة واليوم. نقرات الموقع تُعرض في قياس الموقع.";
+  const form = document.createElement("form");
+  const start = document.createElement("input");
+  const end = document.createElement("input");
+  const campaign = document.createElement("input");
+  start.type = end.type = "date";
+  start.required = end.required = true;
+  const today = new Intl.DateTimeFormat("sv-SE", {timeZone:"Asia/Riyadh"}).format(new Date());
+  start.value = today.slice(0, 4) + "-01-01";
+  end.value = today;
+  campaign.placeholder = "معرّف الحملة (اختياري)";
+  for (const [text, input] of [["من", start], ["إلى", end], ["الحملة", campaign]]) {
+    const label = document.createElement("label");
+    label.append(text, input);
+    form.append(label);
+  }
+  const submit = document.createElement("button");
+  submit.textContent = "عرض السجل";
+  form.append(submit);
+  const status = document.createElement("p");
+  status.setAttribute("role", "status");
+  const list = document.createElement("div");
+  list.className = "daily-list";
+  const format = new Intl.NumberFormat("en-US", {maximumFractionDigits: 10});
+  let request = 0;
+  form.onsubmit = async event => {
+    event.preventDefault();
+    const current = ++request;
+    list.replaceChildren();
+    if (end.value < start.value || Date.parse(end.value) - Date.parse(start.value) > 366 * 86400000) {
+      status.textContent = "اختر فترة تصل إلى سنة واحدة.";
+      return;
+    }
+    status.textContent = "جارٍ تحميل السجل…";
+    const result = await client.rpc("safwat_v2_contact_history", {
+      source_name: source, start_day: start.value, end_day: end.value,
+      selected_campaign: campaign.value.trim() || null,
+    }).then(value => value, () => null);
+    if (generation !== version || activeTab !== source || current !== request) return;
+    if (result?.error || !Array.isArray(result?.data)) {
+      status.textContent = "تعذّر قراءة سجل التحويلات.";
+      return;
+    }
+    status.textContent = result.data.length ? format.format(result.data.length) + " سجل · الأيام التي لا تحتوي على بيانات تظل غير متاحة" : "لا توجد بيانات متحققة لهذه الفترة.";
+    for (const row of result.data) {
+      const card = document.createElement("article");
+      const title = document.createElement("h3");
+      title.textContent = row.day + " · " + row.campaign_id;
+      const metrics = document.createElement("p");
+      const values = [["هاتف", row.platform_phone_conversions], ["واتساب", row.platform_whatsapp_conversions],
+        ["صفحة هبوط", row.platform_landing_page_views]];
+      metrics.textContent = values.map(([label, value]) => label + " " + (value == null ? "غير متاح" : format.format(value))).join(" · ");
+      const provenance = document.createElement("small");
+      provenance.textContent = [row.provenance?.provider, row.import_mode === "AUTOMATIC" ? "تلقائي" : "استيراد يدوي",
+        row.retrieved_at?.slice(0, 10)].filter(Boolean).join(" · ");
+      card.append(title, metrics, provenance);
+      list.append(card);
+    }
+  };
+  details.append(summary, description, form, status, list);
+  panel.replaceChildren(details);
+  panel.hidden = false;
+}
+
 async function renderCurrentReport(tab, version) {
   const runs = await client.rpc("safwat_v2_sync_status");
   if (generation !== version || activeTab !== tab || !Array.isArray(runs.data)) return;
@@ -337,13 +412,18 @@ async function renderCurrentReport(tab, version) {
       const stats = document.createElement("dl");
       const metrics = [["الإنفاق", payload.spend], ["الظهور", payload.impressions],
         ["النقرات", payload.clicks], ["السحب لأعلى", payload.swipe_ups], ["التحويلات", payload.conversions]];
-      for (const [name, value] of metrics) {
-        if (value == null) continue;
+      const attributed = [
+        ["مشاهدات الهبوط المنسوبة للإعلان", payload.platform_landing_page_views],
+        ["واتساب منسوب للإعلان", payload.platform_whatsapp_conversions],
+        ["هاتف منسوب للإعلان", payload.platform_phone_conversions],
+      ];
+      for (const [name, value] of [...metrics, ...attributed]) {
+        if (value == null && metrics.some(([label]) => label === name)) continue;
         const label = document.createElement("dt");
         label.textContent = name;
         const amount = document.createElement("dd");
         amount.dir = "ltr";
-        amount.textContent = number.format(value) + (name === "الإنفاق" ? " " + entry.currency : "");
+        amount.textContent = value == null ? "غير متاح" : number.format(value) + (name === "الإنفاق" ? " " + entry.currency : "");
         const stat = document.createElement("div");
         stat.append(label, amount);
         stats.append(stat);
