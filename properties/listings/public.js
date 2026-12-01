@@ -1,22 +1,21 @@
 "use strict";
 
 const get = id => document.getElementById(id);
-const client = window.supabase.createClient(SAFWAT_CONFIG.url,SAFWAT_CONFIG.publishableKey,{
-  auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}
-});
+const adminPreview = document.body.dataset.context === "property-preview";
+const previewStorage = {
+  getItem: key => sessionStorage.getItem(key) ?? localStorage.getItem(key),
+  setItem(key,value) {
+    (localStorage.getItem(key) !== null ? localStorage : sessionStorage).setItem(key,value);
+  },
+  removeItem(key) { sessionStorage.removeItem(key); localStorage.removeItem(key); }
+};
+const auth = adminPreview ? {storage:previewStorage,detectSessionInUrl:false} :
+  {persistSession:false,autoRefreshToken:false,detectSessionInUrl:false};
+const client = window.supabase.createClient(SAFWAT_CONFIG.url,SAFWAT_CONFIG.publishableKey,{auth});
 const bucket = client.storage.from("safwat-property-media");
-const params = new URLSearchParams(location.search);
-const selection = params.get("property");
-const fromAdmin = params.get("from") === "admin";
-if (fromAdmin) {
-  const adminUrl = "../../ads-dashboard/properties/#listing-library";
-  get("back").href = adminUrl;
-  const propertyNav = get("site-property-nav");
-  propertyNav.href = adminUrl;
-  propertyNav.querySelector("span").textContent = "إدارة العقارات";
-  propertyNav.removeAttribute("aria-current");
-  get("back").textContent = "‹ إدارة العقارات";
-}
+const selection = new URLSearchParams(location.search).get("property");
+let authorized = false;
+let signedOut = false;
 const content = get("content");
 
 function element(tag,text,className) {
@@ -51,41 +50,39 @@ function cover(row) {
   image.className = "cover";
   return image;
 }
-function adminActions(row) {
-  const actions = element("div","","actions");
-  if (fromAdmin) actions.append(
-    link("تعديل","../../ads-dashboard/properties/?edit=" + encodeURIComponent(row.slug)),
-    link("حذف العرض","../../ads-dashboard/properties/?delete=" + encodeURIComponent(row.slug)));
-  return actions;
-}
 function showCard(row) {
   const card = element("article","","card");
-  const url = "?property=" + encodeURIComponent(row.slug) + (fromAdmin ? "&from=admin" : "");
+  const url = "?property=" + encodeURIComponent(row.slug);
   if (row.cover) card.append(cover(row));
   const body = element("div","","card-body");
   const details = element("a","عرض الصور والتفاصيل","card-link");
   details.href = url;
   body.append(element("p",row.location,"location"),element("h2",row.title),chips(row),details);
-  if (fromAdmin) body.append(adminActions(row));
   card.append(body);
   content.append(card);
 }
 function showDetails(row) {
   document.title = row.title + " | صفوة الإنجاز";
   get("title").textContent = row.title;
-  if (!fromAdmin) get("back").href = "./";
-  if (!fromAdmin) get("back").textContent = "‹ العروض العقارية";
+  if (adminPreview) {
+    get("manage").href = "../?edit=" + encodeURIComponent(row.slug) + "#listing";
+    get("manage").hidden = false;
+  } else {
+    get("back").href = "./";
+    get("back").textContent = "‹ العروض العقارية";
+  }
   const intro = element("article","","card");
   if (row.cover) intro.append(cover(row));
   const introBody = element("div","","card-body");
   introBody.append(element("p",row.location,"location"),chips(row));
   if (row.reference) introBody.append(element("p","مرجع العرض: " + row.reference,"location"));
   if (row.license) introBody.append(element("p","ترخيص الإعلان العقاري: " + row.license,"location"));
-  const actions = element("div","","actions");
-  actions.append(link("اتصال","tel:+966551204411"),link("واتساب","https://wa.me/966551204411?text="+encodeURIComponent(row.inquiry || "السلام عليكم، أود الاستفسار عن " + row.title)));
-  if (/^https:\/\//i.test(row.map_url)) actions.append(link("الموقع على الخريطة",row.map_url));
-  introBody.append(actions);
-  if (fromAdmin) introBody.append(adminActions(row));
+  if (!adminPreview) {
+    const actions = element("div","","actions");
+    actions.append(link("اتصال","tel:+966551204411"),link("واتساب","https://wa.me/966551204411?text="+encodeURIComponent(row.inquiry || "السلام عليكم، أود الاستفسار عن " + row.title)));
+    if (/^https:\/\//i.test(row.map_url)) actions.append(link("الموقع على الخريطة",row.map_url));
+    introBody.append(actions);
+  }
   intro.append(introBody);
   content.append(intro);
   if (row.description || row.features) {
@@ -109,14 +106,36 @@ function showDetails(row) {
 }
 
 async function init() {
-  let query = client.from("safwat_property_listings").select("*").eq("published",true);
+  if (adminPreview) {
+    const {data:{session}} = await client.auth.getSession();
+    if (!session) { get("status").textContent = "سجّل الدخول إلى لوحة التحكم لفتح المعاينة."; return; }
+    const {data:role,error} = await client.rpc("safwat_v2_access_role");
+    if (signedOut) return;
+    if (error || role !== "OWNER_ADMIN") { get("status").textContent = "هذه المعاينة متاحة لمدير العقارات."; return; }
+    authorized = true;
+  }
+  let query = client.from("safwat_property_listings")
+    .select("slug,title,kind,location,price,area,reference,license,map_url,description,features,inquiry,cover,photos,videos");
+  if (!adminPreview || !selection) query = query.eq("published",true);
   if (selection) query = query.eq("slug",selection).limit(1);
   else query = query.order("updated_at",{ascending:false}).limit(60);
   const {data,error} = await query;
+  if (adminPreview && !authorized) return;
   if (error) { get("status").textContent = "تعذر تحميل العروض الآن."; return; }
   if (!data.length) { get("status").textContent = selection ? "هذا العرض غير متاح." : "لا توجد عروض جديدة منشورة حاليًا."; return; }
   get("status").hidden = true;
   if (selection) showDetails(data[0]);
   else { content.className = "list"; data.forEach(showCard); }
 }
+if (adminPreview) client.auth.onAuthStateChange(event => {
+  if (event !== "SIGNED_OUT") return;
+  signedOut = true;
+  authorized = false;
+  content.replaceChildren();
+  get("manage").hidden = true;
+  get("title").textContent = "معاينة العقار";
+  document.title = "معاينة العقار | صفوة الإنجاز";
+  get("status").hidden = false;
+  get("status").textContent = "انتهت جلسة الدخول.";
+});
 init().catch(() => { get("status").textContent = "تعذر تحميل العروض الآن."; });

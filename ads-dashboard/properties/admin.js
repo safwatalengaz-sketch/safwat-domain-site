@@ -39,9 +39,9 @@ function button(text,action) {
   return item;
 }
 function viewLink(listing) {
-  const link = node("a","عرض على الموقع");
+  const link = node("a","معاينة العرض");
   link.className = "published-preview";
-  link.href = "../../properties/listings/?property=" + encodeURIComponent(listing.slug) + "&from=admin";
+  link.href = "preview/?property=" + encodeURIComponent(listing.slug);
   return link;
 }
 

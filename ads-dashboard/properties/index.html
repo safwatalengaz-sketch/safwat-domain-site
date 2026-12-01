@@ -6,11 +6,11 @@
 <link rel="stylesheet" href="../app.css?v=c02ca9309cd9">
 <link rel="stylesheet" href="../bottom-nav.css?v=fdbd87ff2f9f"><link rel="stylesheet" href="admin.css?v=102e1416a074">
 <script defer src="../supabase-2.89.0.js"></script><script defer src="../config.js"></script>
-<script defer src="admin.js?v=d0509798f5a2"></script>
+<script defer src="admin.js?v=cb0df50cefe2"></script>
 </head><body><header><a class="top-back" href="../" aria-label="الرجوع إلى لوحة التحكم">❯</a><strong>صفوة الإنجاز العقارية</strong></header>
 <main><h1>إدارة العقارات</h1><p id="status" role="status" aria-live="polite">جارٍ التحقق من صلاحية الإدارة…</p>
 <section id="admin" hidden>
-<div class="bar"><button type="button" id="new-listing">إضافة عقار</button><a class="published-preview" href="../../properties/listings/?from=admin">معاينة العروض المنشورة</a></div>
+<div class="bar"><button type="button" id="new-listing">إضافة عقار</button><a class="published-preview" href="preview/">معاينة العروض المنشورة</a></div>
 <section id="listing-library" aria-labelledby="library-title"><div class="bar library-heading"><h2 id="library-title">العروض المحفوظة</h2><label>الحالة<select id="listing-filter"><option value="all">الكل</option><option value="published">المنشورة</option><option value="draft">المسودات</option></select></label></div><div id="listing-list" class="listing-list"></div></section>
 <form id="listing"><h2 id="editor-title" tabindex="-1">عرض جديد</h2><p id="editor-status" role="status" aria-live="polite"></p><fieldset><legend>بيانات العقار</legend><div class="grid">
 <label>العنوان<input name="title" required maxlength="150"></label>
