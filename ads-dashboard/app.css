@@ -128,3 +128,16 @@
 .daily-list dl div{padding:.25rem .5rem;background:#17283b;border-radius:8px}
 .daily-list dt{font-size:.75rem;color:#b6c5d8}
 .daily-list dd{margin:0;font-weight:700;text-align:start}
+
+.report-controls{margin:0 0 1rem;padding:1rem;border:1px solid #bd98565c;border-radius:1.15rem;background:#111c2a;color:#fff}
+.report-controls h1{margin:0 0 .65rem;font-size:clamp(1.35rem,3vw,2rem)}
+.report-controls #filters{display:flex;align-items:end;flex-wrap:wrap;gap:.65rem}
+.report-controls #filters label{display:grid;gap:.2rem}
+.report-controls select,.report-controls input,.report-controls button,#pixel-receipts select{max-width:100%;min-height:2.65rem;border-radius:.65rem;padding:.4rem .65rem}
+.report-controls #filters button{background:#e8bf77;color:#102235;font-weight:700}
+.report-controls [hidden]{display:none!important}
+#report-read{margin:.35rem 0 0;font-size:.85rem}
+#contact-history,#pixel-receipts,#platform-site{margin-block:1rem}
+#pixel-receipts select{margin-bottom:.65rem}
+#contact-history .cards b,#platform-site .cards b,#pixel-receipts .cards b{font-size:clamp(1.65rem,4vw,2.55rem)}
+@media(max-width:520px){.report-controls #filters label{flex:1 1 42%;min-width:0}.report-controls #filters button{flex:1 1 100%}}

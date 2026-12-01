@@ -22,6 +22,8 @@ let archive;
 const requestedTab = new URLSearchParams(location.search).get("tab");
 let activeTab = ["tiktok", "snapchat", "website", "google"].includes(requestedTab) ? requestedTab : "tiktok";
 let generation = 0;
+const campaignSelections = {};
+let reportFilters = {mode:"7"};
 let liveRequest = 0;
 let platformSiteRequest = 0;
 let historyRequest = 0;
@@ -202,6 +204,7 @@ window.addEventListener("message", event => {
 
 async function selectTab(tab) {
   activeTab = tab;
+  const filters = {...reportFilters, campaign:campaignSelections[tab] || null};
   const version = ++generation;
   for (const button of document.querySelectorAll("[data-tab]")) {
     button.setAttribute("aria-current", String(button.dataset.tab === tab));
@@ -220,16 +223,28 @@ async function selectTab(tab) {
   el("report-meta").hidden = true;
   el("report-meta").open = false;
   el("source").textContent = tab === "website" ? "" : "أرشيف التقارير";
-  if (tab === "website") { startRealtime(); return refreshLive(); }
-  const current = role === "OWNER_ADMIN" ? renderCurrentReport(tab, version) : null;
-  void refreshPlatformSite();
-  if (role === "OWNER_ADMIN") renderContactHistory(tab, version);
-  if (tab === "tiktok" && role === "OWNER_ADMIN") void renderPixelReceipts(version);
+  el("report-title").textContent = {website:"قياس الموقع",google:"إعلانات Google",snapchat:"إعلانات Snapchat",tiktok:"إعلانات TikTok"}[tab];
+  el("filters").hidden = role !== "OWNER_ADMIN";
+  el("campaign-label").hidden = tab === "website";
+  document.querySelectorAll(".site-option").forEach(label => { label.hidden = tab !== "website"; });
+  el("report-read").textContent = role === "OWNER_ADMIN" ? "جارٍ تحديث البيانات…" : "";
+  if (tab === "website") {
+    websiteFilters = {...filters, property:el("property").value || null, source:el("traffic").value || null, includeTest:el("testing").value === "yes"};
+    startRealtime();
+    await refreshLive();
+    if (generation === version) el("report-read").textContent = "";
+    return;
+  }
+  const current = role === "OWNER_ADMIN" ? renderCurrentReport(tab, version, filters) : null;
+  const reads = role === "OWNER_ADMIN" ? [
+    refreshPlatformSite(filters),renderContactHistory(tab,version,filters),
+    ...(tab === "tiktok" || tab === "snapchat" ? [renderPixelReceipts(tab,version)] : [])
+  ] : [];
   stopRealtime();
   try {
     assets ??= Promise.all([
       asset("legacy-view.css", "text"),
-      asset("legacy-view.js?v=measurement-controls", "text"),
+      asset("legacy-view.js?v=unified-report", "text"),
       asset("brand.jpeg", "blob").then((blob) => new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(String(reader.result).split(",")[1]);
@@ -237,8 +252,9 @@ async function selectTab(tab) {
         reader.readAsDataURL(blob);
       }))
     ]);
-    const [[css, js, brand], reportModel] = await Promise.all([assets, current]);
+    const [[css, js, brand], reportModel] = await Promise.all([assets, current, Promise.allSettled(reads)]);
     if (generation !== version || activeTab !== tab || !archive) return;
+    if (role === "OWNER_ADMIN" && !reportModel) return;
     const data = JSON.stringify({ ...archive, ...reportModel, brand }).replaceAll("<", "\\u003c");
     const frame = document.createElement("iframe");
     frame.title = "التقرير التاريخي";
@@ -304,137 +320,99 @@ function normalizeVisualReport(platform, run, records) {
       campaigns.push({p:platform,date:window.id,key,name:items[0].name,...add(items),daily:daily(items)});
     }
   }
-  return {reportCurrency:currency,periods:{[platform]:periods},daily:{[platform]:daily(rows)},campaigns};
+  return {reportCurrency:currency,periods:{[platform]:periods},unifiedFilters:true,daily:{[platform]:daily(rows)},campaigns};
 }
 
-function renderContactHistory(source, version) {
+async function renderContactHistory(source, version, filters) {
   const panel = el("contact-history");
-  const details = document.createElement("details");
-  const summary = document.createElement("summary");
-  summary.textContent = "سجل التحويلات المنسوبة للإعلانات";
-  const description = document.createElement("p");
-  description.textContent = "تقارير المنصة حسب الحملة واليوم. نقرات الموقع تُعرض في قياس الموقع.";
-  const form = document.createElement("form");
-  const start = document.createElement("input");
-  const end = document.createElement("input");
-  const campaign = document.createElement("input");
-  start.type = end.type = "date";
-  start.required = end.required = true;
-  const today = new Intl.DateTimeFormat("sv-SE", {timeZone:"Asia/Riyadh"}).format(new Date());
-  start.value = today.slice(0, 4) + "-01-01";
-  end.value = today;
-  campaign.placeholder = "معرّف الحملة (اختياري)";
-  for (const [text, input] of [["من", start], ["إلى", end], ["الحملة", campaign]]) {
-    const label = document.createElement("label");
-    label.append(text, input);
-    form.append(label);
+  const heading = document.createElement("h2");
+  heading.textContent = "تحويلات منسوبة للإعلانات";
+  const cards = document.createElement("div");
+  cards.className = "cards";
+  const status = document.createElement("p");
+  status.textContent = "جارٍ التحميل…";
+  panel.replaceChildren(heading,cards,status);
+  panel.hidden = false;
+  const [start,end] = reportDays(filters.mode === "all" ? {mode:"range",start:riyadhDay.format(new Date(Date.now()-366*86400000)),end:riyadhDay.format(new Date())} : filters);
+  const days = (Date.parse(end)-Date.parse(start))/86400000;
+  const result = days <= 366 ? await client.rpc("safwat_v2_contact_history",{
+    source_name:source,start_day:start,end_day:end,selected_campaign:filters.campaign
+  }) : null;
+  if (generation !== version || activeTab !== source) return;
+  const rows = result?.data;
+  for (const [key,label,field] of [
+    ["phone_button_click","هاتف","platform_phone_conversions"],
+    ["whatsapp_button_click","واتساب","platform_whatsapp_conversions"],
+    ["landing_page_view","مشاهدات الهبوط","platform_landing_page_views"]
+  ]) {
+    const values = Array.isArray(rows) ? rows.map(row=>row[field]).filter(Number.isFinite) : [];
+    cards.append(measurementCard(key,values.length && values.length<rows.length ? label+" · جزئي" : label,
+      values.length ? values.reduce((a,b)=>a+b,0) : null));
   }
-  const submit = document.createElement("button");
-  submit.textContent = "عرض السجل";
-  form.append(submit);
-  const status = document.createElement("p");
-  status.setAttribute("role", "status");
-  const list = document.createElement("div");
-  list.className = "daily-list";
-  const format = new Intl.NumberFormat("en-US", {maximumFractionDigits: 10});
-  let request = 0;
-  form.onsubmit = async event => {
-    event.preventDefault();
-    const current = ++request;
-    list.replaceChildren();
-    if (end.value < start.value || Date.parse(end.value) - Date.parse(start.value) > 366 * 86400000) {
-      status.textContent = "اختر فترة تصل إلى سنة واحدة.";
-      return;
-    }
-    status.textContent = "جارٍ تحميل السجل…";
-    const result = await client.rpc("safwat_v2_contact_history", {
-      source_name: source, start_day: start.value, end_day: end.value,
-      selected_campaign: campaign.value.trim() || null,
-    }).then(value => value, () => null);
-    if (generation !== version || activeTab !== source || current !== request) return;
-    if (result?.error || !Array.isArray(result?.data)) {
-      status.textContent = "تعذّر قراءة سجل التحويلات.";
-      return;
-    }
-    status.textContent = result.data.length ? format.format(result.data.length) + " سجل · الأيام التي لا تحتوي على بيانات تظل غير متاحة" : "لا توجد بيانات متحققة لهذه الفترة.";
-    const totals = document.createElement("div");
-    totals.className = "cards";
-    for (const [key,label,field] of [["phone_button_click","هاتف منسوب للحملات","platform_phone_conversions"],["whatsapp_button_click","واتساب منسوب للحملات","platform_whatsapp_conversions"]]) {
-      const known = result.data.map(row => row[field]).filter(Number.isFinite);
-      const value = known.length ? known.reduce((sum,n)=>sum+n,0) : null;
-      totals.append(measurementCard(key, known.length && known.length < result.data.length ? label + " · تغطية جزئية" : label, value));
-    }
-    list.append(totals);
-    for (const row of result.data) {
-      const card = document.createElement("article");
-      const title = document.createElement("h3");
-      title.textContent = row.day + " · " + row.campaign_id;
-      const metrics = document.createElement("p");
-      const values = [["هاتف", row.platform_phone_conversions], ["واتساب", row.platform_whatsapp_conversions],
-        ["صفحة هبوط", row.platform_landing_page_views]];
-      metrics.textContent = values.map(([label, value]) => label + " " + (value == null ? "غير متاح" : format.format(value))).join(" · ");
-      const provenance = document.createElement("small");
-      provenance.textContent = [row.provenance?.provider, row.import_mode === "AUTOMATIC" ? "تلقائي" : "استيراد يدوي",
-        row.retrieved_at?.slice(0, 10)].filter(Boolean).join(" · ");
-      card.append(title, metrics, provenance);
-      list.append(card);
-    }
-  };
-  details.open = true;
-  details.append(summary, description, form, status, list);
-  panel.replaceChildren(details);
-  panel.hidden = false;
-  form.requestSubmit();
+  status.textContent = !result ? "سجل التحويلات يدعم فترة تصل إلى سنة." :
+    result.error ? "تعذّر قراءة التحويلات." : rows?.length ? (filters.mode==="all"?"سجل التحويلات المتاح لآخر سنة.":"") : "لا توجد بيانات لهذه الفترة.";
 }
-
-async function renderPixelReceipts(version) {
+async function renderPixelReceipts(source, version) {
   const panel = el("pixel-receipts");
-  const title = document.createElement("h2");
-  title.textContent = "أحداث البيكسل المستلمة · Pixel Events Received";
-  const status = document.createElement("p");
-  status.setAttribute("role", "status");
-  status.textContent = "جارٍ تحميل بيانات البيكسل…";
-  panel.replaceChildren(title, status);
+  const heading = document.createElement("h2");
+  heading.textContent = "أحداث البيكسل";
+  const picker = document.createElement("select");
+  picker.setAttribute("aria-label","فترة البيكسل الأصلية");
+  const cards = document.createElement("div");
+  cards.className = "cards";
+  const note = document.createElement("small");
+  note.textContent = "جارٍ التحميل…";
+  panel.replaceChildren(heading,picker,cards,note);
+  picker.hidden = true;
   panel.hidden = false;
-
-  const result = await Promise.resolve(client.rpc("safwat_v2_tiktok_pixel_receipts")).catch(() => null);
-  if (generation !== version || activeTab !== "tiktok" || role !== "OWNER_ADMIN") return;
-  if (result?.error || !Array.isArray(result?.data)) {
-    status.textContent = "تعذّر تحميل بيانات البيكسل.";
+  const result = await client.rpc("safwat_v2_pixel_receipts",{source_name:source});
+  if (generation !== version || activeTab !== source) return;
+  if (result.error || !Array.isArray(result.data) || !result.data.length) {
+    note.textContent = result.error ? "تعذّر قراءة البيكسل." : "لا توجد لقطات متحققة.";
     return;
   }
-
-  status.textContent = result.data.length
-    ? "كل فترة لقطة مستقلة وقد تتداخل مع غيرها. تحويلات الهاتف وواتساب المنسوبة للحملات غير متاحة."
-    : "لا توجد لقطات متحققة للبيكسل.";
-  const list = document.createElement("div");
-  list.className = "daily-list";
-  const names = {Pageview:"مشاهدات الصفحة", Contact:"تواصل", PhoneClick:"هاتف", WhatsAppClick:"واتساب"};
-  list.className = "cards";
-  for (const row of result.data) {
-    const card = document.createElement("article");
-    const event = document.createElement("h3");
-    event.textContent = number.format(row.received_count) + " · " + (names[row.event_name] ?? row.event_name);
-    card.className = "card";
-    const period = document.createElement("p");
-    period.textContent = row.period_from + " – " + row.period_through + " · " + row.report_timezone;
-    period.dir = "ltr";
-    card.title = row.pixel_id + " · " + date.format(new Date(row.captured_at));
-    card.append(event, period);
-    list.append(card);
+  const snapshots = Object.groupBy(result.data,row=>[row.pixel_id,row.period_from,row.period_through,row.report_timezone].join("|"));
+  const names = {Pageview:"مشاهدات الصفحة", PAGE_VIEW:"مشاهدات الصفحة", Contact:"تواصل", PhoneClick:"هاتف", WhatsAppClick:"واتساب",
+    CUSTOM_EVENT_1:"هاتف",CUSTOM_EVENT_2:"واتساب"};
+  const icons = {PhoneClick:"phone_button_click",WhatsAppClick:"whatsapp_button_click",CUSTOM_EVENT_1:"phone_button_click",CUSTOM_EVENT_2:"whatsapp_button_click"};
+  for (const [key,rows] of Object.entries(snapshots)) {
+    const {period_from,period_through}=rows[0];
+    picker.add(new Option(period_from+" – "+period_through,key));
   }
-  panel.append(list);
+  picker.hidden = false;
+  picker.onchange = () => {
+    const rows = snapshots[picker.value];
+    cards.replaceChildren(...rows.map(row=>measurementCard(icons[row.event_name] || "website_page_view",
+      names[row.event_name] || row.event_name,row.received_count)));
+    note.textContent = "لقطة المصدر · " + rows[0].report_timezone + " · " + date.format(new Date(rows[0].captured_at));
+  };
+  picker.onchange();
 }
-async function renderCurrentReport(tab, version) {
+async function renderCurrentReport(tab, version, filters) {
   const runs = await client.rpc("safwat_v2_sync_status");
   if (generation !== version || activeTab !== tab || !Array.isArray(runs.data)) return;
   const matching = runs.data.filter(run => run.source === tab);
   const latest = matching.filter(run => run.state === "OK").sort((a,b) => Date.parse(b.synced_at)-Date.parse(a.synced_at))[0];
-  if (!latest) return;
-  const result = await client.rpc("safwat_v2_campaign_history", {source_name:tab});
+  const [start,end] = reportDays(filters);
+  const [result,inventory] = await Promise.all([
+    client.rpc("safwat_v2_campaign_history",{source_name:tab,start_day:filters.mode==="all"?null:start,end_day:end,selected_campaign:filters.campaign}),
+    client.rpc("safwat_v2_campaign_history",{source_name:tab})
+  ]);
   if (generation !== version || activeTab !== tab) return;
-  if (result.error || !Array.isArray(result.data) || !result.data.length || result.data.length > 5000) {
-    el("source").textContent = "تعذر قراءة تقرير المزامنة ⸱ الأرشيف التاريخي أدناه";
+  if (Array.isArray(inventory.data)) {
+    const choices = new Map(inventory.data.map(row=>[row.campaign_id,row.payload?.campaign || row.campaign_id]));
+    const select = el("report-campaign");
+    select.replaceChildren(new Option("كل الحملات",""),...Array.from(choices,([key,name])=>new Option(name,key)));
+    select.value = filters.campaign ?? "";
+  }
+  if (result.error || !Array.isArray(result.data) || result.data.length > 5000) {
+    el("source").textContent = "تعذّر قراءة التقرير أو تجاوز الحد. ضيّق الفترة.";
+    el("report-read").textContent = "";
+    return;
+  }
+  el("report-read").textContent = "آخر قراءة من Supabase " + date.format(new Date());
+  if (!result.data.length) {
+    el("source").textContent = "لا توجد تقارير إعلانية للفترة المختارة. قد يكون تقرير اليوم غير مكتمل.";
     return;
   }
   const coverage = {coverage_from:result.data[0].day, coverage_through:result.data.at(-1).day};
@@ -493,7 +471,7 @@ async function renderCurrentReport(tab, version) {
   panel.replaceChildren(details);
   panel.hidden = false;
 
-  const failure = matching.find(run => run.state !== "OK" && Date.parse(run.synced_at) > Date.parse(latest.synced_at));
+  const failure = matching.find(run => run.state !== "OK" && (!latest || Date.parse(run.synced_at) > Date.parse(latest.synced_at)));
   const reconciled = result.data.every(entry => entry.payload?.verification !== "SOURCE_EXPORT_UNRECONCILED");
   const previewLimited = result.data.some(entry => entry.payload?.coverage === "VISIBLE_ROWS_ONLY");
   const reportZones = new Set(result.data.map(entry => entry.timezone));
@@ -514,7 +492,7 @@ async function renderCurrentReport(tab, version) {
   el("report-meta").hidden = false;
   el("report-meta-text").textContent = sourceNote + (new Set(result.data.map(row => row.mode)).size > 1 ? "سجل يدوي وتلقائي بدون تكرار" : "استيراد تقارير") +
     " ⸱ " + coverage.coverage_from + " – " + coverage.coverage_through +
-    " ⸱ آخر تحديث " + date.format(new Date(latest.synced_at)) +
+    (latest ? " ⸱ آخر استيراد ناجح " + date.format(new Date(latest.synced_at)) : "") +
     (failure ? " ⸱ تعذر التحديث الأخير في " + date.format(new Date(failure.synced_at)) : "") + zoneNote + " ⸱ المقاييس بعملة المصدر";
   return reportModel;
 }
@@ -593,10 +571,23 @@ const dayLength = 86400000;
 const riyadhDay = new Intl.DateTimeFormat("sv-SE", {timeZone:"Asia/Riyadh", year:"numeric",month:"2-digit",day:"2-digit"});
 let websiteFilters = {mode:"7",includeTest:false,property:null,source:null};
 
+function reportDays(period, now = new Date()) {
+  const today = riyadhDay.format(now);
+  const day = offset => riyadhDay.format(new Date(now.getTime() - offset * dayLength));
+  if (period.mode === "7" || period.mode === "30") return [day(Number(period.mode)-1),today];
+  if (period.mode === "all") return ["1900-01-01",today];
+  if (period.mode === "range") return [period.start,period.end];
+  if (period.mode === "month") {
+    const month = period.start.slice(0,7);
+    const end = new Date(Date.UTC(+month.slice(0,4),+month.slice(5),0)).toISOString().slice(0,10);
+    return [month+"-01",end<today?end:today];
+  }
+  if (period.mode === "year") return [period.start.slice(0,4)+"-01-01",period.start.slice(0,4)===today.slice(0,4)?today:period.start.slice(0,4)+"-12-31"];
+  const selected = period.mode === "today" ? today : period.start;
+  return [selected,selected];
+}
 function dateBounds(period, now) {
-  if (period.mode === "7" || period.mode === "30") return [new Date(now - Number(period.mode) * dayLength), now];
-  const first = period.mode === "today" ? riyadhDay.format(now) : period.start;
-  const last = period.mode === "range" ? period.end : first;
+  const [first,last] = reportDays(period,now);
   const start = new Date(first + "T00:00:00+03:00");
   const end = new Date(new Date(last + "T00:00:00+03:00").getTime() + dayLength);
   if (!(end > start && start <= now && end - start <= 32 * dayLength)) return null;
@@ -606,7 +597,7 @@ function dateBounds(period, now) {
 
 function updateDateFields() {
   const mode = el("days").value;
-  const custom = mode === "day" || mode === "range";
+  const custom = ["day","range","month","year"].includes(mode);
   el("date-start-label").hidden = !custom;
   el("date-start-text").textContent = mode === "day" ? "التاريخ" : "من تاريخ";
   el("date-end-label").hidden = mode !== "range";
@@ -618,7 +609,7 @@ function updateDateFields() {
   }
 }
 updateDateFields();
-el("days").onchange = updateDateFields;
+el("days").onchange = () => { updateDateFields(); if (["today","7","30","all"].includes(el("days").value)) el("filters").requestSubmit(); };
 
 function websiteMeasurement([from, through], {includeTest, property, source}) {
   return client.rpc("safwat_v2_live", {
@@ -642,31 +633,6 @@ function measurementCard(key, label, value) {
 }
 
 const platformMetrics = ["website_page_view", "landing_page_view", "whatsapp_button_click", "phone_button_click"];
-let platformFilters = {mode:"7"};
-el("platform-days").onchange = () => {
-  const custom = el("platform-days").value === "range";
-  for (const side of ["start", "end"]) {
-    const input = el("platform-" + side);
-    el("platform-" + side + "-label").hidden = !custom;
-    input.required = custom;
-    input.max = riyadhDay.format(new Date());
-    if (!input.value) input.value = input.max;
-  }
-  if (!custom) el("platform-site-filters").requestSubmit();
-};
-el("platform-site-filters").onsubmit = event => {
-  event.preventDefault();
-  const filters = {mode:el("platform-days").value, start:el("platform-start").value, end:el("platform-end").value};
-  if (!dateBounds(filters, new Date())) {
-    platformSiteRequest++;
-    el("platform-site-counts").replaceChildren();
-    el("platform-site-status").textContent = "اختر فترة صحيحة حتى 32 يومًا.";
-    return;
-  }
-  platformFilters = filters;
-  void refreshPlatformSite();
-};
-
 function clearPlatformSite() {
   platformSiteRequest++;
   el("platform-site").hidden = true;
@@ -674,14 +640,18 @@ function clearPlatformSite() {
   el("platform-site-status").textContent = "جارٍ التحميل…";
 }
 
-async function refreshPlatformSite() {
+async function refreshPlatformSite(filters = reportFilters) {
   const source = activeTab;
   if (!archive || role !== "OWNER_ADMIN" || !["google", "snapchat", "tiktok"].includes(source)) return;
   const version = generation;
   const request = ++platformSiteRequest;
   el("platform-site").hidden = false;
-  const bounds = dateBounds(platformFilters, new Date());
-  if (!bounds) return;
+  const bounds = dateBounds(filters, new Date());
+  if (filters.campaign || !bounds) {
+    el("platform-site-status").textContent = filters.campaign ? "قياس الموقع غير متاح بمعرّف الحملة الإعلانية." : "اختر فترة حتى 32 يومًا لقياس الموقع.";
+    el("platform-site-counts").replaceChildren();
+    return;
+  }
   const result = await websiteMeasurement(bounds,
     {includeTest:false, property:null, source}).then(result => result, () => null);
   if (version !== generation || request !== platformSiteRequest || activeTab !== source) return;
@@ -706,7 +676,11 @@ async function refreshLive() {
   const now = new Date();
   const filters = websiteFilters;
   const bounds = dateBounds(filters, now);
-  if (!bounds) return;
+  if (!bounds) {
+    for (const id of ["counts","breakdown","events","landing-pages"]) el(id).replaceChildren();
+    el("freshness").textContent = "قياس الموقع يدعم فترات تصل إلى 32 يومًا.";
+    return;
+  }
   const { data, error } = await websiteMeasurement(bounds, filters);
   if (version !== generation || request !== liveRequest || activeTab !== "website") return;
   if (error || !data) {
@@ -896,29 +870,26 @@ function renderWebsiteHistory(stream, emptyMessage = "لا توجد أحداث �
 }
 
 for (const button of document.querySelectorAll("[data-tab]")) button.onclick = () => selectTab(button.dataset.tab);
-el("filters").onsubmit = (event) => {
+el("filters").onsubmit = event => {
   event.preventDefault();
   const period = {mode:el("days").value,start:el("date-start").value,end:el("date-end").value};
-  const warning = el("date-error");
-  if (!dateBounds(period,new Date())) {
-    warning.textContent = "اختر فترة صحيحة لا تتجاوز 32 يومًا وتنتهي اليوم أو قبله.";
-    warning.hidden = false;
-    return;
-  }
-  warning.hidden = true;
-  websiteFilters = {...period,includeTest:el("testing").value === "yes",
-    property:el("property").value || null,source:el("traffic").value || null};
-  clearWebsiteHistory();
-  renderWebsiteHistory([], "جارٍ تحميل آخر الأحداث…");
-  stopRealtime();
-  startRealtime();
-  refreshLive();
+  const [start,end] = reportDays(period);
+  const invalid = !start || !end || start>end || end>riyadhDay.format(new Date());
+  el("date-error").hidden = !invalid;
+  if (invalid) {el("date-error").textContent = "اختر تاريخ بداية ونهاية صحيحين.";return;}
+  reportFilters = period;
+  void selectTab(activeTab);
 };
+el("report-campaign").onchange = () => {
+  campaignSelections[activeTab] = el("report-campaign").value;
+  el("filters").requestSubmit();
+};
+for (const id of ["property","traffic","testing"]) el(id).onchange = () => el("filters").requestSubmit();
 // A newly received event can enter the time window after its Realtime notification.
 setInterval(() => {
   if (document.hidden) return;
   if (activeTab === "website") void refreshLive();
-  else void refreshPlatformSite();
+  else void refreshPlatformSite({...reportFilters,campaign:campaignSelections[activeTab]});
 }, 30000);
 
 

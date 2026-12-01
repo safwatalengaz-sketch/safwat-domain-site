@@ -6,11 +6,11 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <title>صفوة الإنجاز | لوحة الإعلانات</title>
-<link rel="stylesheet" href="app.css?v=c02ca9309cd9"><link rel="stylesheet" href="auth-font.css">
+<link rel="stylesheet" href="app.css?v=unified-report"><link rel="stylesheet" href="auth-font.css">
 <link rel="stylesheet" href="bottom-nav.css?v=fdbd87ff2f9f">
 <script defer src="supabase-2.89.0.js"></script>
 <script defer src="config.js"></script>
-<script defer src="app.js?v=measurement-controls-20261202"></script>
+<script defer src="app.js?v=unified-report-20261202"></script>
 </head>
 <body class="auth-mode">
 <header class="dashboard-header"><img src="brand.jpeg" alt=""><strong>صفوة الإنجاز العقارية</strong></header>
@@ -45,32 +45,26 @@
 <button type="button" data-tab="google"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12h-8m6-6a8 8 0 1 0 2 6"/></svg><span>جوجل</span></button>
 </nav>
 
-<p id="source" aria-live="polite"></p><details id="report-meta" hidden><summary>حالة التقرير</summary><p id="report-meta-text"></p></details>
-<div id="report"></div><section id="current-report" hidden></section><section id="contact-history" hidden></section><section id="pixel-receipts" class="panel" hidden></section>
+<section class="report-controls"><h1 id="report-title">التقارير</h1>  <form id="filters">
+    <label>الفترة<select id="days"><option value="today">اليوم</option><option value="7" selected>آخر 7 أيام</option><option value="30">آخر 30 يومًا</option><option value="day">يوم محدد</option><option value="range">تاريخ مخصص</option><option value="month">شهر محدد</option><option value="year">سنة محددة</option><option value="all">كل السجل</option></select></label>
+    <label id="date-start-label" hidden><span id="date-start-text">من تاريخ</span><input id="date-start" type="date"></label>
+    <label id="date-end-label" hidden>إلى تاريخ<input id="date-end" type="date"></label>
+    <label id="campaign-label">الحملة<select id="report-campaign"><option value="">كل الحملات</option></select></label><label class="site-option">العقار<select id="property"><option value="">كل العقارات</option></select></label>
+    <label class="site-option">المصدر<select id="traffic"><option value="">كل المصادر</option></select></label>
+    <label class="site-option">نوع البيانات<select id="testing"><option value="no">إنتاج</option><option value="yes">اختبار</option></select></label>
+    <button type="submit">تحديث البيانات</button>
+  </form><p id="date-error" role="alert" hidden></p><p id="report-read" role="status"></p></section><p id="source" aria-live="polite"></p><details id="report-meta" hidden><summary>حالة التقرير</summary><p id="report-meta-text"></p></details>
+<div id="report"></div>
 <section id="platform-site" hidden aria-labelledby="platform-site-title">
   <h2 id="platform-site-title">قياس الموقع لهذا المصدر</h2>
-  <form id="platform-site-filters">
-    <label>الفترة <select id="platform-days"><option value="today">اليوم</option><option value="7" selected>آخر 7 أيام</option><option value="30">آخر 30 يومًا</option><option value="range">تاريخ مخصص</option></select></label>
-    <label id="platform-start-label" hidden>من <input id="platform-start" type="date"></label>
-    <label id="platform-end-label" hidden>إلى <input id="platform-end" type="date"></label>
-    <button type="submit">تحديث القياس</button>
-  </form>
   <p id="platform-site-status" role="status"></p>
   <div id="platform-site-counts" class="cards"></div>
   <p id="platform-site-note">يُنسب المصدر من UTM أو الصفحة المُحيلة. قد تشمل أرقام Google زيارات البحث المجاني. تقيس البطاقات أحداث الموقع فقط، ولا تؤكد نقرات الإعلانات أو تحويلاتها.</p>
 </section>
-<section id="website" hidden>
+<section id="contact-history" hidden></section><section id="pixel-receipts" class="panel" hidden></section><section id="current-report" hidden></section><section id="website" hidden>
   <div class="website-hero"><h1>قياس الموقع</h1><p id="freshness" role="status"></p></div>
-  <form id="filters">
-    <label>الفترة<select id="days"><option value="today">اليوم</option><option value="7" selected>آخر 7 أيام</option><option value="30">آخر 30 يومًا</option><option value="day">يوم محدد</option><option value="range">فترة مخصصة</option></select></label>
-    <label id="date-start-label" hidden><span id="date-start-text">من تاريخ</span><input id="date-start" type="date"></label>
-    <label id="date-end-label" hidden>إلى تاريخ<input id="date-end" type="date"></label>
-    <label>العقار<select id="property"><option value="">كل العقارات</option></select></label>
-    <label>المصدر<select id="traffic"><option value="">كل المصادر</option></select></label>
-    <label>نوع البيانات<select id="testing"><option value="no">إنتاج</option><option value="yes">اختبار</option></select></label>
-    <button type="submit">تحديث</button>
-  </form>
-  <p id="date-error" role="alert" hidden></p><section id="counts" class="cards" aria-label="المؤشرات الرئيسية"></section><div id="breakdown"></div>
+
+  <section id="counts" class="cards" aria-label="المؤشرات الرئيسية"></section><div id="breakdown"></div>
   <div class="website-lower"><section id="landing-pages" class="website-chart"></section>
   <section class="website-chart event-panel">
     <div class="event-controls"><h2>آخر الأحداث</h2>
