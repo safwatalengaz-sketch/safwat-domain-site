@@ -109,6 +109,7 @@ async function sessionChanged(event, session) {
     return;
   }
   el("access").hidden = role !== "OWNER_ADMIN";
+  el("property-admin-link").hidden = role !== "OWNER_ADMIN";
   document.querySelector('[data-tab="website"]').hidden = role === "DASHBOARD_VIEWER";
   if (activeTab === "website" && role === "DASHBOARD_VIEWER") activeTab = "tiktok";
   archive = data;

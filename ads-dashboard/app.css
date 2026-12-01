@@ -113,3 +113,6 @@
 #platform-site .card b{grid-column:1;color:#f0f5fa;font-variant-numeric:tabular-nums}
 #platform-site .card span{grid-column:1;color:#a3b2c5;font-size:.86rem}
 #platform-site .card svg{grid-column:2;grid-row:1 / span 2;width:1.85rem;height:1.85rem;padding:.3rem;align-self:center;color:#f0cc83;background:#302a22;border-radius:8px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+#property-admin-link{display:grid;place-items:center;min-width:0;min-height:44px;padding:.55rem .82rem;background:var(--panel);color:var(--gold);border:1px solid var(--line);border-radius:8px;text-align:center;text-decoration:none;overflow-wrap:anywhere}
+#property-admin-link:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media(min-width:621px){#dashboard nav:has(#property-admin-link:not([hidden])){grid-template-columns:repeat(5,minmax(0,1fr))}}
