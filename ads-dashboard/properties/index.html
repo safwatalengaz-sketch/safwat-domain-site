@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>إدارة العقارات | صفوة الإنجاز</title>
+<link rel="stylesheet" href="../../properties/listings/listings.css">
+<script defer src="../supabase-2.89.0.js"></script><script defer src="../config.js"></script>
+<script defer src="admin.js"></script>
+</head><body><header><a href="../">لوحة التحكم</a><strong>صفوة الإنجاز العقارية</strong></header>
+<main><h1>إدارة العقارات</h1><p id="status" role="status" aria-live="polite">جارٍ التحقق من صلاحية الإدارة…</p>
+<section id="admin" hidden>
+<div class="bar"><label>العروض المحفوظة<select id="existing"><option value="">عرض جديد</option></select></label><a href="../../properties/listings/">معاينة العروض المنشورة</a></div>
+<form id="listing"><fieldset><legend>بيانات العقار</legend><div class="grid">
+<label>العنوان<input name="title" required maxlength="150"></label>
+<label>نوع العقار<select name="kind"><option>شقة</option><option>عمارة</option><option>فيلا</option><option>دور</option><option>أرض</option><option>عقار آخر</option></select></label>
+<label>الحي والمدينة<input name="location" required maxlength="200"></label>
+<label>السعر<input name="price" maxlength="100"></label>
+<label>المساحة<input name="area" maxlength="100"></label>
+<label>مرجع العرض<input name="reference" maxlength="60" dir="ltr"></label>
+<label>رقم ترخيص الإعلان<input name="license" maxlength="24" pattern="[0-9]*" inputmode="numeric" dir="ltr"></label>
+<label>رابط الخريطة<input name="map_url" type="url" maxlength="2000" dir="ltr"></label>
+</div><label>الوصف التفصيلي<textarea name="description" rows="5" maxlength="8000"></textarea></label>
+<label>المواصفات، سطر لكل مواصفة<textarea name="features" rows="4" maxlength="4000"></textarea></label>
+<label>نص استفسار واتساب<textarea name="inquiry" rows="2" maxlength="500"></textarea></label></fieldset>
+<fieldset><legend>الصور والفيديوهات</legend>
+<label>صورة الغلاف<input name="cover" type="file" accept="image/jpeg,image/png,image/webp"></label>
+<label>صور المعرض<input name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
+<label>الفيديوهات<input name="videos" type="file" accept="video/mp4,video/webm" multiple></label>
+<p>الحد الأقصى 50 ميغابايت للملف. اختيار ملفات جديدة يستبدل المجموعة المقابلة عند الحفظ.</p>
+<div id="media"></div></fieldset>
+<div class="bar"><button id="draft" type="submit" value="draft">حفظ مسودة</button><button id="publish" type="submit" value="publish">نشر العرض</button><button id="hide" type="button" hidden>إخفاء من الموقع</button></div>
+</form></section></main></body></html>
