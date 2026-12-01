@@ -30,38 +30,62 @@ function media(type,path,label) {
   return node;
 }
 
+function chips(row) {
+  const group = element("div","","chips");
+  for (const value of [row.kind,row.area,row.price].filter(Boolean)) group.append(element("span",value,"chip"));
+  return group;
+}
+function cover(row) {
+  const image = media("img",row.cover,row.title);
+  image.className = "cover";
+  return image;
+}
 function showCard(row) {
   const card = element("article","","card");
   const url = "?property=" + encodeURIComponent(row.slug);
-  if (row.cover) card.append(media("img",row.cover,row.title));
-  card.append(element("h2",row.title),element("p",[row.kind,row.location,row.area,row.price].filter(Boolean).join(" · ")),link("تفاصيل العقار",url));
+  if (row.cover) card.append(cover(row));
+  const body = element("div","","card-body");
+  const details = element("a","عرض الصور والتفاصيل","card-link");
+  details.href = url;
+  body.append(element("p",row.location,"location"),element("h2",row.title),chips(row),details);
+  card.append(body);
   content.append(card);
 }
 function showDetails(row) {
   document.title = row.title + " | صفوة الإنجاز";
   get("title").textContent = row.title;
-  const article = element("article","","card");
-  if (row.cover) article.append(media("img",row.cover,row.title));
-  article.append(element("p",[row.kind,row.location,row.area,row.price].filter(Boolean).join(" · ")));
-  if (row.reference) article.append(element("p","مرجع العرض: " + row.reference));
-  if (row.license) article.append(element("p","ترخيص الإعلان العقاري: " + row.license));
-  article.append(element("p",row.description,"description"));
-  if (row.features) {
-    const list = element("ul");
-    for (const item of row.features.split("\n").map(line => line.trim()).filter(Boolean)) list.append(element("li",item));
-    article.append(element("h2","المواصفات"),list);
+  get("back").href = "./";
+  get("back").textContent = "‹ العروض العقارية";
+  const intro = element("article","","card");
+  if (row.cover) intro.append(cover(row));
+  const introBody = element("div","","card-body");
+  introBody.append(element("p",row.location,"location"),chips(row));
+  if (row.reference) introBody.append(element("p","مرجع العرض: " + row.reference,"location"));
+  if (row.license) introBody.append(element("p","ترخيص الإعلان العقاري: " + row.license,"location"));
+  const actions = element("div","","actions");
+  actions.append(link("اتصال","tel:+966551204411"),link("واتساب","https://wa.me/966551204411?text="+encodeURIComponent(row.inquiry || "السلام عليكم، أود الاستفسار عن " + row.title)));
+  if (/^https:\/\//i.test(row.map_url)) actions.append(link("الموقع على الخريطة",row.map_url));
+  introBody.append(actions);
+  intro.append(introBody);
+  content.append(intro);
+  if (row.description || row.features) {
+    const specs = element("section","","property-section");
+    if (row.description) specs.append(element("h2","التفاصيل"),element("p",row.description,"description"));
+    if (row.features) {
+      const list = element("ul");
+      for (const item of row.features.split("\n").map(line => line.trim()).filter(Boolean)) list.append(element("li",item));
+      specs.append(element("h2","المواصفات"),list);
+    }
+    content.append(specs);
   }
   for (const [title,files,type] of [["معرض الصور",row.photos,"img"],["جولة الفيديو",row.videos,"video"]]) {
     if (!files.length) continue;
+    const section = element("section","","property-section");
     const gallery = element("div","","gallery");
     files.forEach((path,index) => gallery.append(media(type,path,row.title + " " + (index + 1))));
-    article.append(element("h2",title),gallery);
+    section.append(element("h2",title),gallery);
+    content.append(section);
   }
-  const actions = element("div","","bar");
-  actions.append(link("اتصال","tel:+966551204411"),link("واتساب","https://wa.me/966551204411?text="+encodeURIComponent(row.inquiry || "السلام عليكم، أود الاستفسار عن " + row.title)));
-  if (/^https:\/\//i.test(row.map_url)) actions.append(link("الموقع على الخريطة",row.map_url));
-  article.append(actions);
-  content.append(article);
 }
 
 async function init() {
