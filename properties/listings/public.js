@@ -9,7 +9,12 @@ const params = new URLSearchParams(location.search);
 const selection = params.get("property");
 const fromAdmin = params.get("from") === "admin";
 if (fromAdmin) {
-  get("back").href = "../../ads-dashboard/properties/";
+  const adminUrl = "../../ads-dashboard/properties/#listing-library";
+  get("back").href = adminUrl;
+  const propertyNav = get("site-property-nav");
+  propertyNav.href = adminUrl;
+  propertyNav.querySelector("span").textContent = "إدارة العقارات";
+  propertyNav.removeAttribute("aria-current");
   get("back").textContent = "‹ إدارة العقارات";
 }
 const content = get("content");
