@@ -387,7 +387,7 @@ async function renderPixelReceipts(version) {
   panel.replaceChildren(title, status);
   panel.hidden = false;
 
-  const result = await client.rpc("safwat_v2_tiktok_pixel_receipts").catch(() => null);
+  const result = await Promise.resolve(client.rpc("safwat_v2_tiktok_pixel_receipts")).catch(() => null);
   if (generation !== version || activeTab !== "tiktok" || role !== "OWNER_ADMIN") return;
   if (result?.error || !Array.isArray(result?.data)) {
     status.textContent = "تعذّر تحميل بيانات البيكسل.";
