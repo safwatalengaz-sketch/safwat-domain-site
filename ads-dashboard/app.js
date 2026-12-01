@@ -229,7 +229,7 @@ async function selectTab(tab) {
   try {
     assets ??= Promise.all([
       asset("legacy-view.css", "text"),
-      asset("legacy-view.js?v=calendar-filters", "text"),
+      asset("legacy-view.js?v=measurement-controls", "text"),
       asset("brand.jpeg", "blob").then((blob) => new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(String(reader.result).split(",")[1]);
@@ -357,6 +357,14 @@ function renderContactHistory(source, version) {
       return;
     }
     status.textContent = result.data.length ? format.format(result.data.length) + " سجل · الأيام التي لا تحتوي على بيانات تظل غير متاحة" : "لا توجد بيانات متحققة لهذه الفترة.";
+    const totals = document.createElement("div");
+    totals.className = "cards";
+    for (const [key,label,field] of [["phone_button_click","هاتف منسوب للحملات","platform_phone_conversions"],["whatsapp_button_click","واتساب منسوب للحملات","platform_whatsapp_conversions"]]) {
+      const known = result.data.map(row => row[field]).filter(Number.isFinite);
+      const value = known.length ? known.reduce((sum,n)=>sum+n,0) : null;
+      totals.append(measurementCard(key, known.length && known.length < result.data.length ? label + " · تغطية جزئية" : label, value));
+    }
+    list.append(totals);
     for (const row of result.data) {
       const card = document.createElement("article");
       const title = document.createElement("h3");
@@ -372,9 +380,11 @@ function renderContactHistory(source, version) {
       list.append(card);
     }
   };
+  details.open = true;
   details.append(summary, description, form, status, list);
   panel.replaceChildren(details);
   panel.hidden = false;
+  form.requestSubmit();
 }
 
 async function renderPixelReceipts(version) {
@@ -399,19 +409,18 @@ async function renderPixelReceipts(version) {
     : "لا توجد لقطات متحققة للبيكسل.";
   const list = document.createElement("div");
   list.className = "daily-list";
-  const dateTime = new Intl.DateTimeFormat("ar-SA", {
-    calendar: "gregory", timeZone: "Asia/Riyadh", dateStyle: "medium", timeStyle: "short"
-  });
+  const names = {Pageview:"مشاهدات الصفحة", Contact:"تواصل", PhoneClick:"هاتف", WhatsAppClick:"واتساب"};
+  list.className = "cards";
   for (const row of result.data) {
     const card = document.createElement("article");
     const event = document.createElement("h3");
-    event.textContent = row.event_name + " · " + row.received_count;
+    event.textContent = number.format(row.received_count) + " · " + (names[row.event_name] ?? row.event_name);
+    card.className = "card";
     const period = document.createElement("p");
     period.textContent = row.period_from + " – " + row.period_through + " · " + row.report_timezone;
     period.dir = "ltr";
-    const provenance = document.createElement("small");
-    provenance.textContent = "TikTok Pixel " + row.pixel_id + " · وقت تسجيل اللقطة " + dateTime.format(new Date(row.captured_at));
-    card.append(event, period, provenance);
+    card.title = row.pixel_id + " · " + date.format(new Date(row.captured_at));
+    card.append(event, period);
     list.append(card);
   }
   panel.append(list);
@@ -627,19 +636,42 @@ function measurementCard(key, label, value) {
   const name = document.createElement("span");
   name.textContent = label;
   const count = document.createElement("b");
-  count.textContent = number.format(value);
+  count.textContent = value == null ? "غير متاح" : number.format(value);
   card.append(metricIcon(key), count, name);
   return card;
 }
 
-const platformMetrics = ["landing_page_view", "whatsapp_button_click", "phone_button_click"];
-const platformPeriod = "آخر 7 أيام · الفترة مستقلة عن تقرير الإعلانات · أحداث الموقع بعد الموافقة";
+const platformMetrics = ["website_page_view", "landing_page_view", "whatsapp_button_click", "phone_button_click"];
+let platformFilters = {mode:"7"};
+el("platform-days").onchange = () => {
+  const custom = el("platform-days").value === "range";
+  for (const side of ["start", "end"]) {
+    const input = el("platform-" + side);
+    el("platform-" + side + "-label").hidden = !custom;
+    input.required = custom;
+    input.max = riyadhDay.format(new Date());
+    if (!input.value) input.value = input.max;
+  }
+  if (!custom) el("platform-site-filters").requestSubmit();
+};
+el("platform-site-filters").onsubmit = event => {
+  event.preventDefault();
+  const filters = {mode:el("platform-days").value, start:el("platform-start").value, end:el("platform-end").value};
+  if (!dateBounds(filters, new Date())) {
+    platformSiteRequest++;
+    el("platform-site-counts").replaceChildren();
+    el("platform-site-status").textContent = "اختر فترة صحيحة حتى 32 يومًا.";
+    return;
+  }
+  platformFilters = filters;
+  void refreshPlatformSite();
+};
 
 function clearPlatformSite() {
   platformSiteRequest++;
   el("platform-site").hidden = true;
   el("platform-site-counts").replaceChildren();
-  el("platform-site-status").textContent = platformPeriod + " · جارٍ التحميل";
+  el("platform-site-status").textContent = "جارٍ التحميل…";
 }
 
 async function refreshPlatformSite() {
@@ -648,7 +680,9 @@ async function refreshPlatformSite() {
   const version = generation;
   const request = ++platformSiteRequest;
   el("platform-site").hidden = false;
-  const result = await websiteMeasurement(dateBounds({mode:"7"}, new Date()),
+  const bounds = dateBounds(platformFilters, new Date());
+  if (!bounds) return;
+  const result = await websiteMeasurement(bounds,
     {includeTest:false, property:null, source}).then(result => result, () => null);
   if (version !== generation || request !== platformSiteRequest || activeTab !== source) return;
   const counts = result?.data?.counts;
@@ -658,10 +692,10 @@ async function refreshPlatformSite() {
   const values = el("platform-site-counts");
   if (result?.error || !valid) {
     values.replaceChildren();
-    el("platform-site-status").textContent = "تعذّر قراءة أحداث الموقع لآخر 7 أيام.";
+    el("platform-site-status").textContent = "تعذّر قراءة أحداث الموقع.";
     return;
   }
-  el("platform-site-status").textContent = platformPeriod;
+  el("platform-site-status").textContent = riyadhDay.format(bounds[0]) + " – " + riyadhDay.format(new Date(bounds[1].getTime()-1)) + " · آخر قراءة " + date.format(new Date(result.data.server_time));
   values.replaceChildren(...platformMetrics.map(key => measurementCard(key, metrics[key], counts[key] ?? 0)));
 }
 

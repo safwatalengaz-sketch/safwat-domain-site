@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="bottom-nav.css?v=fdbd87ff2f9f">
 <script defer src="supabase-2.89.0.js"></script>
 <script defer src="config.js"></script>
-<script defer src="app.js?v=calendar-filters-20261202"></script>
+<script defer src="app.js?v=measurement-controls-20261202"></script>
 </head>
 <body class="auth-mode">
 <header class="dashboard-header"><img src="brand.jpeg" alt=""><strong>صفوة الإنجاز العقارية</strong></header>
@@ -49,7 +49,13 @@
 <div id="report"></div><section id="current-report" hidden></section><section id="contact-history" hidden></section><section id="pixel-receipts" class="panel" hidden></section>
 <section id="platform-site" hidden aria-labelledby="platform-site-title">
   <h2 id="platform-site-title">قياس الموقع لهذا المصدر</h2>
-  <p id="platform-site-status" role="status">آخر 7 أيام</p>
+  <form id="platform-site-filters">
+    <label>الفترة <select id="platform-days"><option value="today">اليوم</option><option value="7" selected>آخر 7 أيام</option><option value="30">آخر 30 يومًا</option><option value="range">تاريخ مخصص</option></select></label>
+    <label id="platform-start-label" hidden>من <input id="platform-start" type="date"></label>
+    <label id="platform-end-label" hidden>إلى <input id="platform-end" type="date"></label>
+    <button type="submit">تحديث القياس</button>
+  </form>
+  <p id="platform-site-status" role="status"></p>
   <div id="platform-site-counts" class="cards"></div>
   <p id="platform-site-note">يُنسب المصدر من UTM أو الصفحة المُحيلة. قد تشمل أرقام Google زيارات البحث المجاني. تقيس البطاقات أحداث الموقع فقط، ولا تؤكد نقرات الإعلانات أو تحويلاتها.</p>
 </section>
