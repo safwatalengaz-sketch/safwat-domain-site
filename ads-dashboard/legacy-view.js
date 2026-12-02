@@ -161,7 +161,11 @@ function campaignShares(p,rowset,s){
 }
 function flow(p,s){
  const signal=s.primary??s.otherConversions;
- const steps=[["الظهور",s.impressions],["النقرات",s.clicks],["مشاهدة الهبوط",s.lpv],...(p==="tiktok"?[["تحويلات التحسين",signal]]:[["واتساب منسوب",s.whatsapp],["هاتف منسوب",s.phone]]),...(d.reportCurrency&&p!=="tiktok"?[["تحويلات منسوبة",signal]]:[])];
+ const attribution=p==="snapchat"&&d.snap ? d.snap.attribution ?? {} : null;
+ const landing=attribution ? attribution.platform_landing_page_views : s.lpv;
+ const whatsapp=attribution ? attribution.platform_whatsapp_conversions : s.whatsapp;
+ const phone=attribution ? attribution.platform_phone_conversions : s.phone;
+ const steps=[["الظهور",s.impressions],["النقرات",s.clicks],["مشاهدة الهبوط",landing],...(p==="tiktok"?[["تحويلات التحسين",signal]]:[["واتساب منسوب",whatsapp],["هاتف منسوب",phone]]),...(d.reportCurrency&&p!=="tiktok"?[["تحويلات منسوبة",signal]]:[])];
  const maximum=Math.log1p(s.impressions??0);
  return '<section class="pane"><div class="subhead"><h2>مسار الإعلان</h2></div><div class="flowlist">'+steps.map(([n,v],i)=>'<div><span>'+n+'</span>'+band(rate(Math.log1p(v??0),maximum),i===0?themes[p]:i===1?"#8cbbff":"#efc478")+'<b>'+count(v)+'</b></div>').join("")+'</div></section>';
 }
@@ -177,6 +181,29 @@ function chartMarkup(series,chosen,effective,hasClicks){
  return '<section class="pane"><div class="subhead"><h2>'+chartName+' <span class="unit">· '+dateUnit+'</span></h2><div class="chart-actions">'+options+mode+'</div></div>'+
  (series.length?'<div class="chart-wrap"><canvas aria-label="'+chartName+'" role="img"></canvas><div class="chart-buttons"></div></div><div class="readout" aria-live="polite"></div>'+guide:empty("السلسلة اليومية غير متاحة"))+'</section>';
 }
+function snapCards(cards) {
+ return '<div class="snap-cards">'+cards.map(card=>'<article><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+esc(card.icon)+'"/></svg><strong>'+esc(card.value)+'</strong><span>'+esc(card.label)+'</span></article>').join("")+'</div>';
+}
+function snapGroup(title, group) {
+ return '<section class="pane snap-group"><h2>'+title+'</h2>'+snapCards(group.cards)+
+  (group.status?'<small>'+esc(group.status)+'</small>':'')+'</section>';
+}
+function snapchatMeasurements() {
+ const {site,contact,pixels}=d.snap;
+ const index=Math.max(0,pixels.findIndex(row=>row.key===d.snap.pixelKey));
+ const dates=pixels.length?'<select id="snap-pixel-period" aria-label="فترة البيكسل الأصلية">'+pixels.map((row,i)=>
+  '<option value="'+esc(row.key)+'" '+(i===index?'selected':'')+'>'+esc(row.label)+'</option>').join('')+'</select>':'';
+ const pixel='<section class="pane snap-group snap-pixel"><h2>أحداث البيكسل</h2>'+dates+
+  (pixels.length?snapCards(pixels[index].cards)+'<small>الفترة الأصلية للبيكسل</small>':'<small>لا توجد لقطة متاحة.</small>')+'</section>';
+ return '<div class="snap-measurements"><div id="snap-site">'+snapGroup("قياس الموقع",site)+'</div>'+
+  snapGroup("تحويلات منسوبة للإعلانات",contact)+pixel+'</div>';
+}
+addEventListener("message",event=>{
+ if(event.source!==parent || !d.snap || !Array.isArray(event.data?.snapSite?.cards)) return;
+ d.snap.site=event.data.snapSite;
+ const section=root.querySelector("#snap-site");
+ if(section) section.innerHTML=snapGroup("قياس الموقع",d.snap.site);
+});
 function render(){
  const hash=document.body.dataset.platform;
  const p=platforms.includes(hash)?hash:"tiktok";
@@ -233,9 +260,10 @@ function render(){
  const campaigns=choices.length>1?'<select id="campaign" aria-label="الحملة"><option value="">جميع الحملات</option>'+choices.map(c=>'<option value="'+esc(c.key)+'" '+(selected?.key===c.key?"selected":"")+'>'+esc(c.name.replace(/^صفوة الإنجاز \| /,""))+'</option>').join("")+'</select>':"";
  const mark=periodNote(p,period);
  root.innerHTML='<div class="hero-row"><div><h1>'+title[p]+'</h1><div class="meta"><span>'+(p==="tiktok"?"فيديو الجولة الأولى · ":"")+'<bdi>'+label(period)+'</bdi></span>'+(mark?'<span><bdi>'+mark+'</bdi></span>':'')+'</div></div><div class="filters">'+(d.unifiedFilters?"":picker+campaigns)+(period.id==="custom"?'<form id="custom-range"><label>من <input aria-label="من تاريخ" name="from" type="date" required value="'+period.from+'"></label><label>إلى <input aria-label="إلى تاريخ" name="to" type="date" required value="'+period.to+'"></label><button>تطبيق الفترة</button></form>':"")+'</div></div><section class="kpis" aria-label="المؤشرات الرئيسية">'+kpis.map(([n,v,a],i)=>'<article class="kpi '+(i===0?"primary":"")+'"><span class="kpi-label">'+n+'</span><strong>'+v+'</strong><div class="delta">'+a+(i<3&&latest!=null&&prev!=null?compare:"")+'</div></article>').join("")+'</section>'+
- '<div class="desk">'+chartMarkup(series,chosen,effective,daily.some(r=>r.clicks!=null))+'<aside class="panelside">'+indicators(p,s)+eventSection(p,s)+'</aside></div><div class="lower">'+campaignShares(p,selected?[selected]:rows,s)+flow(p,s)+'</div>'+
+ (p==="snapchat"&&d.snap?snapchatMeasurements():"")+'<div class="desk">'+chartMarkup(series,chosen,effective,daily.some(r=>r.clicks!=null))+'<aside class="panelside">'+indicators(p,s)+eventSection(p,s)+'</aside></div><div class="lower">'+campaignShares(p,selected?[selected]:rows,s)+flow(p,s)+'</div>'+
  '<div class="source data-note">'+names[p]+' Ads · <bdi>'+label(period)+'</bdi>'+currencyNote(p)+(p==="google"&&!d.reportCurrency?" · البلاغ 9-1824000042303":"")+'</div>';
  topbar.querySelectorAll("[data-platform]").forEach(b=>b.addEventListener("click",()=>{document.body.dataset.platform=b.dataset.platform;render();}));
+ root.querySelector("#snap-pixel-period")?.addEventListener("change",event=>{d.snap.pixelKey=event.target.value;parent.postMessage({snapPixelKey:d.snap.pixelKey},"*");render();root.querySelector("#snap-pixel-period")?.focus();});
  root.querySelector("#custom-range")?.addEventListener("submit",event=>{
    event.preventDefault();
    const {from,to}=event.currentTarget.elements;
@@ -256,4 +284,10 @@ addEventListener("hashchange",render);
 addEventListener("resize",()=>activeChart?.());
 render();
 
-new ResizeObserver(() => parent.postMessage({reportHeight:root.offsetHeight+28}, "*")).observe(root);
+function publishReportHeight() {
+ const height = d.snap ? Math.ceil(root.getBoundingClientRect().bottom + window.scrollY) : root.offsetHeight + 28;
+ parent.postMessage({reportHeight:height},"*");
+}
+new ResizeObserver(publishReportHeight).observe(root);
+addEventListener("load",publishReportHeight);
+if(document.fonts) document.fonts.ready.then(publishReportHeight);

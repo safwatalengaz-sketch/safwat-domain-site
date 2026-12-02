@@ -141,3 +141,16 @@
 #pixel-receipts select{margin-bottom:.65rem}
 #contact-history .cards b,#platform-site .cards b,#pixel-receipts .cards b{font-size:clamp(1.65rem,4vw,2.55rem)}
 @media(max-width:520px){.report-controls #filters label{flex:1 1 42%;min-width:0}.report-controls #filters button{flex:1 1 100%}}
+#dashboard[data-report-tab="snapchat"] #contact-history .card svg,
+#dashboard[data-report-tab="snapchat"] #pixel-receipts .card svg {
+  width:20px;height:20px;fill:none;stroke:#e8bf77;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round
+}
+#dashboard[data-report-tab="snapchat"] #report-campaign{max-inline-size:min(350px,100%)}
+#dashboard[data-report-tab="snapchat"] .report-controls #filters label{min-inline-size:0;max-inline-size:100%}
+
+/* Keep the floating visual treatment in flow so the dock cannot cover controls. */
+body:has(#dashboard[data-report-tab="snapchat"]:not([hidden]) .dashboard-bottom-nav){padding-bottom:env(safe-area-inset-bottom,0px)}
+#dashboard[data-report-tab="snapchat"] .dashboard-bottom-nav{
+ position:relative;inset:auto;margin:1rem auto .5rem;max-inline-size:min(760px,100%)
+}
+#dashboard[data-report-tab="snapchat"] #report iframe[data-integrated-snap]{height:160px;min-height:0}

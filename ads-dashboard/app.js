@@ -204,6 +204,11 @@ window.addEventListener("message", event => {
 
 async function selectTab(tab) {
   activeTab = tab;
+  const dashboard = el("dashboard");
+  dashboard.dataset.reportTab = tab;
+  const nav = dashboard.querySelector(".dashboard-bottom-nav");
+  if (tab === "snapchat") dashboard.append(nav);
+  else dashboard.prepend(nav);
   const filters = {...reportFilters, campaign:campaignSelections[tab] || null};
   const version = ++generation;
   for (const button of document.querySelectorAll("[data-tab]")) {
@@ -223,7 +228,7 @@ async function selectTab(tab) {
   el("report-meta").hidden = true;
   el("report-meta").open = false;
   el("source").textContent = tab === "website" ? "" : "أرشيف التقارير";
-  el("report-title").textContent = {website:"قياس الموقع",google:"إعلانات Google",snapchat:"إعلانات Snapchat",tiktok:"إعلانات TikTok"}[tab];
+  el("report-title").textContent = {website:"قياس الموقع",google:"إعلانات Google",snapchat:"إعلانات سناب شات",tiktok:"إعلانات TikTok"}[tab];
   el("filters").hidden = role !== "OWNER_ADMIN";
   el("campaign-label").hidden = tab === "website";
   document.querySelectorAll(".site-option").forEach(label => { label.hidden = tab !== "website"; });
@@ -243,8 +248,8 @@ async function selectTab(tab) {
   stopRealtime();
   try {
     assets ??= Promise.all([
-      asset("legacy-view.css", "text"),
-      asset("legacy-view.js?v=unified-report", "text"),
+      asset("legacy-view.css?v=snap-review-02", "text"),
+      asset("legacy-view.js?v=snap-review-02", "text"),
       asset("brand.jpeg", "blob").then((blob) => new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(String(reader.result).split(",")[1]);
@@ -252,15 +257,27 @@ async function selectTab(tab) {
         reader.readAsDataURL(blob);
       }))
     ]);
-    const [[css, js, brand], reportModel] = await Promise.all([assets, current, Promise.allSettled(reads)]);
+    const [[css, js, brand], reportModel, supplemental] = await Promise.all([assets, current, Promise.allSettled(reads)]);
     if (generation !== version || activeTab !== tab || !archive) return;
     if (role === "OWNER_ADMIN" && !reportModel) return;
-    const data = JSON.stringify({ ...archive, ...reportModel, brand }).replaceAll("<", "\\u003c");
+    const snap = tab === "snapchat" && role === "OWNER_ADMIN" ? {
+      site: readMetricGroup("platform-site-counts","platform-site-status"),
+      contact: readMetricGroup("contact-history","contact-history"),
+      attribution:filters.mode === "all" ? null : supplemental[1]?.value ?? null,
+      pixelKey:snapchatPixelKey,
+      pixels:supplemental[2]?.value ?? []
+    } : null;
+    const data = JSON.stringify({ ...archive, ...reportModel, brand, snap }).replaceAll("<", "\\u003c");
     const frame = document.createElement("iframe");
     frame.title = "التقرير التاريخي";
+    if (snap) {
+      frame.dataset.integratedSnap = "true";
+      frame.pixelKeys = snap.pixels.map(snapshot => snapshot.key);
+    }
     frame.setAttribute("sandbox", "allow-scripts");
     frame.srcdoc = '<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data:"><style>' + css + '</style><body data-platform="' + tab + '"><header id="top" hidden></header><main id="dashboard"></main><script type="application/json" id="dataset">' + data + '</script><script>' + js + '</script></body></html>';
     el("report").append(frame);
+    if (snap) for (const id of ["platform-site","contact-history","pixel-receipts"]) el(id).hidden = true;
   } catch {
     assets = null;
     if (generation === version && activeTab === tab) el("source").textContent = "تعذر عرض التقرير.";
@@ -339,19 +356,27 @@ async function renderContactHistory(source, version, filters) {
     source_name:source,start_day:start,end_day:end,selected_campaign:filters.campaign
   }) : null;
   if (generation !== version || activeTab !== source) return;
-  const rows = result?.data;
+  const rows = result?.error ? null : result?.data;
+  const attribution = {};
   for (const [key,label,field] of [
     ["phone_button_click","هاتف","platform_phone_conversions"],
     ["whatsapp_button_click","واتساب","platform_whatsapp_conversions"],
     ["landing_page_view","مشاهدات الهبوط","platform_landing_page_views"]
   ]) {
     const values = Array.isArray(rows) ? rows.map(row=>row[field]).filter(Number.isFinite) : [];
-    cards.append(measurementCard(key,values.length && values.length<rows.length ? label+" · جزئي" : label,
-      values.length ? values.reduce((a,b)=>a+b,0) : null));
+    attribution[field] = values.length ? values.reduce((a,b)=>a+b,0) : null;
+    cards.append(measurementCard(key,values.length && values.length<rows.length ? label+" · جزئي" : label, attribution[field]));
   }
   status.textContent = !result ? "سجل التحويلات يدعم فترة تصل إلى سنة." :
     result.error ? "تعذّر قراءة التحويلات." : rows?.length ? (filters.mode==="all"?"سجل التحويلات المتاح لآخر سنة.":"") : "لا توجد بيانات لهذه الفترة.";
+  return attribution;
 }
+let snapchatPixelKey = null;
+addEventListener("message", event => {
+  const frame = el("report").querySelector("iframe[data-integrated-snap]");
+  if (activeTab === "snapchat" && frame?.pixelKeys && event.source === frame.contentWindow &&
+      frame.pixelKeys.includes(event.data?.snapPixelKey)) snapchatPixelKey = event.data.snapPixelKey;
+});
 async function renderPixelReceipts(source, version) {
   const panel = el("pixel-receipts");
   const heading = document.createElement("h2");
@@ -387,6 +412,12 @@ async function renderPixelReceipts(source, version) {
     note.textContent = "لقطة المصدر · " + rows[0].report_timezone + " · " + date.format(new Date(rows[0].captured_at));
   };
   picker.onchange();
+  return Object.entries(snapshots).map(([key,rows])=>({
+    key,
+    label:rows[0].period_from+" – "+rows[0].period_through,
+    cards:rows.map(row=>({label:names[row.event_name]||row.event_name,value:number.format(row.received_count),
+      icon:metricIcons[icons[row.event_name] || "website_page_view"]}))
+  }));
 }
 async function renderCurrentReport(tab, version, filters) {
   const runs = await client.rpc("safwat_v2_sync_status");
@@ -633,6 +664,19 @@ function measurementCard(key, label, value) {
 }
 
 const platformMetrics = ["website_page_view", "landing_page_view", "whatsapp_button_click", "phone_button_click"];
+function readMetricGroup(id, statusId) {
+  const parent = el(id);
+  const status = el(statusId);
+  return {
+    cards:[...parent.querySelectorAll(".card")].map(card=>({
+      label:card.querySelector("span").textContent,
+      value:card.querySelector("b").textContent,
+      icon:card.querySelector("svg path").getAttribute("d")
+    })),
+    status:(statusId === id ? status.querySelector("p")?.textContent : status.textContent) || ""
+  };
+}
+
 function clearPlatformSite() {
   platformSiteRequest++;
   el("platform-site").hidden = true;
@@ -645,7 +689,8 @@ async function refreshPlatformSite(filters = reportFilters) {
   if (!archive || role !== "OWNER_ADMIN" || !["google", "snapchat", "tiktok"].includes(source)) return;
   const version = generation;
   const request = ++platformSiteRequest;
-  el("platform-site").hidden = false;
+  const integrated = source === "snapchat" && el("report").querySelector("iframe");
+  el("platform-site").hidden = Boolean(integrated);
   const bounds = dateBounds(filters, new Date());
   if (filters.campaign || !bounds) {
     el("platform-site-status").textContent = filters.campaign ? "قياس الموقع غير متاح بمعرّف الحملة الإعلانية." : "اختر فترة حتى 32 يومًا لقياس الموقع.";
@@ -667,6 +712,7 @@ async function refreshPlatformSite(filters = reportFilters) {
   }
   el("platform-site-status").textContent = riyadhDay.format(bounds[0]) + " – " + riyadhDay.format(new Date(bounds[1].getTime()-1)) + " · آخر قراءة " + date.format(new Date(result.data.server_time));
   values.replaceChildren(...platformMetrics.map(key => measurementCard(key, metrics[key], counts[key] ?? 0)));
+  if (integrated) integrated.contentWindow.postMessage({snapSite:readMetricGroup("platform-site-counts","platform-site-status")},"*");
 }
 
 async function refreshLive() {
