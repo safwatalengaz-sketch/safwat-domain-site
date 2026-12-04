@@ -8,7 +8,15 @@ const {Readable}=require("node:stream");
 const manifest=require("./RELEASE_MANIFEST.json");
 const staging="https://ajkxaivtcwsefazfyqfm.supabase.co", publishableKey=process.env.STAGING_PUBLISHABLE;
 if(!publishableKey)throw Error("Configure the staging publishable key in the authorized launcher.");
-const port=8898, origin="https://localhost:"+port;
+function reviewPort(name, fallback){
+ const value=Number(process.env[name]||fallback);
+ if(!Number.isInteger(value)||value<1024||value>65535)throw Error("Invalid loopback port: "+name);
+ return value;
+}
+const port=reviewPort("SAFWAT_HTTPS_PORT",8898);
+const redirectPort=reviewPort("SAFWAT_HTTP_PORT",8899);
+if(port===redirectPort)throw Error("The HTTPS and redirect ports must differ.");
+const origin="https://localhost:"+port;
 const canonicalURL=new URL(process.env.SAFWAT_REVIEW_ORIGIN||origin);
 if(canonicalURL.protocol!=="https:"||canonicalURL.href!==canonicalURL.origin+"/")throw Error("Configure a bare HTTPS review origin.");
 const certDirectory=process.env.SAFWAT_TLS_DIRECTORY;
@@ -65,6 +73,6 @@ const server=createServer(tls,async(req,res)=>{
 });
 server.listen(port,"127.0.0.1",()=>console.log("WEB-T04 "+origin+" "+manifest.release));
 createHttpServer((req,res)=>{
- if(req.headers.host!=="localhost:8899"||!["GET","HEAD"].includes(req.method)||!req.url?.startsWith("/")||req.url.startsWith("//")||req.url.includes("\\"))return res.writeHead(400).end();
+ if(req.headers.host!=="localhost:"+redirectPort||!["GET","HEAD"].includes(req.method)||!req.url?.startsWith("/")||req.url.startsWith("//")||req.url.includes("\\"))return res.writeHead(400).end();
  res.writeHead(308,{location:origin+req.url,"cache-control":"no-store"}).end();
-}).listen(8899,"127.0.0.1");
+}).listen(redirectPort,"127.0.0.1");

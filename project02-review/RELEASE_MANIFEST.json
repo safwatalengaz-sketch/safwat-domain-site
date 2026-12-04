@@ -1,6 +1,6 @@
 {
-  "release": "ec0993a78e350832c3f6b3d10f8215be1712722f71f96057fd2aea60ba297bff",
-  "parent": "7f34835b83eeb1705e1db21ba007d97cd8d4b16ea26bc58b910494b752bb1401",
+  "release": "650d1b42251750e970d5ab7d04d223e5a87323c25e3ba1d01e9b01391783a1cc",
+  "parent": "ec0993a78e350832c3f6b3d10f8215be1712722f71f96057fd2aea60ba297bff",
   "environment": "supabase-staging",
   "files": [
     {
@@ -965,8 +965,8 @@
     },
     {
       "file": "review-server.cjs",
-      "bytes": 6019,
-      "sha256": "6b260037860fb78bff14926df3d202024309c6ebf0388c52ab7e9781c55fc621"
+      "bytes": 6414,
+      "sha256": "f368b9aa51be4309e21b2efa2f3a2f430db697ecf3219fbf49523787034171d0"
     }
   ]
 }
