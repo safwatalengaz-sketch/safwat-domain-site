@@ -198,7 +198,7 @@ function renderListings() {
     const actions = node("div");
     actions.className = "listing-actions";
     actions.append(button("تعديل", () => choose(item.slug,true)),button("حذف العرض", () => void deleteListing(item.slug)));
-    if (item.published) actions.append(viewLink(item));
+    actions.append(viewLink(item));
     card.append(node("h3",item.title), node("p",(item.published ? "منشور" : "مسودة") + " · " + item.location + ({sale:" · بيع",rent:" · إيجار"}[item.transaction_type] ?? "")), actions);
     return card;
   }));

@@ -1,6 +1,6 @@
 {
-  "release": "294c82112867c134b83072d13ab76f98a98dba06dd53c12b633e736c94a69c50",
-  "parent": "a21e114ba6290b4f4d8a3db9f93424f9c09e8b72cae7e68e9deb48d7e86c4ad4",
+  "release": "b26cae4b04be58c89b2fc17b4cf8384c837ed11bb543cc793cc884f7fdbc36f1",
+  "parent": "294c82112867c134b83072d13ab76f98a98dba06dd53c12b633e736c94a69c50",
   "environment": "supabase-staging",
   "files": [
     {
@@ -130,8 +130,8 @@
     },
     {
       "file": "origin/ads-dashboard/properties/admin.js",
-      "bytes": 34991,
-      "sha256": "7e9e09d964e4ec0d2a76e4838ee249a06623a71fc8e29794448c793afe8ccbc5"
+      "bytes": 34971,
+      "sha256": "1d7f4f7d18ae61eb25a1218c0d219b68fac95e6975f872d55ef876b4563f04b9"
     },
     {
       "file": "origin/ads-dashboard/properties/index.html",
