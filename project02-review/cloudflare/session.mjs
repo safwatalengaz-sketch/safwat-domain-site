@@ -7,7 +7,7 @@ const headers = {
   "cache-control": "private, no-store",
   "x-robots-tag": "noindex, nofollow",
   "x-content-type-options": "nosniff",
-  "referrer-policy": "no-referrer",
+  "referrer-policy": "same-origin",
   "content-security-policy": "default-src 'none'; form-action 'self'; frame-ancestors 'none'",
 };
 const reply = (body, status, extra = {}) => new Response(body, {status, headers:{...headers,...extra}});
