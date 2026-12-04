@@ -17,6 +17,13 @@ import 'contact_screen.dart';
 import 'privacy_screen.dart';
 import 'works_screen.dart';
 
+typedef _DetailSections = ({
+  List<Widget> media,
+  List<Widget> info,
+  List<Widget> tour,
+  List<Widget> end,
+});
+
 class PropertyDetailsScreen extends StatefulWidget {
   const PropertyDetailsScreen({
     super.key,
@@ -169,360 +176,65 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
           Expanded(
             child: Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 800),
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 30),
-                  children: widget.cms != null
-                      ? _cmsSections(widget.cms!)
-                      : widget.isAziziyahHouse
-                      ? _aziziyahSections()
-                      : [
-                          if (widget.isRanounaVilla) ...[
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(18),
-                              child: AspectRatio(
-                                aspectRatio: 2,
-                                child: Image.asset(
-                                  RanounaVilla.cover,
-                                  fit: BoxFit.contain,
-                                  semanticLabel: 'غلاف فيلا الرانوناء',
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 10),
-                          ],
-                          _galleryCard(),
-                          const SizedBox(height: 18),
-                          Eyebrow(
-                            widget.isRanounaVilla
-                                ? RanounaVilla.location
-                                : widget.isSalamOffer
-                                ? SalamOffer.district
-                                : PropertyData.location,
-                          ),
-                          if (widget.isSalamOffer)
-                            const Text('رقم العرض ${SalamOffer.reference}'),
-                          const SizedBox(height: 4),
-                          Text(
-                            widget.isRanounaVilla
-                                ? RanounaVilla.title
-                                : widget.isSalamOffer
-                                ? SalamOffer.title
-                                : widget.isBuilding
-                                ? PropertyData.buildingTitle
-                                : PropertyData.title,
-                            style: Theme.of(context).textTheme.titleLarge
-                                ?.copyWith(color: AppColors.navy, fontSize: 22),
-                          ),
-                          if (widget.isRanounaVilla) ...[
-                            const SizedBox(height: 6),
-                            const Text(
-                              RanounaVilla.price,
-                              style: TextStyle(
-                                color: AppColors.navy,
-                                fontSize: 20,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                          ],
-                          const SizedBox(height: 12),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: widget.isRanounaVilla
-                                ? const [
-                                    _DetailPill(
-                                      Icons.square_foot_rounded,
-                                      'الأرض ${RanounaVilla.landArea}',
-                                    ),
-                                    _DetailPill(
-                                      Icons.apartment_outlined,
-                                      'البناء ${RanounaVilla.builtArea}',
-                                    ),
-                                    _DetailPill(
-                                      Icons.schedule_rounded,
-                                      '٣ سنوات تقريبًا',
-                                    ),
-                                    _DetailPill(
-                                      Icons.explore_outlined,
-                                      'واجهة شرقية',
-                                    ),
-                                    _DetailPill(
-                                      Icons.elevator_outlined,
-                                      'مصعد مركب وجاهز',
-                                    ),
-                                    _DetailPill(
-                                      Icons.ac_unit_rounded,
-                                      '١٣ مكيف سبليت جديدًا',
-                                    ),
-                                  ]
-                                : widget.isSalamOffer
-                                ? const [
-                                    _DetailPill(
-                                      Icons.square_foot_rounded,
-                                      SalamOffer.area,
-                                    ),
-                                    _DetailPill(
-                                      Icons.apartment_outlined,
-                                      '٣ شقق، كل شقة دور كامل',
-                                    ),
-                                    _DetailPill(
-                                      Icons.elevator_outlined,
-                                      'مصعد',
-                                    ),
-                                  ]
-                                : widget.isBuilding
-                                ? const [
-                                    _DetailPill(
-                                      Icons.apartment_outlined,
-                                      '٣ أدوار',
-                                    ),
-                                    _DetailPill(
-                                      Icons.meeting_room_outlined,
-                                      '٦ شقق',
-                                    ),
-                                    _DetailPill(
-                                      Icons.local_parking_rounded,
-                                      'مواقف سيارات',
-                                    ),
-                                  ]
-                                : const [
-                                    _DetailPill(
-                                      Icons.square_foot_rounded,
-                                      '١٨٥ م²',
-                                    ),
-                                    _DetailPill(
-                                      Icons.bed_outlined,
-                                      '٣ غرف نوم',
-                                    ),
-                                    _DetailPill(
-                                      Icons.door_front_door_outlined,
-                                      'مدخلان',
-                                    ),
-                                  ],
-                          ),
-                          const SizedBox(height: 22),
-                          SectionTitle(
-                            widget.isRanounaVilla
-                                ? 'وصف الفيلا'
-                                : widget.isSalamOffer
-                                ? 'وصف العرض'
-                                : widget.isBuilding
-                                ? 'وصف العمارة'
-                                : 'وصف الشقة',
-                          ),
-                          const SizedBox(height: 10),
-                          AppCard(
-                            child: Text(
-                              widget.isRanounaVilla
-                                  ? RanounaVilla.description
-                                  : widget.isSalamOffer
-                                  ? SalamOffer.description
-                                  : widget.isBuilding
-                                  ? PropertyData.buildingDescription
-                                  : PropertyData.descriptionIntro,
-                              style: const TextStyle(
-                                color: AppColors.ink,
-                                fontSize: 15,
-                                fontWeight: FontWeight.w500,
-                                height: 1.9,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 20),
-                          const SectionTitle('المساحات والتفاصيل'),
-                          const SizedBox(height: 10),
-                          if (widget.isSalamOffer || widget.isRanounaVilla) ...[
-                            for (final (floor, description, reserved)
-                                in widget.isRanounaVilla
-                                    ? RanounaVilla.floors.map(
-                                        (floor) => (floor.$1, floor.$2, false),
-                                      )
-                                    : SalamOffer.floors)
-                              Padding(
-                                padding: const EdgeInsets.only(bottom: 10),
-                                child: AppCard(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Wrap(
-                                        spacing: 10,
-                                        crossAxisAlignment:
-                                            WrapCrossAlignment.center,
-                                        children: [
-                                          Text(
-                                            floor,
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .titleMedium,
-                                          ),
-                                          if (reserved) const Eyebrow('محجوز'),
-                                        ],
-                                      ),
-                                      const SizedBox(height: 4),
-                                      Text(description),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                          ] else if (widget.isBuilding)
-                            const AppCard(
-                              child: Column(
+                constraints: const BoxConstraints(maxWidth: 1172),
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final sections = widget.cms != null
+                        ? _cmsSections(widget.cms!)
+                        : widget.isAziziyahHouse
+                        ? _aziziyahSections()
+                        : _legacySections();
+                    final twoColumns = constraints.maxWidth >= 900;
+                    final narrowInset = twoColumns
+                        ? 16.0
+                        : ((constraints.maxWidth - 800) / 2).clamp(0.0, 100.0) +
+                              16.0;
+                    return ListView(
+                      padding: EdgeInsets.fromLTRB(
+                        narrowInset,
+                        14,
+                        narrowInset,
+                        30,
+                      ),
+                      children: twoColumns
+                          ? [
+                              Row(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text('الدور الأرضي: ${PropertyData.area}'),
-                                  SizedBox(height: 6),
-                                  Text(
-                                    'الدور الثاني: ${PropertyData.buildingUpperArea}',
-                                  ),
-                                ],
-                              ),
-                            )
-                          else ...[
-                            _featuresCard(),
-                            const SizedBox(height: 10),
-                            const AppCard(
-                              child: Text(
-                                PropertyData.descriptionClose,
-                                style: TextStyle(
-                                  color: AppColors.navy,
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w700,
-                                  height: 1.8,
-                                ),
-                              ),
-                            ),
-                          ],
-                          const SizedBox(height: 22),
-                          const SectionTitle('شاهد العقار بالفيديو'),
-                          const SizedBox(height: 10),
-                          if (widget.isRanounaVilla)
-                            const Center(
-                              child: SizedBox(
-                                width: 395,
-                                child: PropertyVideo(
-                                  clips: [
-                                    ('جولة فيلا الرانوناء', RanounaVilla.tour),
-                                  ],
-                                  poster: RanounaVilla.poster,
-                                ),
-                              ),
-                            )
-                          else if (widget.isSalamOffer)
-                            const PropertyVideo(
-                              clips: SalamOffer.clips,
-                              poster:
-                                  'assets/images/mb-246/02-living-stairs.jpg',
-                            )
-                          else
-                            const PropertyVideo(),
-                          if (_showsMap) ...[
-                            const SizedBox(height: 22),
-                            const SectionTitle('موقع العقار'),
-                            const SizedBox(height: 10),
-                            AppCard(
-                              onTap: () => _openMap(context),
-                              child: const Row(
-                                children: [
-                                  Icon(
-                                    Icons.location_on_outlined,
-                                    size: 24,
-                                    color: AppColors.gold,
-                                  ),
-                                  SizedBox(width: 10),
                                   Expanded(
+                                    flex: 6,
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.stretch,
+                                      children: [
+                                        ...sections.media,
+                                        ...sections.tour,
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(width: 28),
+                                  Expanded(
+                                    flex: 5,
                                     child: Column(
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
                                       children: [
-                                        Text(
-                                          PropertyData.location,
-                                          style: TextStyle(
-                                            fontWeight: FontWeight.w700,
-                                          ),
-                                        ),
-                                        SizedBox(height: 2),
-                                        Text(
-                                          '24.4940739, 39.6993904',
-                                          style: TextStyle(
-                                            fontSize: 11,
-                                            color: AppColors.muted,
-                                          ),
-                                        ),
+                                        ...sections.info,
+                                        ...sections.end,
                                       ],
                                     ),
                                   ),
-                                  Icon(
-                                    Icons.open_in_new_rounded,
-                                    size: 18,
-                                    color: AppColors.gold,
-                                  ),
                                 ],
                               ),
-                            ),
-                            if (!widget.isBuilding) ...[
-                              const SizedBox(height: 16),
-                              const Text(
-                                'ترخيص الإعلان العقاري: ${PropertyData.license}',
-                                style: TextStyle(
-                                  color: AppColors.muted,
-                                  fontSize: 12,
-                                ),
-                              ),
+                            ]
+                          : [
+                              ...sections.media,
+                              ...sections.info,
+                              ...sections.tour,
+                              ...sections.end,
                             ],
-                          ],
-                          const SizedBox(height: 18),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: AppActionButton(
-                                  label: 'اتصال',
-                                  icon: Icons.call_rounded,
-                                  onPressed: () => ContactScreen.call(context),
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: AppActionButton(
-                                  label: 'احجز موعد المعاينة',
-                                  icon: Icons.chat_bubble_outline_rounded,
-                                  onPressed: () => ContactScreen.whatsapp(
-                                    context,
-                                    message: widget.isRanounaVilla
-                                        ? RanounaVilla.inquiry
-                                        : widget.isSalamOffer
-                                        ? 'السلام عليكم، أود الاستفسار عن العرض ${SalamOffer.reference}.'
-                                        : widget.isBuilding
-                                        ? PropertyData.buildingInquiry
-                                        : null,
-                                  ),
-                                  gold: true,
-                                ),
-                              ),
-                            ],
-                          ),
-                          if (widget.isSalamOffer || widget.isRanounaVilla) ...[
-                            const SizedBox(height: 16),
-                            Text(
-                              widget.isRanounaVilla
-                                  ? 'ترخيص الإعلان العقاري: ${RanounaVilla.license}'
-                                  : SalamOffer.advertisingLicenseLabel,
-                              style: const TextStyle(
-                                color: AppColors.muted,
-                                fontSize: 12,
-                              ),
-                            ),
-                          ],
-                          if (!widget.isBuilding &&
-                              !widget.isSalamOffer &&
-                              !widget.isRanounaVilla) ...[
-                            const SizedBox(height: 18),
-                            const AziziyahHouseCard(),
-                          ],
-                          const SizedBox(height: 12),
-                          const PrivacyLink(),
-                        ],
+                    );
+                  },
                 ),
               ),
             ),
@@ -533,321 +245,631 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
     );
   }
 
-  List<Widget> _aziziyahSections() => [
-    ClipRRect(
-      borderRadius: BorderRadius.circular(18),
-      child: const AspectRatio(
-        aspectRatio: 2,
-        child: Image(
-          image: AssetImage(AziziyahHouse.cover),
-          fit: BoxFit.contain,
-          semanticLabel: 'غلاف عرض دور العزيزية',
-        ),
-      ),
-    ),
-    const SizedBox(height: 10),
-    _galleryCard(),
-    const SizedBox(height: 18),
-    const Eyebrow(AziziyahHouse.location),
-    const Text('رقم العرض MB:254'),
-    const Text('ترخيص الإعلان العقاري: ${AziziyahHouse.license}'),
-    const SizedBox(height: 4),
-    Text(
-      AziziyahHouse.title,
-      style: Theme.of(context).textTheme.titleLarge
-          ?.copyWith(color: AppColors.navy, fontSize: 22),
-    ),
-    const SizedBox(height: 6),
-    const Text(
-      AziziyahHouse.price,
-      style: TextStyle(
-        color: AppColors.navy,
-        fontSize: 20,
-        fontWeight: FontWeight.w800,
-      ),
-    ),
-    const SizedBox(height: 12),
-    const Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: [
-        _DetailPill(Icons.square_foot_rounded, '458 م²'),
-        _DetailPill(Icons.meeting_room_outlined, '5 غرف'),
-        _DetailPill(Icons.explore_outlined, 'على شارعين'),
-        _DetailPill(Icons.apartment_outlined, 'مؤسس لـ 3 أدوار'),
-      ],
-    ),
-    const SizedBox(height: 22),
-    const SectionTitle('وصف العقار'),
-    const SizedBox(height: 10),
-    const AppCard(
-      child: Text(
-        'دور قائم في العزيزية ت5 بالمدينة المنورة، على شارعين بمساحة 458 م². '
-        'العقار مؤسس لثلاثة أدوار، والسعر قابل للتفاوض.',
-        style: TextStyle(
-          color: AppColors.ink,
-          fontSize: 15,
-          fontWeight: FontWeight.w500,
-          height: 1.9,
-        ),
-      ),
-    ),
-    const SizedBox(height: 20),
-    const SectionTitle('المساحات والتفاصيل'),
-    const SizedBox(height: 10),
-    const AppCard(
-      child: Text(
-        '5 غرف داخلية وصالة ومطبخ و3 دورات مياه، بالإضافة إلى مجلس خارجي وحوش كبير.',
-      ),
-    ),
-    const SizedBox(height: 22),
-    const SectionTitle('شاهد العقار بالفيديو'),
-    const SizedBox(height: 10),
-    Center(
-      child: SizedBox(
-        width: 395,
-        child: PropertyVideo(
-          clips: AziziyahHouse.clips,
-          poster: AziziyahHouse.photos.first,
-        ),
-      ),
-    ),
-    const SizedBox(height: 22),
-    const SectionTitle('موقع العقار'),
-    const SizedBox(height: 10),
-    AppCard(
-      onTap: () => launchUrl(
-        Uri.parse('https://maps.app.goo.gl/EW8p2RerLDRq7aH68?g_st=ic'),
-        mode: LaunchMode.externalApplication,
-      ),
-      child: const LocationLine(text: AziziyahHouse.location),
-    ),
-    const SizedBox(height: 12),
-    const PrivacyLink(),
-  ];
-
-  List<Widget> _cmsSections(CmsProperty p) => [
-    ClipRRect(
-      borderRadius: BorderRadius.circular(18),
-      child: AspectRatio(
-        aspectRatio: 2,
-        child: Image.network(p.cover, fit: BoxFit.contain),
-      ),
-    ),
-    const SizedBox(height: 12),
-    if (_photos.isNotEmpty) _galleryCard(),
-    const SizedBox(height: 16),
-    Eyebrow(p.location),
-    if (p.text('reference').isNotEmpty)
-      Text('مرجع العرض: ${p.text('reference')}'),
-    if (p.text('license').isNotEmpty)
-      Text('ترخيص الإعلان العقاري: ${p.text('license')}'),
-    Text(p.title, style: Theme.of(context).textTheme.headlineMedium),
-    if (p.text('price').isNotEmpty)
-      Text(
-        p.text('price'),
-        style: const TextStyle(fontWeight: FontWeight.w800),
-      ),
-    Wrap(
-      spacing: 8,
-      runSpacing: 6,
-      children: p.facts.map((label) => Chip(label: Text(label))).toList(),
-    ),
-    const SectionTitle('وصف العقار'),
-    AppCard(child: Text(p.text('description'))),
-    for (final feature
-        in p
-            .text('features')
-            .split('\n')
-            .where((line) => line.trim().isNotEmpty))
-      Padding(
-        padding: const EdgeInsets.symmetric(vertical: 3),
-        child: Text('• $feature'),
-      ),
-    for (final section
-        in (p.details['units'] is List ? p.details['units'] as List : const [])
-            .whereType<Map>())
-      AppCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              section['title']?.toString() ?? '',
-              style: const TextStyle(fontWeight: FontWeight.bold),
+  _DetailSections _legacySections() => (
+    media: <Widget>[
+      if (widget.isRanounaVilla) ...[
+        ClipRRect(
+          borderRadius: BorderRadius.circular(18),
+          child: AspectRatio(
+            aspectRatio: 2,
+            child: Image.asset(
+              RanounaVilla.cover,
+              fit: BoxFit.contain,
+              semanticLabel: 'غلاف فيلا الرانوناء',
             ),
-            for (final key in [
-              'description',
-              'area',
-              'specifications',
-              'availability',
-            ])
-              if (section[key]?.toString().isNotEmpty == true)
-                Text(section[key].toString()),
-          ],
+          ),
         ),
+        const SizedBox(height: 10),
+      ],
+      _galleryCard(),
+      const SizedBox(height: 18),
+    ],
+    info: <Widget>[
+      Eyebrow(
+        widget.isRanounaVilla
+            ? RanounaVilla.location
+            : widget.isSalamOffer
+            ? SalamOffer.district
+            : PropertyData.location,
       ),
-    if (p.clips.isNotEmpty) ...[
-      const SectionTitle('شاهد العقار بالفيديو'),
-      Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 395),
-          child: PropertyVideo(
-            clips: p.clips,
-            posters: p.posters,
-            network: true,
+      if (widget.isSalamOffer) const Text('رقم العرض ${SalamOffer.reference}'),
+      const SizedBox(height: 4),
+      Text(
+        widget.isRanounaVilla
+            ? RanounaVilla.title
+            : widget.isSalamOffer
+            ? SalamOffer.title
+            : widget.isBuilding
+            ? PropertyData.buildingTitle
+            : PropertyData.title,
+        style: Theme.of(context).textTheme.titleLarge
+            ?.copyWith(color: AppColors.navy, fontSize: 22),
+      ),
+      if (widget.isRanounaVilla) ...[
+        const SizedBox(height: 6),
+        const Text(
+          RanounaVilla.price,
+          style: TextStyle(
+            color: AppColors.navy,
+            fontSize: 20,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+      ],
+      const SizedBox(height: 12),
+      Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: widget.isRanounaVilla
+            ? const [
+                _DetailPill(
+                  Icons.square_foot_rounded,
+                  'الأرض ${RanounaVilla.landArea}',
+                ),
+                _DetailPill(
+                  Icons.apartment_outlined,
+                  'البناء ${RanounaVilla.builtArea}',
+                ),
+                _DetailPill(Icons.schedule_rounded, '٣ سنوات تقريبًا'),
+                _DetailPill(Icons.explore_outlined, 'واجهة شرقية'),
+                _DetailPill(Icons.elevator_outlined, 'مصعد مركب وجاهز'),
+                _DetailPill(Icons.ac_unit_rounded, '١٣ مكيف سبليت جديدًا'),
+              ]
+            : widget.isSalamOffer
+            ? const [
+                _DetailPill(Icons.square_foot_rounded, SalamOffer.area),
+                _DetailPill(Icons.apartment_outlined, '٣ شقق، كل شقة دور كامل'),
+                _DetailPill(Icons.elevator_outlined, 'مصعد'),
+              ]
+            : widget.isBuilding
+            ? const [
+                _DetailPill(Icons.apartment_outlined, '٣ أدوار'),
+                _DetailPill(Icons.meeting_room_outlined, '٦ شقق'),
+                _DetailPill(Icons.local_parking_rounded, 'مواقف سيارات'),
+              ]
+            : const [
+                _DetailPill(Icons.square_foot_rounded, '١٨٥ م²'),
+                _DetailPill(Icons.bed_outlined, '٣ غرف نوم'),
+                _DetailPill(Icons.door_front_door_outlined, 'مدخلان'),
+              ],
+      ),
+      const SizedBox(height: 22),
+      SectionTitle(
+        widget.isRanounaVilla
+            ? 'وصف الفيلا'
+            : widget.isSalamOffer
+            ? 'وصف العرض'
+            : widget.isBuilding
+            ? 'وصف العمارة'
+            : 'وصف الشقة',
+      ),
+      const SizedBox(height: 10),
+      AppCard(
+        child: Text(
+          widget.isRanounaVilla
+              ? RanounaVilla.description
+              : widget.isSalamOffer
+              ? SalamOffer.description
+              : widget.isBuilding
+              ? PropertyData.buildingDescription
+              : PropertyData.descriptionIntro,
+          style: const TextStyle(
+            color: AppColors.ink,
+            fontSize: 15,
+            fontWeight: FontWeight.w500,
+            height: 1.9,
           ),
         ),
       ),
+      const SizedBox(height: 20),
+      const SectionTitle('المساحات والتفاصيل'),
+      const SizedBox(height: 10),
+      if (widget.isSalamOffer || widget.isRanounaVilla) ...[
+        for (final (floor, description, reserved)
+            in widget.isRanounaVilla
+                ? RanounaVilla.floors.map(
+                    (floor) => (floor.$1, floor.$2, false),
+                  )
+                : SalamOffer.floors)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: AppCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Wrap(
+                    spacing: 10,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
+                        floor,
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      if (reserved) const Eyebrow('محجوز'),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(description),
+                ],
+              ),
+            ),
+          ),
+      ] else if (widget.isBuilding)
+        const AppCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('الدور الأرضي: ${PropertyData.area}'),
+              SizedBox(height: 6),
+              Text('الدور الثاني: ${PropertyData.buildingUpperArea}'),
+            ],
+          ),
+        )
+      else ...[
+        _featuresCard(),
+        const SizedBox(height: 10),
+        const AppCard(
+          child: Text(
+            PropertyData.descriptionClose,
+            style: TextStyle(
+              color: AppColors.navy,
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              height: 1.8,
+            ),
+          ),
+        ),
+      ],
     ],
-    const SectionTitle('موقع العقار'),
-    AppCard(
-      child: LocationLine(text: p.location),
-      onTap:
-          !widget.preview && Uri.tryParse(p.text('map_url'))?.scheme == 'https'
-          ? () => launchUrl(Uri.parse(p.text('map_url')))
-          : null,
-    ),
-    if (!widget.preview)
+    tour: <Widget>[
+      const SizedBox(height: 22),
+      const SectionTitle('شاهد العقار بالفيديو'),
+      const SizedBox(height: 10),
+      if (widget.isRanounaVilla)
+        const Center(
+          child: SizedBox(
+            width: 395,
+            child: PropertyVideo(
+              clips: [('جولة فيلا الرانوناء', RanounaVilla.tour)],
+              poster: RanounaVilla.poster,
+            ),
+          ),
+        )
+      else if (widget.isSalamOffer)
+        const PropertyVideo(
+          clips: SalamOffer.clips,
+          poster: 'assets/images/mb-246/02-living-stairs.jpg',
+        )
+      else
+        const PropertyVideo(),
+    ],
+    end: <Widget>[
+      if (_showsMap) ...[
+        const SizedBox(height: 22),
+        const SectionTitle('موقع العقار'),
+        const SizedBox(height: 10),
+        AppCard(
+          onTap: () => _openMap(context),
+          child: const Row(
+            children: [
+              Icon(Icons.location_on_outlined, size: 24, color: AppColors.gold),
+              SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      PropertyData.location,
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    SizedBox(height: 2),
+                    Text(
+                      '24.4940739, 39.6993904',
+                      style: TextStyle(fontSize: 11, color: AppColors.muted),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(Icons.open_in_new_rounded, size: 18, color: AppColors.gold),
+            ],
+          ),
+        ),
+        if (!widget.isBuilding) ...[
+          const SizedBox(height: 16),
+          const Text(
+            'ترخيص الإعلان العقاري: ${PropertyData.license}',
+            style: TextStyle(color: AppColors.muted, fontSize: 12),
+          ),
+        ],
+      ],
+      const SizedBox(height: 18),
       Row(
         children: [
           Expanded(
-            child: FilledButton(
+            child: AppActionButton(
+              label: 'اتصال',
+              icon: Icons.call_rounded,
               onPressed: () => ContactScreen.call(context),
-              child: const Text('اتصال'),
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 10),
           Expanded(
-            child: FilledButton(
-              onPressed: () =>
-                  ContactScreen.whatsapp(context, message: p.inquiry),
-              child: const Text('واتساب'),
+            child: AppActionButton(
+              label: 'احجز موعد المعاينة',
+              icon: Icons.chat_bubble_outline_rounded,
+              onPressed: () => ContactScreen.whatsapp(
+                context,
+                message: widget.isRanounaVilla
+                    ? RanounaVilla.inquiry
+                    : widget.isSalamOffer
+                    ? 'السلام عليكم، أود الاستفسار عن العرض ${SalamOffer.reference}.'
+                    : widget.isBuilding
+                    ? PropertyData.buildingInquiry
+                    : null,
+              ),
+              gold: true,
             ),
           ),
         ],
       ),
-    if (!widget.preview) const PrivacyLink(),
-  ];
+      if (widget.isSalamOffer || widget.isRanounaVilla) ...[
+        const SizedBox(height: 16),
+        Text(
+          widget.isRanounaVilla
+              ? 'ترخيص الإعلان العقاري: ${RanounaVilla.license}'
+              : SalamOffer.advertisingLicenseLabel,
+          style: const TextStyle(color: AppColors.muted, fontSize: 12),
+        ),
+      ],
+      if (!widget.isBuilding &&
+          !widget.isSalamOffer &&
+          !widget.isRanounaVilla) ...[
+        const SizedBox(height: 18),
+        const AziziyahHouseCard(),
+      ],
+      const SizedBox(height: 12),
+      const PrivacyLink(),
+    ],
+  );
+  _DetailSections _aziziyahSections() => (
+    media: <Widget>[
+      ClipRRect(
+        borderRadius: BorderRadius.circular(18),
+        child: const AspectRatio(
+          aspectRatio: 2,
+          child: Image(
+            image: AssetImage(AziziyahHouse.cover),
+            fit: BoxFit.contain,
+            semanticLabel: 'غلاف عرض دور العزيزية',
+          ),
+        ),
+      ),
+      const SizedBox(height: 10),
+      _galleryCard(),
+      const SizedBox(height: 18),
+    ],
+    info: <Widget>[
+      const Eyebrow(AziziyahHouse.location),
+      const Text('رقم العرض MB:254'),
+      const Text('ترخيص الإعلان العقاري: ${AziziyahHouse.license}'),
+      const SizedBox(height: 4),
+      Text(
+        AziziyahHouse.title,
+        style: Theme.of(context).textTheme.titleLarge
+            ?.copyWith(color: AppColors.navy, fontSize: 22),
+      ),
+      const SizedBox(height: 6),
+      const Text(
+        AziziyahHouse.price,
+        style: TextStyle(
+          color: AppColors.navy,
+          fontSize: 20,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+      const SizedBox(height: 12),
+      const Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          _DetailPill(Icons.square_foot_rounded, '458 م²'),
+          _DetailPill(Icons.meeting_room_outlined, '5 غرف'),
+          _DetailPill(Icons.explore_outlined, 'على شارعين'),
+          _DetailPill(Icons.apartment_outlined, 'مؤسس لـ 3 أدوار'),
+        ],
+      ),
+      const SizedBox(height: 22),
+      const SectionTitle('وصف العقار'),
+      const SizedBox(height: 10),
+      const AppCard(
+        child: Text(
+          'دور قائم في العزيزية ت5 بالمدينة المنورة، على شارعين بمساحة 458 م². '
+          'العقار مؤسس لثلاثة أدوار، والسعر قابل للتفاوض.',
+          style: TextStyle(
+            color: AppColors.ink,
+            fontSize: 15,
+            fontWeight: FontWeight.w500,
+            height: 1.9,
+          ),
+        ),
+      ),
+      const SizedBox(height: 20),
+      const SectionTitle('المساحات والتفاصيل'),
+      const SizedBox(height: 10),
+      const AppCard(
+        child: Text(
+          '5 غرف داخلية وصالة ومطبخ و3 دورات مياه، بالإضافة إلى مجلس خارجي وحوش كبير.',
+        ),
+      ),
+    ],
+    tour: <Widget>[
+      const SizedBox(height: 22),
+      const SectionTitle('شاهد العقار بالفيديو'),
+      const SizedBox(height: 10),
+      Center(
+        child: SizedBox(
+          width: 395,
+          child: PropertyVideo(
+            clips: AziziyahHouse.clips,
+            poster: AziziyahHouse.photos.first,
+          ),
+        ),
+      ),
+    ],
+    end: <Widget>[
+      const SizedBox(height: 22),
+      const SectionTitle('موقع العقار'),
+      const SizedBox(height: 10),
+      AppCard(
+        onTap: () => launchUrl(
+          Uri.parse('https://maps.app.goo.gl/EW8p2RerLDRq7aH68?g_st=ic'),
+          mode: LaunchMode.externalApplication,
+        ),
+        child: const LocationLine(text: AziziyahHouse.location),
+      ),
+      const SizedBox(height: 12),
+      const PrivacyLink(),
+    ],
+  );
+  _DetailSections _cmsSections(CmsProperty p) => (
+    media: <Widget>[
+      ClipRRect(
+        borderRadius: BorderRadius.circular(18),
+        child: AspectRatio(
+          aspectRatio: 2,
+          child: Image.network(p.cover, fit: BoxFit.contain),
+        ),
+      ),
+      const SizedBox(height: 12),
+      if (_photos.isNotEmpty) _galleryCard(),
+      const SizedBox(height: 16),
+    ],
+    info: <Widget>[
+      Eyebrow(p.location),
+      if (p.text('reference').isNotEmpty)
+        Text('مرجع العرض: ${p.text('reference')}'),
+      if (p.text('license').isNotEmpty)
+        Text('ترخيص الإعلان العقاري: ${p.text('license')}'),
+      Text(p.title, style: Theme.of(context).textTheme.headlineMedium),
+      if (p.text('price').isNotEmpty)
+        Text(
+          p.text('price'),
+          style: const TextStyle(fontWeight: FontWeight.w800),
+        ),
+      Wrap(
+        spacing: 8,
+        runSpacing: 6,
+        children: p.facts.map((label) => Chip(label: Text(label))).toList(),
+      ),
+      const SectionTitle('وصف العقار'),
+      AppCard(child: Text(p.text('description'))),
+      for (final feature
+          in p
+              .text('features')
+              .split('\n')
+              .where((line) => line.trim().isNotEmpty))
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 3),
+          child: Text('• $feature'),
+        ),
+      for (final section
+          in (p.details['units'] is List
+                  ? p.details['units'] as List
+                  : const [])
+              .whereType<Map>())
+        AppCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                section['title']?.toString() ?? '',
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              for (final key in [
+                'description',
+                'area',
+                'specifications',
+                'availability',
+              ])
+                if (section[key]?.toString().isNotEmpty == true)
+                  Text(section[key].toString()),
+            ],
+          ),
+        ),
+    ],
+    tour: <Widget>[
+      if (p.clips.isNotEmpty) ...[
+        const SectionTitle('شاهد العقار بالفيديو'),
+        Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 395),
+            child: PropertyVideo(
+              clips: p.clips,
+              posters: p.posters,
+              network: true,
+            ),
+          ),
+        ),
+      ],
+    ],
+    end: <Widget>[
+      const SectionTitle('موقع العقار'),
+      AppCard(
+        child: LocationLine(text: p.location),
+        onTap:
+            !widget.preview &&
+                Uri.tryParse(p.text('map_url'))?.scheme == 'https'
+            ? () => launchUrl(Uri.parse(p.text('map_url')))
+            : null,
+      ),
+      if (!widget.preview)
+        Row(
+          children: [
+            Expanded(
+              child: FilledButton(
+                onPressed: () => ContactScreen.call(context),
+                child: const Text('اتصال'),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: FilledButton(
+                onPressed: () =>
+                    ContactScreen.whatsapp(context, message: p.inquiry),
+                child: const Text('واتساب'),
+              ),
+            ),
+          ],
+        ),
+      if (!widget.preview) const PrivacyLink(),
+    ],
+  );
 
   Widget _propertyPhoto(String path, {required BoxFit fit, String? label}) =>
       widget.cms != null
       ? Image.network(path, fit: fit, semanticLabel: label)
       : Image.asset(path, fit: fit, semanticLabel: label);
 
-  Widget _galleryCard() {
-    final mediaWidth = MediaQuery.sizeOf(context).width;
-    final imageWidth = (mediaWidth - 32).clamp(280.0, 800.0);
-    // All supplied property photos are portrait 9:16 images. Match their
-    // native ratio so the original photos fill the gallery without side bars.
-    final galleryHeight = imageWidth * 16 / 9;
-    return AppCard(
-      padding: EdgeInsets.zero,
-      child: Column(
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(18),
-            child: SizedBox(
-              height: galleryHeight,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  PageView.builder(
-                    controller: _pageController,
-                    itemCount: _photos.length,
-                    onPageChanged: (i) => setState(() => _index = i),
-                    itemBuilder: (context, i) => GestureDetector(
-                      onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => PhotoViewer(
-                            startIndex: i,
-                            photos: _photos,
-                            network: widget.cms != null,
+  Widget _galleryCard() => LayoutBuilder(
+    builder: (context, constraints) {
+      final galleryHeight = (constraints.maxWidth * 16 / 9).clamp(
+        280.0,
+        MediaQuery.sizeOf(context).width >= 1000 ? 560.0 : 1423.0,
+      );
+      return AppCard(
+        padding: EdgeInsets.zero,
+        child: Column(
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(18),
+              child: SizedBox(
+                height: galleryHeight,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    PageView.builder(
+                      controller: _pageController,
+                      itemCount: _photos.length,
+                      onPageChanged: (i) => setState(() => _index = i),
+                      itemBuilder: (context, i) => GestureDetector(
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => PhotoViewer(
+                              startIndex: i,
+                              photos: _photos,
+                              network: widget.cms != null,
+                            ),
                           ),
                         ),
-                      ),
-                      child: ColoredBox(
-                        color: Colors.white,
-                        child: _propertyPhoto(
-                          _photos[i],
-                          fit: BoxFit.contain,
-                          label: widget.isRanounaVilla
-                              ? RanounaVilla.photos[i].$2
-                              : null,
-                        ),
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    bottom: 12,
-                    right: 14,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: Colors.black54,
-                        borderRadius: BorderRadius.circular(18),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 5,
-                        ),
-                        child: Text(
-                          '${_arabic(_index + 1)} / ${_arabic(_photos.length)}',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 12,
+                        child: ColoredBox(
+                          color: Colors.white,
+                          child: _propertyPhoto(
+                            _photos[i],
+                            fit: BoxFit.contain,
+                            label: widget.isRanounaVilla
+                                ? RanounaVilla.photos[i].$2
+                                : null,
                           ),
                         ),
                       ),
                     ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          SizedBox(
-            height: 82,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-              itemCount: _photos.length,
-              separatorBuilder: (context, index) => const SizedBox(width: 8),
-              itemBuilder: (context, i) => GestureDetector(
-                onTap: () => _pageController.animateToPage(
-                  i,
-                  duration: const Duration(milliseconds: 280),
-                  curve: Curves.easeOut,
-                ),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 180),
-                  width: 62,
-                  decoration: BoxDecoration(
-                    border: Border.all(
-                      color: i == _index ? AppColors.gold : Colors.transparent,
-                      width: 2,
+                    Positioned(
+                      bottom: 12,
+                      right: 14,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: Colors.black54,
+                          borderRadius: BorderRadius.circular(18),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 5,
+                          ),
+                          child: Text(
+                            '${_arabic(_index + 1)} / ${_arabic(_photos.length)}',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
-                    borderRadius: BorderRadius.circular(11),
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(9),
-                    child: _propertyPhoto(
-                      widget.isRanounaVilla
-                          ? '${RanounaVilla.images}/${RanounaVilla.photos[i].$1}-thumb.webp'
-                          : _photos[i],
-                      fit: BoxFit.cover,
-                      label: widget.isRanounaVilla
-                          ? RanounaVilla.photos[i].$2
-                          : null,
-                    ),
-                  ),
+                  ],
                 ),
               ),
             ),
-          ),
-        ],
-      ),
-    );
-  }
+            SizedBox(
+              height: 82,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 9,
+                ),
+                itemCount: _photos.length,
+                separatorBuilder: (context, index) => const SizedBox(width: 8),
+                itemBuilder: (context, i) => GestureDetector(
+                  onTap: () => _pageController.animateToPage(
+                    i,
+                    duration: const Duration(milliseconds: 280),
+                    curve: Curves.easeOut,
+                  ),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    width: 62,
+                    decoration: BoxDecoration(
+                      border: Border.all(
+                        color: i == _index
+                            ? AppColors.gold
+                            : Colors.transparent,
+                        width: 2,
+                      ),
+                      borderRadius: BorderRadius.circular(11),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(9),
+                      child: _propertyPhoto(
+                        widget.isRanounaVilla
+                            ? '${RanounaVilla.images}/${RanounaVilla.photos[i].$1}-thumb.webp'
+                            : _photos[i],
+                        fit: BoxFit.cover,
+                        label: widget.isRanounaVilla
+                            ? RanounaVilla.photos[i].$2
+                            : null,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    },
+  );
 
   Widget _featuresCard() => AppCard(
     child: Column(
