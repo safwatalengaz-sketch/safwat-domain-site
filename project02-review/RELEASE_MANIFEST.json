@@ -1,12 +1,12 @@
 {
-  "release": "c2bfb1aabd186b0ef731d1e5a6dccc85bfc3fa596e8c8218dec4a8ac56dc14be",
-  "parent": "2dd155b72ef7b6e1b10eef5f65cb898a4ad055f863eb869e14595c5ba98904bf",
+  "release": "97b8cbf3fe220164fcd38f08e768a98f872c4776096bd4d05ac40c5a6f22e98c",
+  "parent": "c2bfb1aabd186b0ef731d1e5a6dccc85bfc3fa596e8c8218dec4a8ac56dc14be",
   "environment": "supabase-staging",
   "files": [
     {
       "file": "dashboard/dashboard.js",
-      "bytes": 76556,
-      "sha256": "65229bcadb3e82a5f2d9f383c579f12e207d0ad34dc20e34a6a3e9e25caf2d22"
+      "bytes": 79102,
+      "sha256": "dc3dc65a165bfa75ff32f5f7aa42351abfc2ab409f55b5ac5a2047ae3c7af0a9"
     },
     {
       "file": "dashboard/format.js",

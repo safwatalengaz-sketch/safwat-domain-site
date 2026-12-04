@@ -1082,6 +1082,42 @@ async function staffOverview(){
   if(token===generation)report.replaceChildren(node("p","تعذر تحميل النظرة العامة أو انتهت صلاحية الوصول.","panel"));
  }
 }
+function staffDraftEditor(row){
+ const panel=section(row?"تعديل مسودة":"إنشاء مسودة"), editor=node("form",null,"company-form");
+ const fields=[["title","العنوان"],["location","الموقع"],["description","الوصف"]];
+ for(const [key,name] of fields){
+  const label=node("label",name), field=node(key==="description"?"textarea":"input");
+  field.name=key;field.value=row?.[key]??"";field.required=key!=="description";
+  field.maxLength={title:150,location:200,description:8000}[key];
+  label.append(field);editor.append(label);
+ }
+ const label=node("label","نوع العقار"), kind=node("select");kind.name="kind";
+ for(const value of ["شقة","عمارة","فيلا","دور","أرض","عقار آخر"]){
+  const option=node("option",value);option.value=value;kind.append(option);
+ }
+ if(row)kind.value=row.kind;
+ label.append(kind);editor.append(label);
+ const save=node("button","حفظ المسودة","primary-action"), state=node("p",null,"note");
+ save.type="submit";state.setAttribute("role","status");
+ const back=node("button","العودة إلى المكتبة");back.type="button";back.onclick=()=>void staffProperties();
+ editor.append(save,back,state);
+ const slug=row?.slug??"staff-"+crypto.randomUUID();
+ editor.onsubmit=async event=>{
+  event.preventDefault();if(save.disabled)return;
+  save.disabled=true;
+  try{
+   const values=new FormData(editor);
+   await rpc("safwat_staff_save_property_draft",{
+    target_slug:slug,draft_title:values.get("title"),draft_kind:values.get("kind"),
+    draft_location:values.get("location"),draft_description:values.get("description"),
+    expected_updated_at:row?.updated_at??null,
+   });
+   await staffProperties();
+  }catch{state.textContent="تعذر الحفظ. تحقق من الصلاحية وحدّث بيانات المسودة قبل المحاولة.";}
+  finally{save.disabled=false;}
+ };
+ panel.append(editor);report.replaceChildren(panel);
+}
 async function staffProperties(){
  const token=++generation;
  const table=section("إدارة العقارات");
@@ -1091,10 +1127,21 @@ async function staffProperties(){
   const permissions=await rpc("safwat_staff_effective_permissions",{});
   if(token!==generation)return;
   if(!permissions.includes("properties.read")){clearProtectedView("انتهت صلاحية عرض العقارات.");return;}
-  const {data,error}=await client.from("safwat_property_listings").select("title,slug,published").order("slug").limit(100);
+  const {data,error}=await client.from("safwat_property_listings").select("title,slug,published,description,location,kind,updated_at").order("slug").limit(100);
   if(token!==generation)return;
   if(error)throw error;
   table.replaceChildren(tablePanel("مكتبة العقارات",["العقار","المرجع","الحالة"],data.map(row=>[row.title,row.slug,row.published?"منشور":"مسودة"])));
+  if(permissions.includes("properties.create")){
+   const create=node("button","إنشاء مسودة","primary-action");create.type="button";create.onclick=()=>staffDraftEditor(null);table.prepend(create);
+  }
+  if(permissions.includes("properties.update")){
+   const rows=table.querySelectorAll("tbody tr");
+   for(const [index,item] of data.entries()){
+    if(item.published)continue;
+    const edit=node("button","تعديل "+item.title);edit.type="button";edit.onclick=()=>staffDraftEditor(item);
+    rows[index]?.lastElementChild?.append(edit);
+   }
+  }
  }catch{
   if(token===generation) table.replaceChildren(node("p","تعذر تحميل العقارات.","note"));
  }
