@@ -177,3 +177,6 @@ body:has(#dashboard[data-report-tab="tiktok"]:not([hidden]) .dashboard-bottom-na
 #dashboard[data-report-tab="tiktok"] .dashboard-bottom-nav{position:static;margin:1.25rem auto 1rem}
 
 #snapchat-contact-primary{margin-block:1.1rem;padding:1rem;border:1px solid #254762;border-radius:18px;background:#101d2a}#snapchat-contact-primary>.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}#snapchat-contact-primary .card{min-width:0;display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:.65rem}#snapchat-contact-primary .card>small,#snapchat-contact-primary .card>details,#snapchat-contact-primary .card>span{grid-column:1/-1}#snapchat-contact-primary .card p{overflow-wrap:anywhere}#snapchat-contact-primary .card>span{font-size:1rem;font-weight:700;color:#f0d293}#snapchat-contact-primary summary{cursor:pointer}#snapchat-contact-primary .card b{font-size:1.85rem}@media(max-width:540px){#snapchat-contact-primary>.cards{grid-template-columns:1fr}}
+
+/* Keep inline reporting icons subordinate to the value and readable on dark cards. */
+.card svg[data-metric-icon]{width:18px;height:18px;max-width:18px;max-height:18px;color:#eed38e;stroke:currentColor;flex:none}

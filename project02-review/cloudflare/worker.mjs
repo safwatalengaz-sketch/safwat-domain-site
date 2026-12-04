@@ -64,7 +64,7 @@ export default {
    const video=manifest.large[pathname];
    if(video)return served(assembledVideo(request,video,chunk=>asset(chunk,"GET",null)));
    const short=pathname.replace(/^\/ads-dashboard\//,"");
-   const legacy=url.searchParams.get("tab")==="website"||url.searchParams.get("view")==="legacy";
+   const legacy=url.searchParams.get("view")==="legacy";
    let target=spa.has(pathname.replace(/\/$/,"")||"/")?"index.html":pathname.slice(1)+(pathname.endsWith("/")?"index.html":"");
    if(front.has(short)||pathname==="/ads-dashboard/"&&!legacy)target="_safwat/dashboard/"+(front.has(short)?short:"index.html");
    if(pathname.startsWith("/assets/"))target="cms012-flutter"+pathname;

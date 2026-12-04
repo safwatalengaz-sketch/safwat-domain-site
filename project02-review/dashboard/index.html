@@ -5,7 +5,7 @@
 <p id="status" role="status"></p>
 <section id="dashboard" hidden>
 <form id="filters"><label>الفترة<select id="preset"><option value="today">اليوم</option><option value="yesterday">أمس</option><option value="7">آخر 7 أيام</option><option value="30" selected>آخر 30 يومًا</option><option value="all">كل السجل</option><option value="custom">مدة مخصصة</option></select></label><fieldset id="custom" hidden><legend>التاريخ بصيغة يوم/شهر/سنة</legend><label>من <input id="start" placeholder="01/12/2026" inputmode="numeric" dir="ltr"></label><label>إلى <input id="end" placeholder="03/12/2026" inputmode="numeric" dir="ltr"></label></fieldset><button>تطبيق</button><button type="button" id="refresh">تحديث</button></form>
-<div class="session-actions"><button type="button" id="sign-out">تسجيل الخروج</button></div>
+<div class="session-actions"><button type="button" data-tab="all">نظرة عامة</button><button type="button" id="sign-out">تسجيل الخروج</button></div>
 <section id="report" aria-live="polite"></section>
-<nav class="dashboard-bottom-nav" aria-label="التنقل"><button data-tab="all">نظرة عامة</button><button data-tab="google">Google</button><button data-tab="snapchat">Snapchat</button><button data-tab="tiktok">TikTok</button><a href="/ads-dashboard/?tab=website">قياس الموقع</a><a href="/ads-dashboard/properties/">العقارات</a></nav>
+<nav class="dashboard-bottom-nav" aria-label="التنقل"><a href="/ads-dashboard/properties/"><span aria-hidden="true">⌂</span>العقارات</a><button data-tab="tiktok">TikTok</button><button data-tab="snapchat">Snapchat</button><button data-tab="website"><span aria-hidden="true">▥</span>القياس</button><button data-tab="google">Google</button></nav>
 </section></main></body></html>

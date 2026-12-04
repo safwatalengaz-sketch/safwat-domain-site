@@ -13,6 +13,10 @@ const displayMetric = (key,value) => key in websiteFields ? contactCount(value) 
 const pixelFields = {phone:["PhoneClick","CUSTOM_EVENT_1"],whatsapp:["WhatsAppClick","CUSTOM_EVENT_2"]};
 const firstCampaignDay="2026-11-22";
 const tabs = [...document.querySelectorAll("[data-tab]")];
+const tabFromUrl = () => {
+ const tab = new URL(location.href).searchParams.get("tab");
+ return tabs.some(button=>button.dataset.tab===tab) ? tab : "all";
+};
 const officialMarks={google:"google-ads.png",snapchat:"snapchat-ghost.svg",tiktok:"tiktok.png"};
 for(const tab of tabs){
  const asset=officialMarks[tab.dataset.tab];
@@ -287,6 +291,23 @@ function campaigns(entries){
 }
 function render(){
  const {start,end,runs,website,sources,syncFailed}=model;
+ if(active==="website"){
+  const panel=section("قياس الموقع · "+dayName(start,end));
+  const site=website.all;
+  const grid=node("div",null,"cards");
+  for(const [event,title] of [["website_page_view","مشاهدات الصفحات"],["landing_page_view","مشاهدات الهبوط"],["phone_button_click","نقرات الهاتف"],["whatsapp_button_click","نقرات واتساب"]]){
+   const value=websiteValue(site,event);
+   grid.append(card(title,num(value)));
+  }
+  panel.append(grid);
+  if(site===undefined)panel.append(node("p","تعذرت قراءة قياس الموقع. استخدم زر تحديث لإعادة المحاولة.","note"));
+  else if(["website_page_view","phone_button_click","whatsapp_button_click"].every(event=>websiteValue(site,event)==null))panel.append(node("p","لا توجد قياسات مؤكدة للفترة المختارة.","note"));
+  const details=node("a","تفاصيل قياس الموقع");
+  details.href="/ads-dashboard/?tab=website&view=legacy";
+  panel.append(details);
+  report.replaceChildren(panel);
+  return;
+ }
  const entries=active==="all"?sources:sources.filter(x=>x.source===active);
  const rows=entries.flatMap(entry=>entry.rows), contactRows=entries.flatMap(entry=>entry.contact);
  const heading=section((active==="all"?"نظرة عامة":labels[active])+" · "+dayName(start,end));
@@ -346,8 +367,7 @@ async function connect(){
  }
  if(role!=="OWNER_ADMIN") throw Error("هذه اللوحة مخصصة للإدارة.");
  form.hidden=true;byId("dashboard").hidden=false;
- active="all";tabs.forEach(tab=>tab.removeAttribute("aria-current"));
- tabs[0].setAttribute("aria-current","page");await refresh();
+ selectTab(tabFromUrl());await refresh();
 }
 function clearProtectedView(message){
  ++generation;
@@ -372,7 +392,22 @@ if(config&&window.supabase){
   connect().catch(error=>{status.textContent=latn(error.message);});
  };
 }else status.textContent="تهيئة الاتصال غير متاحة.";
-tabs.forEach(tab=>tab.onclick=()=>{active=tab.dataset.tab;opened="";campaignPage=0;tabs.forEach(other=>other.removeAttribute("aria-current"));tab.setAttribute("aria-current","page");if(model)render();});
+function selectTab(value){
+ active=value;opened="";campaignPage=0;
+ for(const tab of tabs){
+  if(tab.dataset.tab===value)tab.setAttribute("aria-current","page");
+  else tab.removeAttribute("aria-current");
+ }
+ if(model)render();
+}
+tabs.forEach(tab=>tab.onclick=()=>{
+ const url=new URL(location.href);
+ if(tab.dataset.tab==="all")url.searchParams.delete("tab");
+ else url.searchParams.set("tab",tab.dataset.tab);
+ if(url.href!==location.href)history.pushState(null,"",url);
+ selectTab(tab.dataset.tab);
+});
+window.addEventListener("popstate",()=>selectTab(tabFromUrl()));
 byId("preset").onchange=()=>{byId("custom").hidden=byId("preset").value!=="custom";if(byId("custom").hidden)refresh();};
 for(const key of ["start","end"])byId(key).oninput=event=>{event.target.value=latn(event.target.value);};
 byId("filters").onsubmit=event=>{event.preventDefault();refresh();};

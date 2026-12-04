@@ -348,7 +348,9 @@ async function selectTab(tab) {
   }
 }
 
-const number = new Intl.NumberFormat("ar-SA-u-nu-latn", {maximumFractionDigits:10});
+const number = new Intl.NumberFormat("en-US", {maximumFractionDigits:10});
+const wholeContact = new Intl.NumberFormat("en-US", {maximumFractionDigits:0});
+const contactFormat = (metric,value) => /phone|whatsapp|الهاتف|واتساب/i.test(metric) ? wholeContact.format(value) : number.format(value);
 const date = new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-latn", { dateStyle: "short", timeStyle: "short", timeZone: "Asia/Riyadh" });
 const metrics = {
   website_page_view: "مشاهدات الموقع",
@@ -589,7 +591,7 @@ function renderSnapchatPrimary(filters,rows,attributed,websiteCounts) {
 }
 function updateSnapchatWebsiteContact(counts) {
   for (const card of document.querySelectorAll("#snapchat-contact-primary [data-website-key]")) {
-    const value = counts ? number.format(counts[card.dataset.websiteKey] ?? 0) : "غير متاح";
+    const value = counts ? contactFormat(card.dataset.websiteKey,counts[card.dataset.websiteKey] ?? 0) : "غير متاح";
     card.querySelector("[data-website-contact]").textContent = "نقرات الموقع المباشرة: " + value;
     if (card.dataset.contactSource==="website") {
       card.querySelector("b").textContent = value;
@@ -693,7 +695,7 @@ async function renderCurrentReport(tab, version, filters) {
         label.textContent = name;
         const amount = document.createElement("dd");
         amount.dir = "ltr";
-        amount.textContent = value == null ? "غير متاح" : number.format(value) + (name === "الإنفاق" ? " " + entry.currency : "");
+        amount.textContent = value == null ? "غير متاح" : contactFormat(name,value) + (name === "الإنفاق" ? " " + entry.currency : "");
         const stat = document.createElement("div");
         stat.append(label, amount);
         stats.append(stat);
@@ -876,7 +878,7 @@ function measurementCard(key, label, value) {
   const name = document.createElement("span");
   name.textContent = label;
   const count = document.createElement("b");
-  count.textContent = value == null ? "غير متاح" : number.format(value);
+  count.textContent = value == null ? "غير متاح" : contactFormat(key,value);
   card.append(metricIcon(key), count, name);
   return card;
 }
@@ -992,7 +994,7 @@ async function readWebsiteRange(bounds, filters, isCurrent) {
 }
 
 async function refreshLive() {
-  if (!archive || role !== "OWNER_ADMIN" || activeTab !== "website") return;
+  if (role !== "OWNER_ADMIN" || activeTab !== "website") return;
   const version = generation;
   const request = ++liveRequest;
   const now = new Date();
@@ -1012,7 +1014,7 @@ async function refreshLive() {
   options("website-campaign", [...new Set([...(data.options?.campaigns ?? []), ...(filters.campaign ? [filters.campaign] : [])])]);
   for (const item of el("property").options) if (item.value) item.textContent = propertyName(item.value);
 
-  el("freshness").textContent = (filters.includeTest ? "بيانات الاختبار" : "بيانات الإنتاج") + (subscribed ? " ⸱ تحديث مباشر" : " ⸱ تحديث دوري كل 30 ثانية") + " ⸱ آخر قراءة " + date.format(new Date(data.server_time));
+  el("freshness").textContent = (window.SAFWAT_CONFIG?.staging ? "بيئة الاختبار" : filters.includeTest ? "بيانات الاختبار" : "بيانات الإنتاج") + (subscribed ? " ⸱ تحديث مباشر" : " ⸱ تحديث دوري كل 30 ثانية") + " ⸱ آخر قراءة " + date.format(new Date(data.server_time));
   const [startDay,endDay] = reportDays(filters, now);
   const coverage = Number.isFinite(Date.parse(data.first_seen)) ? riyadhDay.format(new Date(data.first_seen)) : null;
   el("freshness").textContent += " · " + (filters.mode === "all" ? (coverage || "كل السجل") : startDay) +

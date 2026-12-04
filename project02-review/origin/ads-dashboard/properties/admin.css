@@ -38,3 +38,12 @@ input[type=file]::file-selector-button{background:var(--panel);color:var(--gold)
 #uploads-progress{width:100%;margin-block:8px}
 .media-preview figure img,.media-preview figure video{object-fit:contain}
 .media-preview figure select,.media-preview figure input{max-width:100%}
+
+body>header,body>main{width:min(100% - 32px,1220px);margin-inline:auto}
+body>header{min-height:0;padding:10px 0;border:0;background:transparent;position:static}
+body>main{padding-inline:0}
+main h1{margin-block:0 .75rem}
+#listing-library .library-heading{margin-block-end:8px}
+.listing-list{max-height:min(48vh,28rem);overflow:auto;scrollbar-gutter:stable;padding:2px}
+.listing-card,.bar,fieldset{border-color:#3a5262;border-radius:14px;background:#142f43}
+@media(max-width:420px){body>header,body>main{width:calc(100% - 24px)}}

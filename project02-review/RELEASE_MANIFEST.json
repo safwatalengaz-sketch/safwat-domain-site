@@ -1,12 +1,12 @@
 {
-  "release": "b689cb5ee31607b5c1d851fea65aeae981ff2f9deeef4f41b256c89f7a47c24d",
-  "parent": "db91e4dd83dd6d3ee6e54460a297314fa2a01ec3c253f2cf2a53ecd712ac8b5f",
+  "release": "17a030b2f3720217d345330afbc4d64b37c301de462788390eb0e07da4e3638a",
+  "parent": "b689cb5ee31607b5c1d851fea65aeae981ff2f9deeef4f41b256c89f7a47c24d",
   "environment": "supabase-staging",
   "files": [
     {
       "file": "dashboard/dashboard.js",
-      "bytes": 24657,
-      "sha256": "a5f9eb0514a8a0b1badfb3bc3892940b38422333c31e1df9cae945fd88fd43cb"
+      "bytes": 26179,
+      "sha256": "5ed4513ae05fcf7165c491c7b754968f246fa20d7b704c5aa838ff015e18a9b5"
     },
     {
       "file": "dashboard/format.js",
@@ -15,8 +15,8 @@
     },
     {
       "file": "dashboard/index.html",
-      "bytes": 2215,
-      "sha256": "1cade82ebcc1ad015ab306c178b32a08805591eadfe4d0419443872e4ba54a57"
+      "bytes": 2284,
+      "sha256": "9b54311296793b32bc5bb18bbf1cba8e2254810928bbe683f18a8e21018a62a4"
     },
     {
       "file": "dashboard/pagination.js",
@@ -25,8 +25,8 @@
     },
     {
       "file": "dashboard/review.css",
-      "bytes": 5161,
-      "sha256": "7e48f2b96919efc4c69653d238c50c0bb7bb268079968c14947a295a7edbef8e"
+      "bytes": 5628,
+      "sha256": "b79979771fb18e7121d35bfa9d2673b019d82844fc83735dad66bd4eba968ed2"
     },
     {
       "file": "origin/account/account.js",
@@ -40,13 +40,13 @@
     },
     {
       "file": "origin/ads-dashboard/app.css",
-      "bytes": 16769,
-      "sha256": "8a1c240d7b248f5d78f786c9e9af904a55b3cf0df8ab19726103dcea0e1bb67d"
+      "bytes": 16984,
+      "sha256": "d84da91ba8eecd25cb70933fd3aa19715a12073fbc5fe3fe5cc79b2ca4a0e178"
     },
     {
       "file": "origin/ads-dashboard/app.js",
-      "bytes": 63343,
-      "sha256": "8d4da109bcaa77a814a6b08757494cdbcc4d52fffd8b72587a37bcfec0114d36"
+      "bytes": 63646,
+      "sha256": "ed09552e4eadb9a021b1f3bd4cc4e9d18161239d80bee4fc9ac6dc73c32988e6"
     },
     {
       "file": "origin/ads-dashboard/auth-font.css",
@@ -125,8 +125,8 @@
     },
     {
       "file": "origin/ads-dashboard/properties/admin.css",
-      "bytes": 3076,
-      "sha256": "4c313d5f10269023c85189b7ab9a02708fb30c0437035a5b238262b70ef1fbbf"
+      "bytes": 3568,
+      "sha256": "e5f5bd77ee8e6ff6b2b37acc17b4144839115205d15513e3952f5e2e985ea096"
     },
     {
       "file": "origin/ads-dashboard/properties/admin.js",
