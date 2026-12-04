@@ -1,0 +1,75 @@
+import {authorized} from "./access.mjs";
+import {assembledVideo} from "./video.mjs";
+import {route,publishedPropertyPath} from "../origin/cms011/edge-router.mjs";
+import privateGateway from "../private-media.cjs";
+import manifest from "./assets-manifest.json" with {type:"json"};
+
+const staging="https://ajkxaivtcwsefazfyqfm.supabase.co";
+const privateMediaPath="/ads-dashboard/properties/private-media";
+const front=new Set(["dashboard.js","review.css","format.js","pagination.js"]);
+const spa=new Set(["/","/works","/apartments","/buildings","/properties","/tours","/about","/contact","/privacy"]);
+const frozen=new Set(["/properties/listings","/properties/mb-254","/properties/mb-246","/properties/king-fahd-building","/villas/ranouna-200"]);
+const apiJs="text/javascript; charset=utf-8";
+const candidateHeaders={
+ "x-safwat-release":manifest.release,
+ "x-safwat-worker-adapter":manifest.adapter,
+ "x-content-type-options":"nosniff",
+ "x-robots-tag":"noindex, nofollow",
+ "cache-control":"private, no-store",
+ "referrer-policy":"strict-origin-when-cross-origin",
+ "content-security-policy":"block-all-mixed-content; object-src 'none'; frame-ancestors 'self'",
+};
+function protectedResponse(response,head=false){
+ const headers=new Headers(candidateHeaders);
+ for(const key of ["content-type","content-range","content-length","content-encoding","accept-ranges","location","vary"]){
+  if(response.headers.has(key))headers.set(key,response.headers.get(key));
+ }
+ return new Response(head?null:response.body,{status:response.status,headers});
+}
+const deny=status=>protectedResponse(new Response(null,{status}));
+const rejectBeforeAccess=status=>new Response(null,{status,headers:{"cache-control":"private, no-store","x-robots-tag":"noindex, nofollow"}});
+
+export default {
+ async fetch(request,env){
+  const url=new URL(request.url),head=request.method==="HEAD";
+  if(url.protocol!=="https:"||url.origin!==env.REVIEW_ORIGIN)return rejectBeforeAccess(421);
+  if(!await authorized(request,env))return rejectBeforeAccess(403);
+  if(!["GET","HEAD"].includes(request.method))return deny(405);
+  const key=env.STAGING_PUBLISHABLE;
+  if(!key||!env.ASSETS)return deny(503);
+  function served(response){return protectedResponse(response,head);}
+  function asset(path,method=request.method,range=request.headers.get("range")){
+   const target=new URL("/"+path,url.origin);
+   return env.ASSETS.fetch(new Request(target,{method,headers:range?{range}:{}}));
+  }
+  try{
+   const pathname=decodeURIComponent(url.pathname);
+   if(pathname.startsWith("/_safwat/")||pathname.includes("\\")||pathname.includes("//")||pathname.split("/").some(part=>part.startsWith(".")))return deny(404);
+   if(pathname==="/__release.json"){
+    return served(Response.json({release:manifest.release,environment:manifest.environment,adapter:manifest.adapter}));
+   }
+   if(pathname===privateMediaPath)return served(await privateGateway.privateMedia(request,{url:staging,publishableKey:key}));
+   if(pathname==="/ads-dashboard/config.js"){
+    const config=JSON.stringify({url:staging,publishableKey:key,staging:true,privateMediaPath});
+    return served(new Response("const SAFWAT_CONFIG="+config+";window.WEB031_CONFIG=SAFWAT_CONFIG;",{headers:{"content-type":apiJs}}));
+   }
+   const property=publishedPropertyPath(pathname);
+   if(pathname==="/ads-dashboard"||frozen.has(pathname)||property&&!property.filename&&!pathname.endsWith("/")){
+    return served(new Response(null,{status:308,headers:{location:pathname+"/"+url.search}}));
+   }
+   if(pathname==="/cms01-feed.json"||property){
+    return served(await route(request,{SUPABASE_URL:staging,SUPABASE_PUBLISHABLE_KEY:key,CANONICAL_ORIGIN:env.REVIEW_ORIGIN}));
+   }
+   const video=manifest.large[pathname];
+   if(video)return served(assembledVideo(request,video,chunk=>asset(chunk,"GET",null)));
+   const short=pathname.replace(/^\/ads-dashboard\//,"");
+   const legacy=url.searchParams.get("tab")==="website"||url.searchParams.get("view")==="legacy";
+   let target=spa.has(pathname.replace(/\/$/,"")||"/")?"index.html":pathname.slice(1)+(pathname.endsWith("/")?"index.html":"");
+   if(front.has(short)||pathname==="/ads-dashboard/"&&!legacy)target="_safwat/dashboard/"+(front.has(short)?short:"index.html");
+   if(pathname.startsWith("/assets/"))target="cms012-flutter"+pathname;
+   return served(await asset(target));
+  }catch{return deny(503);}
+ },
+};
+
+
