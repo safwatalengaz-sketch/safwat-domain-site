@@ -1,6 +1,6 @@
 {
-  "release": "3457ee7ec86596adf88e6df8cc0c0cacdcc9adcfaae488f69065441d9c572d0c",
-  "parent": "97b8cbf3fe220164fcd38f08e768a98f872c4776096bd4d05ac40c5a6f22e98c",
+  "release": "adccd223bd3267062a1a43f4758232edec08a195281d4be446f4accbece54dbb",
+  "parent": "3457ee7ec86596adf88e6df8cc0c0cacdcc9adcfaae488f69065441d9c572d0c",
   "environment": "supabase-staging",
   "files": [
     {
@@ -15,8 +15,8 @@
     },
     {
       "file": "dashboard/index.html",
-      "bytes": 4328,
-      "sha256": "0a550123aaa7fcefbdbff9a381354b6bbca137956bf806996639310e94bfe2f8"
+      "bytes": 4334,
+      "sha256": "da3412eae64e46555470654afafc93a526e575097de6e859b1738b5979f7825a"
     },
     {
       "file": "dashboard/pagination.js",
