@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>صفوة الإنجاز | لوحة الإعلانات</title>
+<link rel="stylesheet" href="app.css?v=source-measurement"><link rel="stylesheet" href="auth-font.css">
+<link rel="stylesheet" href="/account/auth-theme.css?v=07">
+<link rel="stylesheet" href="bottom-nav.css?v=sprint07-active">
+<script defer src="supabase-2.89.0.js"></script>
+<script defer src="config.js"></script>
+<script defer src="app.js?v=source-measurement"></script>
+</head>
+<body class="auth-mode">
+<header class="dashboard-header"><img src="brand.jpeg" alt=""><strong>صفوة الإنجاز العقارية</strong></header>
+<main>
+<section class="auth-shell" aria-label="الدخول إلى لوحة الإعلانات">
+  <aside class="auth-brand">
+    <div class="brand-lockup"><img src="brand.jpeg" alt=""><strong>صفوة الإنجاز العقارية</strong></div>
+    <div class="brand-story"><span lang="en" dir="ltr">SAFWAT ADS INTELLIGENCE</span><h2>أداء حملاتك<br>وقياس موقعك</h2><p>تقارير الإعلانات وتحليلات الموقع في لوحة واحدة.</p></div>
+  </aside>
+  <div class="auth-panel"><div class="auth-card">
+<form id="login" hidden>
+  <h1>أهلًا بك</h1><p class="auth-intro">سجّل الدخول إلى لوحة إعلانات صفوة الإنجاز بحسابك المعتمد.</p>
+  <label>البريد الإلكتروني<input id="email" dir="ltr" placeholder="name@example.com" type="email" autocomplete="username" required></label>
+  <label>كلمة المرور<input id="password" dir="ltr" type="password" autocomplete="current-password" required></label>
+  <div class="auth-options"><label class="inline"><input id="show-password" type="checkbox">إظهار كلمة المرور</label><button type="button" id="forgot">نسيت كلمة المرور؟</button></div>
+  <label class="inline"><input id="remember" type="checkbox">تذكّر الدخول على هذا الجهاز</label>
+  <button type="submit">دخول</button>
+
+</form>
+<form id="reset" hidden>
+  <h1>تعيين كلمة مرور جديدة</h1><p class="auth-intro">اختر كلمة مرور من 12 حرفًا على الأقل.</p>
+  <label>كلمة المرور الجديدة<input id="new-password" type="password" autocomplete="new-password" minlength="12" required></label>
+  <button type="submit">حفظ كلمة المرور</button>
+</form>
+<p id="status" role="status" aria-live="polite">جارٍ التحقق من الجلسة…</p>
+</div></div></section><section id="dashboard" hidden>
+<nav class="dashboard-bottom-nav" aria-label="صفحات اللوحة">
+<a class="property-nav" id="property-admin-link" href="properties/" aria-label="إدارة العقارات" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/></svg><span>العقارات</span></a>
+<button type="button" data-tab="tiktok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l10-2v12M9 18a3 3 0 1 1-3-3h3m10 0a3 3 0 1 1-3-3h3"/></svg><span>تيك توك</span></button>
+<button type="button" data-tab="snapchat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a4 4 0 0 0-4 4v3l-2 1 2 2-3 3 3 1 1 2 3-1 3 1 1-2 3-1-3-3 2-2-2-1V7a4 4 0 0 0-4-4Z"/></svg><span>سناب</span></button>
+<button type="button" data-tab="website"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M8 15l4-5 3 3 5-7"/></svg><span>القياس</span></button>
+<button type="button" data-tab="google"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12h-8m6-6a8 8 0 1 0 2 6"/></svg><span>جوجل</span></button>
+</nav>
+
+<section class="report-controls"><h1 id="report-title">التقارير</h1>  <form id="filters">
+    <label>الفترة<select id="days"><option value="today">اليوم</option><option value="7" selected>آخر 7 أيام</option><option value="30">آخر 30 يومًا</option><option value="day">يوم محدد</option><option value="range">تاريخ مخصص</option><option value="month">شهر محدد</option><option value="year">سنة محددة</option><option value="all">كل السجل</option></select></label>
+    <label id="date-start-label" hidden><span id="date-start-text">من تاريخ</span><input id="date-start" type="date"></label>
+    <label id="date-end-label" hidden>إلى تاريخ<input id="date-end" type="date"></label>
+    <label id="campaign-label">الحملة<select id="report-campaign"><option value="">كل الحملات</option></select></label><label class="site-option">العقار<select id="property"><option value="">كل العقارات</option></select></label>
+    <label class="site-option">المصدر<select id="traffic"><option value="">كل المصادر</option></select></label>
+    <label class="site-option">حملة الموقع<select id="website-campaign"><option value="">كل الحملات</option></select></label>
+    <label class="site-option">نوع البيانات<select id="testing"><option value="no">إنتاج</option><option value="yes">اختبار</option></select></label>
+    <button type="submit">تحديث البيانات</button>
+  </form><p id="date-error" role="alert" hidden></p><p id="report-read" role="status"></p></section><p id="source" aria-live="polite"></p><details id="report-meta" hidden><summary>حالة التقرير</summary><p id="report-meta-text"></p></details>
+<div id="report"></div>
+<section id="source-measurement" aria-labelledby="source-measurement-title">
+<h2 id="source-measurement-title">قياس الموقع لهذا المصدر</h2>
+<section id="platform-site" hidden aria-labelledby="platform-site-title">
+  <h2 id="platform-site-title">نشاط الموقع</h2>
+  <p id="platform-site-status" role="status"></p>
+  <div id="platform-site-counts" class="cards"></div>
+  <p id="platform-site-note">يُنسب المصدر من UTM أو الصفحة المُحيلة. قد تشمل أرقام Google زيارات البحث المجاني. تقيس البطاقات أحداث الموقع فقط، ولا تؤكد نقرات الإعلانات أو تحويلاتها.</p>
+</section>
+<section id="contact-history" hidden></section><section id="pixel-receipts" hidden></section></section><section id="current-report" hidden></section><section id="website" hidden>
+  <div class="website-hero"><p id="freshness" role="status"></p></div>
+
+  <section id="counts" class="cards" aria-label="المؤشرات الرئيسية"></section><div id="breakdown"></div>
+  <div class="website-lower"><section id="landing-pages" class="website-chart"></section>
+  <section class="website-chart event-panel">
+    <div class="event-controls"><h2>آخر الأحداث</h2>
+      <label>نوع الحدث<select id="event-type"><option value="">كل الأحداث</option></select></label>
+      <label>المصدر<select id="event-source"><option value="">كل المصادر</option></select></label>
+    </div>
+    <div class="event-scroll">
+      <table class="event-table">
+        <thead><tr><th scope="col">اسم الصفحة</th><th scope="col">نوع الحدث</th><th scope="col">المصدر</th><th scope="col">التاريخ والوقت</th></tr></thead>
+        <tbody id="events"></tbody>
+      </table>
+    </div>
+    <button type="button" id="event-toggle" aria-controls="events" aria-expanded="false" hidden>عرض أحدث الأحداث</button>
+  </section></div>
+</section>
+<footer id="dashboard-session" class="dashboard-session" hidden><details id="access" hidden>
+  <summary>إدارة الوصول</summary>
+  <form id="viewer-access">
+    <label>البريد الإلكتروني لحساب مؤكد<input id="viewer-email" type="email" dir="ltr" required maxlength="254"></label>
+    <button name="grant" type="submit">منح القراءة</button>
+    <button name="revoke" type="submit">سحب القراءة</button>
+  </form>
+</details><button type="button" id="logout" hidden>تسجيل الخروج</button></footer></section>
+</main>
+</body>
+</html>

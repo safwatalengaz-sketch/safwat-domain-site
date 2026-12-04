@@ -1,0 +1,972 @@
+{
+  "release": "1783ed55e9f7a83f38f7d70cb1ffa87d7cbb0a990bc7ded74cfe6a7a6f18e566",
+  "parent": "f517871fa6fd72f8f91b24a83638306cc4639bd87cf8cd1a8f3b13874a5a45df",
+  "environment": "supabase-staging",
+  "files": [
+    {
+      "file": "dashboard/dashboard.js",
+      "bytes": 24657,
+      "sha256": "a5f9eb0514a8a0b1badfb3bc3892940b38422333c31e1df9cae945fd88fd43cb"
+    },
+    {
+      "file": "dashboard/format.js",
+      "bytes": 1515,
+      "sha256": "432841d9932b97b2a09c65816e7fadb61315900841310486676bedebdd81a07d"
+    },
+    {
+      "file": "dashboard/index.html",
+      "bytes": 2215,
+      "sha256": "1cade82ebcc1ad015ab306c178b32a08805591eadfe4d0419443872e4ba54a57"
+    },
+    {
+      "file": "dashboard/pagination.js",
+      "bytes": 1437,
+      "sha256": "42eab56d253a7d4270889da7e59aa50a3b76c970e41a9da6a53bb7d1a3afa723"
+    },
+    {
+      "file": "dashboard/review.css",
+      "bytes": 4838,
+      "sha256": "bae4ed3f37b68068f4f25586a5c7da65e9857a0ccad5e0ad8c502a1ab1225ce7"
+    },
+    {
+      "file": "origin/account/account.js",
+      "bytes": 8122,
+      "sha256": "f586760420cc71ba4a8ba71c9492558f4a3f7c86a6876386b01fb2a077e63bb6"
+    },
+    {
+      "file": "origin/account/index.html",
+      "bytes": 3104,
+      "sha256": "eb6dfdedf1f6f386bed57c691f3579ea5a557c77dde5563db31236d760a8118a"
+    },
+    {
+      "file": "origin/ads-dashboard/app.css",
+      "bytes": 16769,
+      "sha256": "8a1c240d7b248f5d78f786c9e9af904a55b3cf0df8ab19726103dcea0e1bb67d"
+    },
+    {
+      "file": "origin/ads-dashboard/app.js",
+      "bytes": 63343,
+      "sha256": "8d4da109bcaa77a814a6b08757494cdbcc4d52fffd8b72587a37bcfec0114d36"
+    },
+    {
+      "file": "origin/ads-dashboard/auth-font.css",
+      "bytes": 3582,
+      "sha256": "2808942da219c1a8ef68b3d926e251e35d618d05cdca545006eb90325d9688f1"
+    },
+    {
+      "file": "origin/ads-dashboard/bottom-nav.css",
+      "bytes": 1540,
+      "sha256": "995d968d167e2785d35f55d0098918ef1de753c8e036be1e74a398957dc6c1de"
+    },
+    {
+      "file": "origin/ads-dashboard/brand-icons/google-ads.png",
+      "bytes": 1808,
+      "sha256": "f492b6de4d52c5cda1e693e441758af9ca7961d4c9a4b79737f4392ebcd6792d"
+    },
+    {
+      "file": "origin/ads-dashboard/brand-icons/snapchat-ghost.svg",
+      "bytes": 3800,
+      "sha256": "50ab155505b9096688d3cab38e40400224b024806c1ff53682e3226a14223ef8"
+    },
+    {
+      "file": "origin/ads-dashboard/brand-icons/tiktok.png",
+      "bytes": 842,
+      "sha256": "d0d48654b83875f95e62ef0744e31de50aa9913c031eeee4a20f407485be3595"
+    },
+    {
+      "file": "origin/ads-dashboard/brand.jpeg",
+      "bytes": 195459,
+      "sha256": "66082a52f62cb3fd6f2f4e11bc4074f447640f67da5ebfd961c3393584312a24"
+    },
+    {
+      "file": "origin/ads-dashboard/index.html",
+      "bytes": 8348,
+      "sha256": "77e6092ba12cafc3e58a5b7bc1a88ff96ca362b6f1c683b3d4f2e82a82a5ba27"
+    },
+    {
+      "file": "origin/ads-dashboard/legacy-view.css",
+      "bytes": 8667,
+      "sha256": "2805abe7172f0f19d127ae6b838d770080de1279b1c91f754c2e2544e3bf9d73"
+    },
+    {
+      "file": "origin/ads-dashboard/legacy-view.js",
+      "bytes": 23446,
+      "sha256": "d9fd3b1144752fba9b68b6f9d1a64c8377a3cbc828eb995c37f32daf3268db9f"
+    },
+    {
+      "file": "origin/ads-dashboard/plex-arabic-400.woff2",
+      "bytes": 42848,
+      "sha256": "6010e7fd0dce5d527583951750728cbe3c895efbd16aa0f809ab8c824878c9d8"
+    },
+    {
+      "file": "origin/ads-dashboard/plex-arabic-600.woff2",
+      "bytes": 45688,
+      "sha256": "16734a5adb27b0f363e566cbbeacec480da0dc0baa19c8f0053251c2e2bc0eac"
+    },
+    {
+      "file": "origin/ads-dashboard/plex-arabic-700.woff2",
+      "bytes": 44280,
+      "sha256": "04c730b4292731ccedadd5bd80756124364ae4923895145d9cd7b1f28e443de1"
+    },
+    {
+      "file": "origin/ads-dashboard/plex-latin-400.woff2",
+      "bytes": 19164,
+      "sha256": "9ed8dcb02e6c7246de4c120295fafa39a7bb73085f4951a4524a07dc911069f2"
+    },
+    {
+      "file": "origin/ads-dashboard/plex-latin-600.woff2",
+      "bytes": 20500,
+      "sha256": "63f4757271e403f7baec0862f284ffaa4560ea6096ba9fe8bc6e585ca656e724"
+    },
+    {
+      "file": "origin/ads-dashboard/plex-latin-700.woff2",
+      "bytes": 19504,
+      "sha256": "ae2d59f91ecf9f7ed279e4a1fc1a9da8170fb0ce5b9152917a8f759033f5777c"
+    },
+    {
+      "file": "origin/ads-dashboard/properties/admin.css",
+      "bytes": 3076,
+      "sha256": "4c313d5f10269023c85189b7ab9a02708fb30c0437035a5b238262b70ef1fbbf"
+    },
+    {
+      "file": "origin/ads-dashboard/properties/admin.js",
+      "bytes": 34991,
+      "sha256": "7e9e09d964e4ec0d2a76e4838ee249a06623a71fc8e29794448c793afe8ccbc5"
+    },
+    {
+      "file": "origin/ads-dashboard/properties/index.html",
+      "bytes": 7418,
+      "sha256": "b07da545218c946a6279f4f5baf613392df44bfe042ae60d757e451fbd5d2555"
+    },
+    {
+      "file": "origin/ads-dashboard/properties/media-journal.js",
+      "bytes": 3735,
+      "sha256": "73f406d66ba85f1f138cde067be82e97be16c8c1ee718f6ac09619d8269514b5"
+    },
+    {
+      "file": "origin/ads-dashboard/properties/preview/index.html",
+      "bytes": 1241,
+      "sha256": "072daceebe474451c899863dcd9d148c866c579f5c961c098b68918fc7c355d1"
+    },
+    {
+      "file": "origin/ads-dashboard/properties/preview/preview.js",
+      "bytes": 2628,
+      "sha256": "66fee0e8bd8620453a41c6e3ae2086a2ae338fb28d82e5751a92c6d740223c06"
+    },
+    {
+      "file": "origin/ads-dashboard/properties/resumable.js",
+      "bytes": 6384,
+      "sha256": "ee6e65147b03292fdf52538717d0587ddb81a1acb517495dcf272eae7d75f6c3"
+    },
+    {
+      "file": "origin/ads-dashboard/supabase-2.89.0.js",
+      "bytes": 161906,
+      "sha256": "426f4134110eb89ce79bff0518866abfd3ea26ebffe2a1ce33b5c9dc1aac6ab2"
+    },
+    {
+      "file": "origin/cms01-bootstrap.js",
+      "bytes": 14115,
+      "sha256": "ad4dc4059ab48dc5cd8a4a7357bc80e0d098e9a1bc759d253a068e600717e342"
+    },
+    {
+      "file": "origin/cms01/flutter-platform-view.css",
+      "bytes": 319,
+      "sha256": "10a14b0aab1ad1790fc354ca45fdb1e30e9403ff5f2adb4383f54883dac58010"
+    },
+    {
+      "file": "origin/cms01/public.css",
+      "bytes": 425,
+      "sha256": "73d4505f850ea88225d92e85d8b025d706c9e56c6fddd502f2467cdfa2ab0185"
+    },
+    {
+      "file": "origin/cms01/render.mjs",
+      "bytes": 5344,
+      "sha256": "dca5848b13a7237d0da3811979b3a91f625e9d2bbdeea23b85cc328874f2f1c9"
+    },
+    {
+      "file": "origin/cms011/edge-router.mjs",
+      "bytes": 5109,
+      "sha256": "b511a8de62ea92e538578362c7df6f402f9b7238a5d8676171da728688fca498"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/AssetManifest.bin",
+      "bytes": 11166,
+      "sha256": "dee4e684baf925504876d6399c40dfb5fa71e3a2ccb5cab7c97118e8a7afa898"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/AssetManifest.bin.json",
+      "bytes": 14890,
+      "sha256": "eb1a10d41974f7efe1d99df6e8ad9daec72e205343e72ea416ea2dc125a07b03"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/FontManifest.json",
+      "bytes": 1117,
+      "sha256": "a06f2d6a3c2630c61db180c4a54bcd0b5b861e90f84225b3da9da7a7b8f8bd41"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/NOTICES",
+      "bytes": 1413234,
+      "sha256": "7bdb153b7351a593937133e25ef3c7612a05113bee2d71f314beba8a1af98835"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/audio/splash-chime.wav",
+      "bytes": 194084,
+      "sha256": "1446811a04d335db64d8f8f1f62d2b24e44e9fb35b3f8aa27619b684b4a7ae21"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/fonts/Tajawal-Black.ttf",
+      "bytes": 59028,
+      "sha256": "da582a579d3200869535dc994d2349608a8582042f8776b3679b157015db287c"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/fonts/Tajawal-Bold.ttf",
+      "bytes": 59988,
+      "sha256": "0342ab6b74b6bd1b4b5bf7beda45a9734a2b3147a31e8a3a45b6a3417a52d9d7"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/fonts/Tajawal-ExtraBold.ttf",
+      "bytes": 59648,
+      "sha256": "3d1298b747c22579f9e1bdeb0d4165064cb17f7e66145e2f43f9deb12ad7a2cf"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/fonts/Tajawal-Medium.ttf",
+      "bytes": 62280,
+      "sha256": "1ff8bd943a261c9dd7906bdb1993cab87b6d925a7fb5f848cdb51ed301531090"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/fonts/Tajawal-Regular.ttf",
+      "bytes": 60364,
+      "sha256": "6882892da3e03527d5db2bbab3b48bde6ef2e878a43f522d1a4eebda90010a19"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/banners/home-banner.png",
+      "bytes": 2069655,
+      "sha256": "b596e88435e42b5cf42f67014d374f1ae873fe380639372aa845f01a4d667f8b"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/banners/works-banner.png",
+      "bytes": 2197517,
+      "sha256": "4a7fa4ddb1289ef06166403c7f4412d353707bcb636cefc6698bc0ced0f8a1fc"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/company/commercial-registration.png",
+      "bytes": 158550,
+      "sha256": "4c26eb27ab79374d6bdb1d968643878dfcc7b7d5cbd5bde2ccc41c46c6459517"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/mb-246/01-facade.jpg",
+      "bytes": 181198,
+      "sha256": "f422bd8e16ce693c9418795eb30c0044e7dbe7930af3df16f6700c6f24de5015"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/mb-246/02-living-stairs.jpg",
+      "bytes": 102107,
+      "sha256": "580ec96f10a98d01025d950bbc3fdc18a835f1e70bb67d5794ed4f08417796b5"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/mb-246/03-room.jpg",
+      "bytes": 90132,
+      "sha256": "c93ce44108906648858d3a4fa5a6c4e77ef2b57d99323d2ef438d17e639494bc"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/mb-246/04-room-lighting.jpg",
+      "bytes": 84973,
+      "sha256": "bb19aaf0f0f5cac25a4ad7b206b090877ea606e4a5f7963ae59929b6016ae3d4"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/mb-246/05-corridor.jpg",
+      "bytes": 79726,
+      "sha256": "c8f9d6195bb2282160e759ebee8f467bff45e3fbbd51144ec447fade5eb35bb0"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/mb-246/06-washroom.jpg",
+      "bytes": 107215,
+      "sha256": "7d9bcbaef64ca1445c8df29dbdb819ac16e8c03e37bb8c769706b8f29bbeacf0"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/mb-246/cover.png",
+      "bytes": 2252954,
+      "sha256": "f3500c965761727744d676bce8c40dbbdc304f77ef0472b4ec404abc9f9d53cf"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/mb-254/cover.jpg",
+      "bytes": 166078,
+      "sha256": "0b1682bf780a0759bc0ce085d90c8b74254ac13fa0f1e7d55129c8c16bd293a2"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/mb-254/frame-1.jpg",
+      "bytes": 45705,
+      "sha256": "c650c8cc86cbd3cb8a26b00c5fb5c374de5662cabed1a5d083e288f3e2cd5fe8"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/mb-254/frame-2.jpg",
+      "bytes": 16384,
+      "sha256": "e752500063777352775dba697dd6f6459cbb68b05b997eea6ace9a4882520b90"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/mb-254/frame-3.jpg",
+      "bytes": 20030,
+      "sha256": "0b753bce127cc59804d827d6828c3c7e5a42fb63634743893074b1df35da7986"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/mb-254/frame-4.jpg",
+      "bytes": 20841,
+      "sha256": "f76a12eccaea07cd28c30e6e383a611e6feca4964f34d0f19f2ac763eede4b31"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/mb-254/frame-5.jpg",
+      "bytes": 13577,
+      "sha256": "2b7b3a65ed6c892b9b5cbccb8fb97f7da6dbf25095021415fde85112c582db6c"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/mb-254/frame-6.jpg",
+      "bytes": 22289,
+      "sha256": "870701754e0403859bd6851add2153fb89cc73adb40dc5151b7030859e4e8879"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/mb-254/frame-7.jpg",
+      "bytes": 15449,
+      "sha256": "abb6e421ca5c2eb75c8f679f3e797229fe9ad12ad35bdde813ff0a09bd991f4c"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/mb-254/frame-8.jpg",
+      "bytes": 10981,
+      "sha256": "711caf9cf39926b330811a8fe3677efbacda9301d08d1e9a4b7fbd18910bfbab"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/mb-254/photo-1.jpg",
+      "bytes": 129745,
+      "sha256": "ed31bae7f442410e9533198c8d9bcbf7b8d89b1c732df2d0bb21c633aad65cf4"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/mb-254/photo-2.jpg",
+      "bytes": 82759,
+      "sha256": "2b62cbe5c40305c5382412629f2c25a7d7e85ab6e464d73921d5c07200245b0d"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/mb-254/photo-3.jpg",
+      "bytes": 147939,
+      "sha256": "f01bcef0839f08e0c1b487b529541fd520fc681e9ef5daf6b86905c584757232"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/mb-254/photo-4.jpg",
+      "bytes": 68755,
+      "sha256": "4b72fd46268a385e6fa0d3e70ba6be8309fed57a1c25165a3facca4570c307ee"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/mb-254/photo-5.jpg",
+      "bytes": 78485,
+      "sha256": "1254ecd3d139e69987aab5035cfc5be05a72c1aad25723cd98684dfd1fb599ed"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/property/01-city-aerial.jpg",
+      "bytes": 116354,
+      "sha256": "cd4b88a578311684900eb4c37809a7e1cb87e382621bb7139ef1c2b8b03ff59b"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/property/02-rooftop-aerial.jpg",
+      "bytes": 100554,
+      "sha256": "d20fcb5c1700451e230e2e3c83fcd0cfb8fe79bec197553f4e71acfb76b5cb13"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/property/03-building-front-evening.jpg",
+      "bytes": 62177,
+      "sha256": "bb9f585989fe20d23bee2cb2f042a3768118b5f07e9418071b58a30b139579fb"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/property/04-building-front-day.jpg",
+      "bytes": 62816,
+      "sha256": "bed285bad193e14cc29be0d12a97f84daa9d54693384b048f8ac8b4fce649316"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/property/05-room-wide.jpg",
+      "bytes": 29452,
+      "sha256": "44d662758889c97695fce5a0ef33c8dec1f5350f801d238a7f36ef9602542033"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/property/06-room-doorway.jpg",
+      "bytes": 41580,
+      "sha256": "c4cf97a6a485887e7f30c853cb284dfbb3548fd093ebcdd4b18fd8d528893d4d"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/property/07-bedroom-entry.jpg",
+      "bytes": 40875,
+      "sha256": "3dbe07c2ddc8e27d63da9c47ff40b87ee38c3c0064b3a579df5cbf6e40d2a931"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/property/08-hall-bathroom.jpg",
+      "bytes": 56018,
+      "sha256": "6b0ccd7c493f4e9509709c4944e8723b402a0cbea5c4f3d7f1194c1ca970ba94"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/property/09-room-ceiling.jpg",
+      "bytes": 35357,
+      "sha256": "69b8ead30b6b5c3573265c6bcf894238a0af12faf05cd0cb8754647fd7620da6"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/property/10-stairwell-window.jpg",
+      "bytes": 46957,
+      "sha256": "84d8bc42109e7fbc9102c7518dbea73d8100e7fb833724a7e45b8d752ca329aa"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/property/11-interior-door.jpg",
+      "bytes": 49895,
+      "sha256": "438cb68aeb239651cc0820c2371e2c52f096ecede27ea2851e167902c118b90c"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/property/12-living-area.jpg",
+      "bytes": 37150,
+      "sha256": "8c76e694c6ba399bea982c671d3f552179330a41d6ca7f9bfc59c4b7dd4abdfe"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/property/13-main-corridor.jpg",
+      "bytes": 54055,
+      "sha256": "20f1f3e0f34767c96636668f12be5f9fcde95f4604bdfe76ce13b4ae158e7155"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/property/14-bedroom-corner.jpg",
+      "bytes": 30323,
+      "sha256": "6cd83cd0d0a510e63caf92452af41c24be0b2ff5c7078d2bcc763c1e82e1f878"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/property/15-elevator-lobby.jpg",
+      "bytes": 66780,
+      "sha256": "e35e0cc216b8161051cc40a38af2e4034b263e2fdbb7d0bc21a8a31536f5c575"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/property/16-staircase.jpg",
+      "bytes": 68412,
+      "sha256": "5cc710b3f2e54472223ce0b12a43a83d629fae63459074d09bd02cff02863d0f"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/property/17-bathroom.jpg",
+      "bytes": 35854,
+      "sha256": "5701b817a3f5ab094f6e4d9caa2117045bad30d24c47dcd227b7137abdb6de7b"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/property/18-double-vanity.jpg",
+      "bytes": 45452,
+      "sha256": "aafe7716ff4e3e372d0d183a5b38b51b31a875d75d9c07a06043ed198c4eee4a"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/property/19-ceiling-detail.jpg",
+      "bytes": 35875,
+      "sha256": "1d1cd3360ebe0070450177fdddd5f8538b863329c7a7a19473494aca2856b4cb"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/property/20-bedroom-window.jpg",
+      "bytes": 39301,
+      "sha256": "b21d471d29b866b8945f2675c57cc567537936284e434d88107bfe2b695be6d5"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/ranouna/bathroom-entry-thumb.webp",
+      "bytes": 2728,
+      "sha256": "19039b9460ca10e787670aa4f0116ff01caab535e8923273930d1e5991d19311"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/ranouna/bathroom-entry.webp",
+      "bytes": 17076,
+      "sha256": "99b816d66bf27adf22daafe287ebdf62d2997c7e0a6daa073309a7c96568d3af"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/ranouna/bathroom-shower-thumb.webp",
+      "bytes": 2168,
+      "sha256": "a1955f2a1c8be8a4e930c40fab2bc2bb72f54981f5e94f37ed1125cab36b9a00"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/ranouna/bathroom-shower.webp",
+      "bytes": 14570,
+      "sha256": "9cb591ce0938e4152d18428021e67636477acba35772765476c51c3858d78151"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/ranouna/cover-design.jpg",
+      "bytes": 188499,
+      "sha256": "b30fcc7f0116e25e0bfb5101e3a9e2baab8a705c231b1425a621fb9a803d96ce"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/ranouna/entry-vanity-thumb.webp",
+      "bytes": 3368,
+      "sha256": "321422fe0d33da472437df34a1200a02d010e7437025b821fed6c1d6acd2928c"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/ranouna/entry-vanity.webp",
+      "bytes": 21132,
+      "sha256": "4558a170d835b1a34878365d4f068a33efff16d4e430379f52086a166af62570"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/ranouna/family-lounge-decor-thumb.webp",
+      "bytes": 3384,
+      "sha256": "7e737dd47164b2e04dcb42968a2d1e9e0b34080f5d35b334703368092c0b044f"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/ranouna/family-lounge-decor.webp",
+      "bytes": 24188,
+      "sha256": "2b593cf199bf1a520fc1acbf2d90706de2a5e79b95f63560620947bfdcaaec40"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/ranouna/family-lounge-side-thumb.webp",
+      "bytes": 4954,
+      "sha256": "3e47aade176230502cdb43c58d010ac91273eed54e401c5179a9c83b4de20f12"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/ranouna/family-lounge-side.webp",
+      "bytes": 37260,
+      "sha256": "ed982acfeb3b7f5dfe671cc182ed506f162bcf2aad1dfac0febcc2daa8767e41"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/ranouna/family-lounge-wide-thumb.webp",
+      "bytes": 4236,
+      "sha256": "c972ff222f0ca5b9b3ae6c841ed8238e67d0a3ca0c7ecbf7ea30a37656c9c160"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/ranouna/family-lounge-wide.webp",
+      "bytes": 32956,
+      "sha256": "7a78b8129d7e478bfa34d5caf9a452814942ad45a2064a8ce4443e3aa0b2e87a"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/ranouna/front-courtyard-thumb.webp",
+      "bytes": 3620,
+      "sha256": "4f02ac7f1dfbf4d3b62fba90d2673ee6692651e0a2ae9ee85499f3c46c17a39a"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/ranouna/front-courtyard.webp",
+      "bytes": 27634,
+      "sha256": "b9139d2e47afc924a6dd05d0da84830c836a8f46d218f6ce98820f7b45459029"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/ranouna/front-exterior-thumb.webp",
+      "bytes": 2272,
+      "sha256": "ecc6a84a870b2c020a7d229b7cd9ae0e32ac856f7f1dd94cbcdb989582c5843c"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/ranouna/front-exterior.webp",
+      "bytes": 18218,
+      "sha256": "e900a60ad3cc88872946c24bfaa4085d229dd9a86fb6851d7526f798f1ee04ca"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/ranouna/gate-closeup-thumb.webp",
+      "bytes": 3898,
+      "sha256": "e0b55b7279a9b1a13b1f0cf1fb62dc44fbfeccc1bcc71d9407fe8e91c4498eb0"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/ranouna/gate-closeup.webp",
+      "bytes": 38744,
+      "sha256": "0d96e2fee857ee9e8432e857eabb85299234dd10a519bb200d3cb01db945ac8b"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/ranouna/green-lounge-corner-thumb.webp",
+      "bytes": 2856,
+      "sha256": "9335253fa9e73eecd93f521c744198e3eccb97827aaa37988881afc2051e9130"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/ranouna/green-lounge-corner.webp",
+      "bytes": 21126,
+      "sha256": "1c50857632bb0d30299eb5aaf983f8bc0346815f11735eedf7e3de8fa4db686c"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/ranouna/green-lounge-entry-thumb.webp",
+      "bytes": 2460,
+      "sha256": "4d2181b80a767ec2b66d03fb8492655c9124e2dee12b6e991ab90e7a1253bee9"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/ranouna/green-lounge-entry.webp",
+      "bytes": 17258,
+      "sha256": "d5347e0d6804578af719253904328b3644f5b534ad823b7e0950f426ff804ce5"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/ranouna/green-lounge-tv-thumb.webp",
+      "bytes": 2570,
+      "sha256": "f14876e3ffe0564fa285c244b9f9960045277e160da2da7a6a15f77422b8269f"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/ranouna/green-lounge-tv.webp",
+      "bytes": 20120,
+      "sha256": "fc71ad14e34213575318a80581a8733304caa60e05f919825dde168f46cde5b2"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/ranouna/hallway-lighting-thumb.webp",
+      "bytes": 4094,
+      "sha256": "2751e6f43dacfa3a0ac5dddd625ac5d04bf1f26a6de74ab7f1325685f46be11e"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/ranouna/hallway-lighting.webp",
+      "bytes": 29510,
+      "sha256": "66fb94575cdf1a7bf7884918d8cf2267bba14722f6343718fe8ec367dbeccc70"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/ranouna/lift-lower-thumb.webp",
+      "bytes": 2782,
+      "sha256": "da4e522f784b1f69034f4cd9ff4775a27af184538546656d85ae024cf5dea016"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/ranouna/lift-lower.webp",
+      "bytes": 17970,
+      "sha256": "f3af48ea5365e78e94ca524164889b1df69369e20e8f6045ff378765cd74a73c"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/ranouna/lift-upper-thumb.webp",
+      "bytes": 2212,
+      "sha256": "13d37f600f2edf3624b9647201a01377f4ccb1bf7c55862a391de435fb317146"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/ranouna/lift-upper.webp",
+      "bytes": 13794,
+      "sha256": "1d40f7e39181af160e891fdc0321819996d514dad204c1781b4b6ae88d80a345"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/ranouna/lounge-passage-thumb.webp",
+      "bytes": 2570,
+      "sha256": "cff7e6c9bdd96d0f53d2578d4ff534d4eb2a54962402ecdfaaa763300c73bf2f"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/ranouna/lounge-passage.webp",
+      "bytes": 19910,
+      "sha256": "4198ae34a0468bdf2559484cfe5160d338264752c27bd590c33d2ee213588d37"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/ranouna/majlis-chandelier-thumb.webp",
+      "bytes": 3546,
+      "sha256": "57eb7470c8201c9bfcfa2f868895897e70bcdc1fcd8b4fd781dc51381c0509a2"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/ranouna/majlis-chandelier.webp",
+      "bytes": 26182,
+      "sha256": "5cfd6a44a0116a1546b2f5f38a56fa7f7cec36abfea7a4bccff4c4ee59ecde7e"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/ranouna/majlis-seating-thumb.webp",
+      "bytes": 3228,
+      "sha256": "77f41e75627c8ef8ebb7acd512e6ea8919b221aecba675b57c97949bfda36af3"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/ranouna/majlis-seating.webp",
+      "bytes": 23130,
+      "sha256": "b308ed89a292f6fcbdcc53f9a647f1f9af426391e866e7eb9ab0e29caf27b817"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/ranouna/majlis-serving-area-thumb.webp",
+      "bytes": 2916,
+      "sha256": "3f4af8fb70d92e06ce91d39fb15a95dc4534b1d70ba31b15d24a334a1bea9601"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/ranouna/majlis-serving-area.webp",
+      "bytes": 19648,
+      "sha256": "261ba9e359622b6068e805f11386384a78a6e87588b216b6f8e946ec3d08ea4a"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/ranouna/majlis-wide-thumb.webp",
+      "bytes": 3714,
+      "sha256": "0aca0b218b71ef96c12874b17fd7cb19dc4482cb41c1e4236450a45a566ca80d"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/ranouna/majlis-wide.webp",
+      "bytes": 27582,
+      "sha256": "de7133b70cfba9d3c96584d5b141e5dd6e0f6ee5e26c63d157f3ae29efe855ff"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/ranouna/roof-terrace-thumb.webp",
+      "bytes": 3748,
+      "sha256": "e47563d9524d5ebd71ab3ca15f45f46b2f0a185a4175da06a7540ade1c1fe5f3"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/ranouna/roof-terrace.webp",
+      "bytes": 28146,
+      "sha256": "82cbb670d14c206b43f4b77e9e213e3c2af5dfc97d62a94ed2b0971d0f43a108"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/ranouna/second-entry-thumb.webp",
+      "bytes": 2434,
+      "sha256": "735d8d42e8bfe69c1f11ab2c9421748569826cd5ed3bf3e07690c887366b17d2"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/ranouna/second-entry.webp",
+      "bytes": 18532,
+      "sha256": "46a1ae9b69f1fe04831e839ae9c7e59f223087d4d3719d52dfcd4fac5e6bbbaf"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/ranouna/side-door-thumb.webp",
+      "bytes": 3578,
+      "sha256": "6e81ac21f5205cccc41ef21839e33653be635bd8d332d971408770918b2970db"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/ranouna/side-door.webp",
+      "bytes": 29774,
+      "sha256": "b0ca0ddfbb2fd401b2504c84fa63c84c0429276a256a0578b603f140d9491fe3"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/ranouna/side-passage-thumb.webp",
+      "bytes": 3646,
+      "sha256": "4c209a24013e9dbaf2dbe31d0dace274406716f2a7f752e4c00387cc5e3d06d9"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/ranouna/side-passage.webp",
+      "bytes": 29636,
+      "sha256": "25b5718214b0c352ba603f47f53602324387066fd164b5a293179c3b23fadef0"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/ranouna/stairs-landing-thumb.webp",
+      "bytes": 1916,
+      "sha256": "d4f2419b0c0b597eaaf59a19856dd9e3ea36d245e27db90170cf8e0d21e743b4"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/images/ranouna/stairs-landing.webp",
+      "bytes": 13414,
+      "sha256": "ec790ce3682529432186a2a52ba76c16d01010f1a9046f3809ec322dd0584cc9"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/logo/safwat-logo.jpeg",
+      "bytes": 195459,
+      "sha256": "66082a52f62cb3fd6f2f4e11bc4074f447640f67da5ebfd961c3393584312a24"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/videos/mb-246-tour.mp4",
+      "bytes": 11020039,
+      "sha256": "a98bad804e223d8c69d8a719252a7ed68863b2e1795a643103c9ae7dc9d51386"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/videos/mb-254-tour.mp4",
+      "bytes": 6130087,
+      "sha256": "226c3e159b0c495395c89fb89e76a426e86b611b20c5569f9572f69ea2460a60"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/videos/property-tour-2.mp4",
+      "bytes": 18034561,
+      "sha256": "ac7bc9c5227b9b7662cba5a7602bb5c99bf02d93b9b116bcf816286a87662635"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/videos/property-tour-3.mp4",
+      "bytes": 17119911,
+      "sha256": "faec6e641ef6631c1e5f7883dbbe184c7b90216326c6e66b2dbdc013983e10a0"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/videos/property-tour.mp4",
+      "bytes": 3221602,
+      "sha256": "3fc013ee29d1dbb6c23691a71fbf34bc35873fbf33df9bbee0eaa9f654718eec"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/assets/videos/ranouna-villa-web-2032eff413bb.mp4",
+      "bytes": 34048801,
+      "sha256": "2032eff413bbfd185984567e3f3c3765ca3561648c70213d1de22d7cdc71b582"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/fonts/MaterialIcons-Regular.otf",
+      "bytes": 6924,
+      "sha256": "10457172c114b4c29f5561ea3141d982a390a5b3ae626d6784462e907000bb8e"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/fonts/fallback/Roboto-Regular.ttf",
+      "bytes": 171676,
+      "sha256": "79e851404657dac2106b3d22ad256d47824a9a5765458edb72c9102a45816d95"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/packages/cupertino_icons/assets/CupertinoIcons.ttf",
+      "bytes": 844,
+      "sha256": "9d8d1c5ec8089b5396386bd145d98f128749144ed62bccd1d111464bdda59fd0"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/packages/flutter_map/lib/assets/flutter_map_logo.png",
+      "bytes": 2424,
+      "sha256": "6051ae42fb505931a833e58f9209a9f96669a4d0e4b3f06f6d82cde12a0e0401"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/packages/font_awesome_flutter/lib/fonts/Font-Awesome-7-Brands-Regular-400.otf",
+      "bytes": 2484,
+      "sha256": "bedae0d59d2677601ea136f93c0b100a4c7766b81cea43a9d91b99a81ebc4a10"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/packages/font_awesome_flutter/lib/fonts/Font-Awesome-7-Free-Regular-400.otf",
+      "bytes": 87340,
+      "sha256": "c6265ca5839938625a3c8c37a00cdcb2633d1ad6ab2c096c97b590a27162b67a"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/packages/font_awesome_flutter/lib/fonts/Font-Awesome-7-Free-Solid-900.otf",
+      "bytes": 414664,
+      "sha256": "c1091147299a846195bbca8b26528de6c9af842f236e7db44a1c2e8c9df52372"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/packages/material_ui/shaders/ink_sparkle.frag",
+      "bytes": 8890,
+      "sha256": "2dca5ab93d4ec29e963f996f3916320ba60825e9537dfb149a68008c7a16b026"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/shaders/ink_sparkle.frag",
+      "bytes": 8890,
+      "sha256": "2dca5ab93d4ec29e963f996f3916320ba60825e9537dfb149a68008c7a16b026"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/shaders/stretch_effect.frag",
+      "bytes": 6737,
+      "sha256": "ab412f07a5b9b50b67a885b24dbe16929738ae28630407d6490c924caf0a3220"
+    },
+    {
+      "file": "origin/cms012-flutter/canvaskit/canvaskit.js",
+      "bytes": 87031,
+      "sha256": "4719b51c8e2a4e2371c3b35286db039efdf76dcf7459fb810bf5fccaa22ee36c"
+    },
+    {
+      "file": "origin/cms012-flutter/canvaskit/canvaskit.js.symbols",
+      "bytes": 1363368,
+      "sha256": "d92e5bc59f105c86e22bdfded2a5382ee57429c86baa844d276bf6556afef722"
+    },
+    {
+      "file": "origin/cms012-flutter/canvaskit/canvaskit.wasm",
+      "bytes": 7315452,
+      "sha256": "f3c2ff164f324217ebe1d84900110e425c0195fc63f34e8b58de842a047e0c1c"
+    },
+    {
+      "file": "origin/cms012-flutter/canvaskit/chromium/canvaskit.js",
+      "bytes": 86270,
+      "sha256": "b836e30a284ba783ffc91cc6adbedaa54efe95d1816e42781bb7234a7f0d3160"
+    },
+    {
+      "file": "origin/cms012-flutter/canvaskit/chromium/canvaskit.js.symbols",
+      "bytes": 1242746,
+      "sha256": "9673748931b829c2aa06964e578a2db47263579ab156b32670fb08f83ae6f372"
+    },
+    {
+      "file": "origin/cms012-flutter/canvaskit/chromium/canvaskit.wasm",
+      "bytes": 5463539,
+      "sha256": "e269e717aad848981ed07db8573b4f7923ccd557d2e696f2944f541f4ff3df9f"
+    },
+    {
+      "file": "origin/cms012-flutter/canvaskit/skwasm.js",
+      "bytes": 63987,
+      "sha256": "02e82120e4ebcc4517d6592ce23c3923380937ce63d00c7fd08c4db7ead30643"
+    },
+    {
+      "file": "origin/cms012-flutter/canvaskit/skwasm.js.symbols",
+      "bytes": 1550388,
+      "sha256": "d54fc40630a92e8f06a42784e8ae8a231f52390bf6083e1daa2853626586192a"
+    },
+    {
+      "file": "origin/cms012-flutter/canvaskit/skwasm.wasm",
+      "bytes": 3612593,
+      "sha256": "eee8d9962314004a929380cfcc44ccdec7319710647529265fb9abd3a05cc2a7"
+    },
+    {
+      "file": "origin/cms012-flutter/canvaskit/skwasm_heavy.js",
+      "bytes": 64100,
+      "sha256": "545e678be9cdb965395a9c24593d72cfe88f90759d53b3509c4f8b1df03acb15"
+    },
+    {
+      "file": "origin/cms012-flutter/canvaskit/skwasm_heavy.js.symbols",
+      "bytes": 1682276,
+      "sha256": "c4ab331060550d2f7bc9228c3c9983fece3b48d805ba7b8d65fa0f824d64efd3"
+    },
+    {
+      "file": "origin/cms012-flutter/canvaskit/skwasm_heavy.wasm",
+      "bytes": 5232730,
+      "sha256": "7f038b46cf04e0237a80a506cfab62af7195d487a4a00949c99274737a88373b"
+    },
+    {
+      "file": "origin/cms012-flutter/canvaskit/webparagraph/canvaskit.js",
+      "bytes": 76114,
+      "sha256": "6a95972eb213d410941a4b092715cab960b2572e46ca9459af6ead7dd5cac073"
+    },
+    {
+      "file": "origin/cms012-flutter/canvaskit/webparagraph/canvaskit.js.symbols",
+      "bytes": 967481,
+      "sha256": "f4a7075d029e64cbec18b97af282636cd05b60ca23f2544c245598aa22a355e4"
+    },
+    {
+      "file": "origin/cms012-flutter/canvaskit/webparagraph/canvaskit.wasm",
+      "bytes": 3753480,
+      "sha256": "01f0337c620a2afe20b92578ab5ec8db8e5bb6eccdef751d30bac9d1d683988e"
+    },
+    {
+      "file": "origin/cms012-flutter/canvaskit/wimp.js",
+      "bytes": 59634,
+      "sha256": "7a8fd95fc849389c510bcb142331a5a9d7890fa0f5881401dbb32a52a63bd2f4"
+    },
+    {
+      "file": "origin/cms012-flutter/canvaskit/wimp.js.symbols",
+      "bytes": 1810678,
+      "sha256": "2e40054b1bfc5ca8503dc251c239bb5a821181301531ba7b09b2974023143b5a"
+    },
+    {
+      "file": "origin/cms012-flutter/canvaskit/wimp.wasm",
+      "bytes": 3604775,
+      "sha256": "01d9aac38a88f55db167d4318932f568a421a1a402b13585789bedecf5f731fd"
+    },
+    {
+      "file": "origin/cms012-flutter/main.dart.js",
+      "bytes": 3076572,
+      "sha256": "f7da6e291ff8a07019cbe529637799318f0db4e3996ea7ca22f3de5307408c18"
+    },
+    {
+      "file": "origin/favicon.png",
+      "bytes": 917,
+      "sha256": "7ab2525f4b86b65d3e4c70358a17e5a1aaf6f437f99cbcc046dad73d59bb9015"
+    },
+    {
+      "file": "origin/index.html",
+      "bytes": 1799,
+      "sha256": "d0bca3db6dab6f324c2b6a85fd97b4a72424e2c3518a66bb0ba837cd4bb220c0"
+    },
+    {
+      "file": "origin/manifest.json",
+      "bytes": 546,
+      "sha256": "6f424ad8ac9fa6111bc0e11ef84f831e0a63dab5320fcaf640402b90378dda75"
+    },
+    {
+      "file": "origin/marketing-config.js",
+      "bytes": 70,
+      "sha256": "46a5952419fffe50bff528b845d456700dd9e07c7a9690b6845a965975f9bcbd"
+    },
+    {
+      "file": "origin/marketing.js",
+      "bytes": 18857,
+      "sha256": "5f780537b6ea2c90fb06a5e7a4b5a3bee93e9c3b3aa06db0114086df5578b4db"
+    },
+    {
+      "file": "origin/properties/king-fahd-building/index.html",
+      "bytes": 2294,
+      "sha256": "1d248fa75f1a0bd694411eb58b4bc8d1ca61450f237f239b9f51dfd844282439"
+    },
+    {
+      "file": "origin/properties/listings/index.html",
+      "bytes": 2371,
+      "sha256": "645a47d00d5db6ee791e68be0446c7ef3a6bf7870b467ba31112d58af5eb9f9b"
+    },
+    {
+      "file": "origin/properties/listings/listings.css",
+      "bytes": 3935,
+      "sha256": "2af79fd3366f71bd45888a13c9214bdd05349f846babfccff928a0262aadcdfd"
+    },
+    {
+      "file": "origin/properties/listings/public.js",
+      "bytes": 8872,
+      "sha256": "125795baa8129172f4e69f9b2e8c57b23cc55ea68d2bbbcb9340a964fd8a71c7"
+    },
+    {
+      "file": "origin/properties/mb-246/index.html",
+      "bytes": 2302,
+      "sha256": "071aed2c29a5dc1c9d9259f173a05cc559cc39eea6816d4c876f3e3185503bfd"
+    },
+    {
+      "file": "origin/properties/mb-254/index.html",
+      "bytes": 2475,
+      "sha256": "c89bd06a004252e27c80f4072baa94505e6d054bea85ea58a2dfed9619049f56"
+    },
+    {
+      "file": "origin/safwat-logo.jpeg",
+      "bytes": 195459,
+      "sha256": "66082a52f62cb3fd6f2f4e11bc4074f447640f67da5ebfd961c3393584312a24"
+    },
+    {
+      "file": "origin/safwat-share.png",
+      "bytes": 1946605,
+      "sha256": "1c57e8a3017df34a9a0b62eabfc5c7f016a85bfafad0f2e00aa101043621341a"
+    },
+    {
+      "file": "origin/villas/ranouna-200/index.html",
+      "bytes": 2551,
+      "sha256": "ff5e9b5303f5244c7e92ccff25d4f2982139f75a1f864700a347416f7bb8cbba"
+    },
+    {
+      "file": "review-server.cjs",
+      "bytes": 5746,
+      "sha256": "508cde79976e2d1bcbb489963ff38b37ca093a01370627b7ea76f4c8a3071b59"
+    }
+  ]
+}

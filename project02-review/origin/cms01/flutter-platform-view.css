@@ -1,0 +1,9 @@
+/* Flutter positions embedded platform views from the physical left edge.
+   Keep HTML RTL; Dart controls the visible layout direction independently. */
+flutter-view { direction: ltr; }
+flutter-view video {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  background: #0b1118;
+}
