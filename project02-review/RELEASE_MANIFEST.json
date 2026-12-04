@@ -1,12 +1,12 @@
 {
-  "release": "17a030b2f3720217d345330afbc4d64b37c301de462788390eb0e07da4e3638a",
-  "parent": "b689cb5ee31607b5c1d851fea65aeae981ff2f9deeef4f41b256c89f7a47c24d",
+  "release": "05fdcf1993d22512a4e08ef505fc754df269175581a7e2d6f07b52d5ac1de602",
+  "parent": "90e6d715b7627b2eb391f565bd6ee8eb3a5ecd0e601fe545b4fd2968cdf0f9f4",
   "environment": "supabase-staging",
   "files": [
     {
       "file": "dashboard/dashboard.js",
-      "bytes": 26179,
-      "sha256": "5ed4513ae05fcf7165c491c7b754968f246fa20d7b704c5aa838ff015e18a9b5"
+      "bytes": 27462,
+      "sha256": "437599b50b6939512a856a1e8721591da14191dcee95099388181ddaef0f5088"
     },
     {
       "file": "dashboard/format.js",
@@ -25,8 +25,8 @@
     },
     {
       "file": "dashboard/review.css",
-      "bytes": 5628,
-      "sha256": "b79979771fb18e7121d35bfa9d2673b019d82844fc83735dad66bd4eba968ed2"
+      "bytes": 6279,
+      "sha256": "40dc2388251625e154050870b022e44139464b9ed7996b92d6cbec463fd7d8d4"
     },
     {
       "file": "origin/account/account.js",
@@ -40,13 +40,13 @@
     },
     {
       "file": "origin/ads-dashboard/app.css",
-      "bytes": 16984,
-      "sha256": "d84da91ba8eecd25cb70933fd3aa19715a12073fbc5fe3fe5cc79b2ca4a0e178"
+      "bytes": 17874,
+      "sha256": "05b4a541b803f8219aef4118342c14ecb2cc88d646c7fb3f1162e96a7f05d751"
     },
     {
       "file": "origin/ads-dashboard/app.js",
-      "bytes": 63646,
-      "sha256": "ed09552e4eadb9a021b1f3bd4cc4e9d18161239d80bee4fc9ac6dc73c32988e6"
+      "bytes": 64358,
+      "sha256": "5f458cb3dadbbcb3c2109604d4030911a27d6714df1ca3b7db5b1ee58e7da801"
     },
     {
       "file": "origin/ads-dashboard/auth-font.css",
@@ -80,8 +80,8 @@
     },
     {
       "file": "origin/ads-dashboard/index.html",
-      "bytes": 8348,
-      "sha256": "77e6092ba12cafc3e58a5b7bc1a88ff96ca362b6f1c683b3d4f2e82a82a5ba27"
+      "bytes": 8309,
+      "sha256": "29ba67960fd1791fb056ad5c1485bc19e8707fbcdcfcbb4cad2b8ef3941ede3a"
     },
     {
       "file": "origin/ads-dashboard/legacy-view.css",
@@ -125,8 +125,8 @@
     },
     {
       "file": "origin/ads-dashboard/properties/admin.css",
-      "bytes": 3568,
-      "sha256": "e5f5bd77ee8e6ff6b2b37acc17b4144839115205d15513e3952f5e2e985ea096"
+      "bytes": 3616,
+      "sha256": "b0d47e2fba475e1b32217ab86b594f97fbe0071f97651d876d469bb870147cb0"
     },
     {
       "file": "origin/ads-dashboard/properties/admin.js",
@@ -915,8 +915,8 @@
     },
     {
       "file": "origin/marketing.js",
-      "bytes": 18857,
-      "sha256": "5f780537b6ea2c90fb06a5e7a4b5a3bee93e9c3b3aa06db0114086df5578b4db"
+      "bytes": 19051,
+      "sha256": "778ddded3107ba4bbb52597e0f0f42dc5f75fa8b3d2e255e695db63ae2b92ff4"
     },
     {
       "file": "origin/properties/king-fahd-building/index.html",

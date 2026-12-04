@@ -20,6 +20,18 @@ const client = window.supabase.createClient(SAFWAT_CONFIG.url, SAFWAT_CONFIG.pub
 
 let archive;
 const requestedTab = new URLSearchParams(location.search).get("tab");
+const shellEmbed = window.parent!==window && new URLSearchParams(location.search).get("embed")==="1";
+if(shellEmbed){
+ document.body.classList.add("review-embedded");
+ if(SAFWAT_CONFIG.staging && requestedTab==="website")el("testing").value="yes";
+ const resize=new ResizeObserver(()=>{
+  const content=document.querySelector("main");
+  const height=Math.ceil(content?.getBoundingClientRect().height??0);
+  window.parent.postMessage({safwatMeasurementHeight:Math.max(240,height+16)},location.origin);
+ });
+ const content=document.querySelector("main");
+ if(content)resize.observe(content);
+}
 let activeTab = ["tiktok", "snapchat", "website", "google"].includes(requestedTab) ? requestedTab : "tiktok";
 let generation = 0;
 let snapchatInvalidSelection = false;
@@ -1014,7 +1026,7 @@ async function refreshLive() {
   options("website-campaign", [...new Set([...(data.options?.campaigns ?? []), ...(filters.campaign ? [filters.campaign] : [])])]);
   for (const item of el("property").options) if (item.value) item.textContent = propertyName(item.value);
 
-  el("freshness").textContent = (window.SAFWAT_CONFIG?.staging ? "بيئة الاختبار" : filters.includeTest ? "بيانات الاختبار" : "بيانات الإنتاج") + (subscribed ? " ⸱ تحديث مباشر" : " ⸱ تحديث دوري كل 30 ثانية") + " ⸱ آخر قراءة " + date.format(new Date(data.server_time));
+  el("freshness").textContent = (SAFWAT_CONFIG.staging ? (filters.includeTest ? "بيئة الاختبار · تشمل أحداث الاختبار" : "بيئة الاختبار · تُستبعد أحداث الاختبار") : filters.includeTest ? "بيانات الاختبار" : "بيانات الإنتاج") + (subscribed ? " ⸱ تحديث مباشر" : " ⸱ تحديث دوري كل 30 ثانية") + " ⸱ آخر قراءة " + date.format(new Date(data.server_time));
   const [startDay,endDay] = reportDays(filters, now);
   const coverage = Number.isFinite(Date.parse(data.first_seen)) ? riyadhDay.format(new Date(data.first_seen)) : null;
   el("freshness").textContent += " · " + (filters.mode === "all" ? (coverage || "كل السجل") : startDay) +
@@ -1134,7 +1146,7 @@ function clearWebsiteHistory() {
 
 async function refreshWebsiteHistory() {
   const context = websiteHistory;
-  if (!archive || activeTab !== "website" || !["OWNER_ADMIN", "EXISTING_ADMIN"].includes(role) ||
+  if (activeTab !== "website" || !["OWNER_ADMIN", "EXISTING_ADMIN"].includes(role) ||
       !context || context.filters !== websiteFilters || context !== websiteHistory) return;
   const version = generation;
   const request = ++historyRequest;

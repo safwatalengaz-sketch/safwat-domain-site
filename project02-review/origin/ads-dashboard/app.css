@@ -180,3 +180,14 @@ body:has(#dashboard[data-report-tab="tiktok"]:not([hidden]) .dashboard-bottom-na
 
 /* Keep inline reporting icons subordinate to the value and readable on dark cards. */
 .card svg[data-metric-icon]{width:18px;height:18px;max-width:18px;max-height:18px;color:#eed38e;stroke:currentColor;flex:none}
+
+@font-face{font-family:Tajawal;src:url("/cms012-flutter/assets/assets/fonts/Tajawal-Regular.ttf") format("truetype");font-display:swap;font-weight:400}
+@font-face{font-family:Tajawal;src:url("/cms012-flutter/assets/assets/fonts/Tajawal-Bold.ttf") format("truetype");font-display:swap;font-weight:700}
+body.review-embedded{font-family:Tajawal,system-ui,sans-serif;background:#142f43;padding:0;min-height:0;color:#f5f0e5}
+body.review-embedded main{margin:0;padding:8px;max-width:none;min-height:0}
+.review-embedded .dashboard-bottom-nav,.review-embedded #dashboard-session{display:none!important}
+.review-embedded .report-controls,.review-embedded .card{border-color:#3a5262;background:#102b3f}
+.review-embedded #report-title{font-size:1.15rem}
+.review-embedded .cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr))}
+
+body.review-embedded>.dashboard-header{display:none}

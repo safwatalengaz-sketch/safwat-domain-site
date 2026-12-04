@@ -39,7 +39,9 @@
   const allowed = () => hasGrant() && !window.navigator?.globalPrivacyControl;
   const localReview = config.reviewMeasurement === true &&
     (location.origin === 'https://localhost:8898' || location.hostname === '127.0.0.1');
-  const requestsAnalyticsConsent = !!config.googleAnalyticsId || localReview;
+  const hostedReview = config.reviewMeasurement === true &&
+    location.origin === "https://safwat-project02-review.safwat-alengaz.workers.dev";
+  const requestsAnalyticsConsent = !!config.googleAnalyticsId || localReview || hostedReview;
   const collectorAllowed = () => requestsAnalyticsConsent &&
     preference === analyticsGrant && allowed() && navigator.doNotTrack !== '1';
   const analyticsAllowed = () => !!config.googleAnalyticsId && collectorAllowed();
@@ -186,10 +188,10 @@
   const sourceUrl = new URL(landingUrl);
   const sourceParams = sourceUrl.searchParams;
   // The loopback harness may exercise the approved payload with vendor traffic intercepted.
-  const collectorEnabled = sourceUrl.origin === 'https://safwatalengaz.com' || localReview;
+  const collectorEnabled = sourceUrl.origin === 'https://safwatalengaz.com' || localReview || hostedReview;
   const cmsPropertyRoute = path => /^\/properties\/[a-z][a-z0-9-]{0,48}$/.test(path || '') &&
     !/^\/properties\/(listings|preview|media|index|ranouna-200)$/.test(path);
-  const collectorQa = localReview || sourceParams.get('safwat_measurement_qa') === '1';
+  const collectorQa = localReview || hostedReview || sourceParams.get('safwat_measurement_qa') === '1';
   const campaignSource = (() => {
     const source = sourceParams.get('utm_source')?.toLowerCase();
     if (['google', 'snapchat', 'tiktok'].includes(source)) return source;

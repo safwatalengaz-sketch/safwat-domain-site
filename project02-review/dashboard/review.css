@@ -44,3 +44,11 @@ main{padding-block-start:16px}
 #dashboard .dashboard-bottom-nav{max-width:760px}
 #dashboard .dashboard-bottom-nav .platform-mark{width:16px;height:16px}
 @media(max-width:420px){#dashboard .dashboard-bottom-nav :is(a,button){font-size:.66rem;padding-inline:1px}.session-actions{margin-block:6px}}
+
+@font-face{font-family:Tajawal;src:url("/cms012-flutter/assets/assets/fonts/Tajawal-Regular.ttf") format("truetype");font-display:swap;font-weight:400}
+@font-face{font-family:Tajawal;src:url("/cms012-flutter/assets/assets/fonts/Tajawal-Bold.ttf") format("truetype");font-display:swap;font-weight:700}
+:root{font-family:Tajawal,system-ui,sans-serif}
+.report-detail-link{display:inline-flex;align-items:center;min-height:42px;margin-block:10px;color:#f2d48c;text-underline-offset:4px}
+.report-detail-frame{height:900px;width:100%;display:block;border:0;color-scheme:dark;background:#142f43}
+
+#dashboard:has(.report-detail-frame)>#filters{display:none}

@@ -6,6 +6,7 @@ const labels = {google:"Google Ads",snapchat:"Snapchat Ads",tiktok:"TikTok Ads"}
 const cost = "spend";
 const metrics = {spend:"الإنفاق",impressions:"الظهور",clicks:"النقرات",landing:"مشاهدات الهبوط",phone:"الهاتف",whatsapp:"واتساب"};
 const contacts = {landing:"platform_landing_page_views",phone:"platform_phone_conversions",whatsapp:"platform_whatsapp_conversions"};
+const reviewDetail = () => new URL(location.href).searchParams.get("detail")==="advanced";
 const websiteFields = {phone:"phone_button_click",whatsapp:"whatsapp_button_click"};
 const wholeContacts = new Intl.NumberFormat("en-US",{maximumFractionDigits:0});
 const contactCount = value => value==null ? num(null) : wholeContacts.format(value);
@@ -289,8 +290,28 @@ function campaigns(entries){
  if(campaignDetail)box.append(campaignDetail);
  return box;
 }
+function advancedPanel(title){
+ const panel=section(title);
+ const back=node("a","العودة إلى الملخص","report-detail-link");
+ back.href="?tab="+encodeURIComponent(active);
+ const frame=node("iframe",null,"report-detail-frame");
+ frame.title=title;
+ frame.src="?tab="+encodeURIComponent(active)+"&view=legacy&embed=1";
+ panel.append(back,frame);
+ return panel;
+}
+window.addEventListener("message",event=>{
+ const frame=report.querySelector(".report-detail-frame");
+ if(event.origin!==location.origin||event.source!==frame?.contentWindow)return;
+ const height=event.data?.safwatMeasurementHeight;
+ if(Number.isSafeInteger(height)&&height>=200&&height<=25000)frame.style.height=height+"px";
+});
 function render(){
  const {start,end,runs,website,sources,syncFailed}=model;
+ if(active!=="all"&&reviewDetail()){
+  report.replaceChildren(advancedPanel(active==="website"?"القياس المتقدم":labels[active]+" · التقارير التفصيلية"));
+  return;
+ }
  if(active==="website"){
   const panel=section("قياس الموقع · "+dayName(start,end));
   const site=website.all;
@@ -303,7 +324,8 @@ function render(){
   if(site===undefined)panel.append(node("p","تعذرت قراءة قياس الموقع. استخدم زر تحديث لإعادة المحاولة.","note"));
   else if(["website_page_view","phone_button_click","whatsapp_button_click"].every(event=>websiteValue(site,event)==null))panel.append(node("p","لا توجد قياسات مؤكدة للفترة المختارة.","note"));
   const details=node("a","تفاصيل قياس الموقع");
-  details.href="/ads-dashboard/?tab=website&view=legacy";
+  details.className="report-detail-link";
+  details.href="?tab=website&detail=advanced";
   panel.append(details);
   report.replaceChildren(panel);
   return;
@@ -318,6 +340,11 @@ function render(){
   grid.append(item);
  }
  heading.append(grid);
+ if(active!=="all"){
+  const detail=node("a","التقارير التفصيلية","report-detail-link");
+  detail.href="?tab="+encodeURIComponent(active)+"&detail=advanced";
+  heading.append(detail);
+ }
  if(active==="all") heading.append(node("p","الإنفاق الإجمالي تقديري بالريال وفق سعر المراجعة الثابت 1 USD = 3.75 SAR. العملات الأصلية في تفاصيل الحملات.","note"));
  const coverage=node("div",null,"coverage note");
  for(const item of entries){
@@ -348,7 +375,7 @@ async function refresh(){
  const [sources,runs,...website]=await Promise.all([
   Promise.all(Object.keys(labels).map(source=>readSource(source,start,end,signal))),
   rpc("safwat_v2_sync_status",{},signal).catch(()=>undefined),
-  ...["all",...Object.keys(labels)].map(source=>rpc("safwat_v2_live",{from_time:new Date(start+"T00:00:00+03:00").toISOString(),through_time:new Date(shift(end,1)+"T00:00:00+03:00").toISOString(),include_test:false,property_filter:null,source_filter:source==="all"?null:source},signal).catch(()=>undefined)),
+  ...["all",...Object.keys(labels)].map(source=>rpc("safwat_v2_live",{from_time:new Date(start+"T00:00:00+03:00").toISOString(),through_time:new Date(shift(end,1)+"T00:00:00+03:00").toISOString(),include_test:config?.staging===true,property_filter:null,source_filter:source==="all"?null:source},signal).catch(()=>undefined)),
  ]);
  if(token!==generation||signal.aborted)return;
  const websiteBySource=Object.fromEntries(["all",...Object.keys(labels)].map((key,i)=>[key,website[i]]));
@@ -402,6 +429,7 @@ function selectTab(value){
 }
 tabs.forEach(tab=>tab.onclick=()=>{
  const url=new URL(location.href);
+ url.searchParams.delete("detail");
  if(tab.dataset.tab==="all")url.searchParams.delete("tab");
  else url.searchParams.set("tab",tab.dataset.tab);
  if(url.href!==location.href)history.pushState(null,"",url);
