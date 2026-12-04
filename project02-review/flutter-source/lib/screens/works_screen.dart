@@ -48,7 +48,7 @@ class _WorksScreenState extends State<WorksScreen> {
           CmsListingCard(property: property),
       if (matches(
         'دور',
-        '${AziziyahHouse.title} ${AziziyahHouse.location} MB:254 MB254',
+        '${AziziyahHouse.title} ${AziziyahHouse.location} MB-254 MB:254 MB254',
       ))
         const AziziyahHouseCard(),
       if (matches('فيلا', '${RanounaVilla.title} ${RanounaVilla.location}'))
@@ -66,7 +66,7 @@ class _WorksScreenState extends State<WorksScreen> {
         ),
       if (matches(
         'شقة',
-        '${SalamOffer.title} ${SalamOffer.district} ${SalamOffer.reference} MB246',
+        '${SalamOffer.title} ${SalamOffer.district} ${SalamOffer.reference} MB-246 MB246',
       ))
         const SalamOfferCard(),
     ];

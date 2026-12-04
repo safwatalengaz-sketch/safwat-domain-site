@@ -8,6 +8,26 @@ import 'package:safwat_property_app/screens/privacy_screen.dart';
 import 'package:safwat_property_app/screens/works_screen.dart';
 
 void main() {
+  testWidgets('property filters match canonical marketing references', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(body: WorksScreen(onOpenProperty: () {})),
+    ));
+    final search = find.byType(TextField);
+    await tester.enterText(search, 'MB-254');
+    await tester.pump();
+    expect(find.byType(AziziyahHouseCard), findsOneWidget);
+    expect(find.byType(SalamOfferCard), findsNothing);
+    await tester.tap(find.widgetWithText(ChoiceChip, 'فيلا'));
+    await tester.pump();
+    expect(find.text('لا توجد عقارات تطابق البحث والفئة.'), findsOneWidget);
+    await tester.tap(find.widgetWithText(ChoiceChip, 'الكل'));
+    await tester.enterText(search, 'MB-246');
+    await tester.pump();
+    expect(find.byType(SalamOfferCard), findsOneWidget);
+    expect(find.byType(AziziyahHouseCard), findsNothing);
+  });
+
+
   testWidgets('home shows matching property cards with contact and details', (
     tester,
   ) async {

@@ -1,6 +1,6 @@
 {
-  "release": "5dce22e946e21a7445905c73de100e07659fbe0ada85da0264f451311e069df3",
-  "parent": "b26cae4b04be58c89b2fc17b4cf8384c837ed11bb543cc793cc884f7fdbc36f1",
+  "release": "47291a32e469e54536df537e9066e081123b4e2d2d78238b8e52d8a8b97e6a02",
+  "parent": "5dce22e946e21a7445905c73de100e07659fbe0ada85da0264f451311e069df3",
   "environment": "supabase-staging",
   "files": [
     {
@@ -890,8 +890,8 @@
     },
     {
       "file": "origin/cms012-flutter/main.dart.js",
-      "bytes": 3077206,
-      "sha256": "56f8837595ad069ae969ebb247bb5403e4c936919eb2d7122c7b02dc3836392a"
+      "bytes": 3077220,
+      "sha256": "dda7b8f2d882349d7457efce3f69567d708c12d60686d2e460f084a2a0ccf0fd"
     },
     {
       "file": "origin/favicon.png",
