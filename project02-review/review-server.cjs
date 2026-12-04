@@ -61,14 +61,20 @@ const server=createServer(tls,async(req,res)=>{
   const file=resolve(target,rel);
   if(relative(target,file).startsWith(".."))return res.writeHead(400).end();
   const content=await readFile(file);
-  const range=req.headers.range&&/^bytes=(\d+)-(\d*)$/.exec(req.headers.range);
-  if(range){
-   const start=Number(range[1]),end=range[2]?Math.min(content.length-1,Number(range[2])):content.length-1;
-   if(start>end)return res.writeHead(416,{"content-range":"bytes */"+content.length}).end();
-   res.writeHead(206,{"content-type":mime[extname(file)]||"application/octet-stream","accept-ranges":"bytes","content-range":`bytes ${start}-${end}/${content.length}`,"content-length":end-start+1});
+  const range=/^bytes=(\d*)-(\d*)$/.exec(req.headers.range??"");
+  const contentType=mime[extname(file)]||"application/octet-stream";
+  if(range&&(range[1]||range[2])){
+   const last=content.length-1;
+   const start=range[1]?Number(range[1]):Math.max(0,content.length-Number(range[2]));
+   const end=range[1]&&range[2]?Math.min(last,Number(range[2])):last;
+   if(start>end){
+    res.writeHead(416,{"accept-ranges":"bytes","content-range":"bytes */"+content.length});
+    return res.end();
+   }
+   res.writeHead(206,{"content-type":contentType,"accept-ranges":"bytes","content-range":`bytes ${start}-${end}/${content.length}`,"content-length":end-start+1});
    return res.end(req.method==="HEAD"?null:content.subarray(start,end+1));
   }
-  res.writeHead(200,{"content-type":mime[extname(file)]||"application/octet-stream","content-length":content.length});
+  res.writeHead(200,{"content-type":contentType,"accept-ranges":"bytes","content-length":content.length});
   res.end(req.method==="HEAD"?null:content);
  }catch{if(!res.headersSent)res.writeHead(404);res.end();}
 });

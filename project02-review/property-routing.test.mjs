@@ -46,3 +46,38 @@ test("legacy page and unlisted media retain separate access boundaries",async()=
  assert.equal(media.status,404);
  assert.equal(calls,1);
 });
+
+test("published video preserves provider byte-range and HEAD semantics",async()=>{
+ const file=slug+"/tour.mp4";
+ const pathname="/properties/"+slug+"/media/tour.mp4";
+ const published={...listing,videos:[file]};
+ const mock=async (url,options)=>{
+  if(url.pathname.startsWith("/rest/v1/")) return Response.json([published]);
+  if(url.pathname.includes("/object/sign/")&&options.method==="POST"){
+   assert.ok(url.pathname.endsWith("/"+file));
+   return Response.json({signedURL:"/object/sign/safwat-property-media/"+file+"?token=fixture"});
+  }
+  assert.ok(url.pathname.endsWith("/"+file));
+  assert.ok(!options.headers.apikey);
+  if(options.method==="HEAD"){
+   return new Response(null,{status:200,headers:{"content-type":"video/mp4","content-length":"8","accept-ranges":"bytes"}});
+  }
+  if(options.headers.range==="bytes=2-5"){
+   return new Response("cdef",{status:206,headers:{"content-type":"video/mp4","content-length":"4","content-range":"bytes 2-5/8","accept-ranges":"bytes"}});
+  }
+  assert.equal(options.headers.range,"bytes=40-");
+  return new Response("invalid range",{status:416,headers:{"content-range":"bytes */8"}});
+ };
+ const partial=await route(request(pathname,{headers:{range:"bytes=2-5"}}),env,mock);
+ assert.equal(partial.status,206);
+ assert.equal(partial.headers.get("content-range"),"bytes 2-5/8");
+ assert.equal(await partial.text(),"cdef");
+ const head=await route(request(pathname,{method:"HEAD"}),env,mock);
+ assert.equal(head.status,200);
+ assert.equal(head.headers.get("content-length"),"8");
+ assert.equal(await head.text(),"");
+ const rejected=await route(request(pathname,{headers:{range:"bytes=40-"}}),env,mock);
+ assert.equal(rejected.status,416);
+ assert.equal(rejected.headers.get("content-range"),"bytes */8");
+ assert.equal(await rejected.text(),"");
+});

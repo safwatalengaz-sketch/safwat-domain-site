@@ -76,6 +76,13 @@ export async function route(request,env,upstream=fetch) {
     if(typeof token!=="string"||!token.startsWith("/object/sign/safwat-property-media/"))return reply(503,null);
     const range=request.headers.get("range");
     const obj=await upstream(new URL("/storage/v1"+token,env.SUPABASE_URL),{method:request.method,headers:range?{range}:{},redirect:"error"});
+    if(obj.status===416&&range){
+      const unsatisfied=obj.headers.get("content-range");
+      const headers=unsatisfied&&/^bytes \*\/\d+$/.test(unsatisfied)
+        ? {"content-range":unsatisfied}
+        : {};
+      return reply(416,null,headers);
+    }
     if(!obj.ok)return reply(obj.status===404?404:503,null);
     const headers=new Headers(noStore);
     for(const key of ["content-type","content-length","content-range","accept-ranges"]){

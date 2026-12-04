@@ -1,6 +1,6 @@
 {
-  "release": "a21e114ba6290b4f4d8a3db9f93424f9c09e8b72cae7e68e9deb48d7e86c4ad4",
-  "parent": "b0ae66ebe067f001a8a7e171588a4b0191fa0072509ce87f65ed573f8a27029e",
+  "release": "294c82112867c134b83072d13ab76f98a98dba06dd53c12b633e736c94a69c50",
+  "parent": "a21e114ba6290b4f4d8a3db9f93424f9c09e8b72cae7e68e9deb48d7e86c4ad4",
   "environment": "supabase-staging",
   "files": [
     {
@@ -185,8 +185,8 @@
     },
     {
       "file": "origin/cms011/edge-router.mjs",
-      "bytes": 5272,
-      "sha256": "ea02b6ad4d6e21aef58d22524c6157a38c4b58f4620e7762c6be1f7af7331e89"
+      "bytes": 5530,
+      "sha256": "0191374675f32499070e88eb330fa1524e1bb89be251669c7bdddb1099da4d37"
     },
     {
       "file": "origin/cms012-flutter/assets/AssetManifest.bin",
@@ -965,8 +965,8 @@
     },
     {
       "file": "review-server.cjs",
-      "bytes": 6430,
-      "sha256": "dacd4359001b1c8c5a142461a5c78e9687b2202ff5ef24ed234df0c726512c8a"
+      "bytes": 6584,
+      "sha256": "85fca51c75c50cfccf12dfb4c8b803b08bdafce37bc9a5e61643328edb67f6d2"
     }
   ]
 }
