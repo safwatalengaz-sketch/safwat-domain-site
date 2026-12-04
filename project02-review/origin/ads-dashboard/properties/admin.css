@@ -49,3 +49,7 @@ main h1{margin-block:0 .75rem}
 @media(max-width:420px){body>header,body>main{width:calc(100% - 24px)}}
 
 body{font-family:Tajawal,system-ui,sans-serif}
+
+body.review-embedded{margin:0;padding:0!important;background:#142f43;min-height:0}
+body.review-embedded>header,.review-embedded nav.dashboard-bottom-nav,.review-embedded main>h1{display:none!important}
+body.review-embedded>main{width:auto;max-width:none;margin:0;padding:0 4px;min-height:0}

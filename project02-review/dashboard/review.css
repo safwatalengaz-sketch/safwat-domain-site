@@ -52,3 +52,5 @@ main{padding-block-start:16px}
 .report-detail-frame{height:900px;width:100%;display:block;border:0;color-scheme:dark;background:#142f43}
 
 #dashboard:has(.report-detail-frame)>#filters{display:none}
+
+.panel:has(.report-detail-frame){padding-bottom:8px}

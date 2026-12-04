@@ -3,6 +3,15 @@ import {reserved as fixedSlugs} from "/cms01/render.mjs";
 import {MAX_MEDIA_BYTES,abandonMediaTransfer,sendMedia} from "./resumable.js";
 import {draftRecoveryIdentity,fingerprint,InvalidMediaCheckpoint,openMediaJournal,recoveryScope} from "./media-journal.js";
 
+if(window.parent!==window && new URLSearchParams(location.search).get("embed")==="1"){
+ document.body.classList.add("review-embedded");
+ const content=document.querySelector("main");
+ if(content)new ResizeObserver(()=>{
+  const height=Math.ceil(content.getBoundingClientRect().height);
+  window.parent.postMessage({safwatMeasurementHeight:Math.max(240,height+16)},location.origin);
+ }).observe(content);
+}
+
 const get = id => document.getElementById(id);
 const form = get("listing");
 const bucket = "safwat-property-media";

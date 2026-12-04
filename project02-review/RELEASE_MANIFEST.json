@@ -1,12 +1,12 @@
 {
-  "release": "05fdcf1993d22512a4e08ef505fc754df269175581a7e2d6f07b52d5ac1de602",
-  "parent": "90e6d715b7627b2eb391f565bd6ee8eb3a5ecd0e601fe545b4fd2968cdf0f9f4",
+  "release": "47de683e648a32fb4eb262405758be8423c0e005ef1c8b75fba3da8243c1831b",
+  "parent": "05fdcf1993d22512a4e08ef505fc754df269175581a7e2d6f07b52d5ac1de602",
   "environment": "supabase-staging",
   "files": [
     {
       "file": "dashboard/dashboard.js",
-      "bytes": 27462,
-      "sha256": "437599b50b6939512a856a1e8721591da14191dcee95099388181ddaef0f5088"
+      "bytes": 28144,
+      "sha256": "d765e431d74f9fefa31d83056e50c7fc9d15c3af70d8377b19ed91df1c3875db"
     },
     {
       "file": "dashboard/format.js",
@@ -15,8 +15,8 @@
     },
     {
       "file": "dashboard/index.html",
-      "bytes": 2284,
-      "sha256": "9b54311296793b32bc5bb18bbf1cba8e2254810928bbe683f18a8e21018a62a4"
+      "bytes": 2296,
+      "sha256": "9cdd2a5c0ca38d029d6510004c6256a4c1c53117bbbe67051b47dcf36257743d"
     },
     {
       "file": "dashboard/pagination.js",
@@ -25,8 +25,8 @@
     },
     {
       "file": "dashboard/review.css",
-      "bytes": 6279,
-      "sha256": "40dc2388251625e154050870b022e44139464b9ed7996b92d6cbec463fd7d8d4"
+      "bytes": 6333,
+      "sha256": "93ab359eb348defe6fade2482382ac48423b902f95d68e2ceedcc01cb41c5abb"
     },
     {
       "file": "origin/account/account.js",
@@ -125,13 +125,13 @@
     },
     {
       "file": "origin/ads-dashboard/properties/admin.css",
-      "bytes": 3616,
-      "sha256": "b0d47e2fba475e1b32217ab86b594f97fbe0071f97651d876d469bb870147cb0"
+      "bytes": 3908,
+      "sha256": "6ece4ac0408f8fec4061810e691fe1a434216295a3ce1d49a58dfe78ac6eecc5"
     },
     {
       "file": "origin/ads-dashboard/properties/admin.js",
-      "bytes": 37490,
-      "sha256": "9230934008c076a24af51acc27b37f4dbc4c03a3a53e950d8f9b92cd33c268a6"
+      "bytes": 37495,
+      "sha256": "d652df27f903a89c31adad03ffce222571dd236a4c926a0bd32b64537f1289af"
     },
     {
       "file": "origin/ads-dashboard/properties/index.html",

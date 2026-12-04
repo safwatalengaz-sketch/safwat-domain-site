@@ -294,6 +294,7 @@ function advancedPanel(title){
  const panel=section(title);
  const back=node("a","العودة إلى الملخص","report-detail-link");
  back.href="?tab="+encodeURIComponent(active);
+ back.addEventListener("click",openReportLink);
  const frame=node("iframe",null,"report-detail-frame");
  frame.title=title;
  frame.src="?tab="+encodeURIComponent(active)+"&view=legacy&embed=1";
@@ -308,6 +309,15 @@ window.addEventListener("message",event=>{
 });
 function render(){
  const {start,end,runs,website,sources,syncFailed}=model;
+ if(active==="properties"){
+  const panel=section("إدارة العقارات");
+  const frame=node("iframe",null,"report-detail-frame");
+  frame.title="إدارة العقارات";
+  frame.src="/ads-dashboard/properties/?embed=1";
+  panel.append(frame);
+  report.replaceChildren(panel);
+  return;
+ }
  if(active!=="all"&&reviewDetail()){
   report.replaceChildren(advancedPanel(active==="website"?"القياس المتقدم":labels[active]+" · التقارير التفصيلية"));
   return;
@@ -326,6 +336,7 @@ function render(){
   const details=node("a","تفاصيل قياس الموقع");
   details.className="report-detail-link";
   details.href="?tab=website&detail=advanced";
+  details.addEventListener("click",openReportLink);
   panel.append(details);
   report.replaceChildren(panel);
   return;
@@ -343,6 +354,7 @@ function render(){
  if(active!=="all"){
   const detail=node("a","التقارير التفصيلية","report-detail-link");
   detail.href="?tab="+encodeURIComponent(active)+"&detail=advanced";
+  detail.addEventListener("click",openReportLink);
   heading.append(detail);
  }
  if(active==="all") heading.append(node("p","الإنفاق الإجمالي تقديري بالريال وفق سعر المراجعة الثابت 1 USD = 3.75 SAR. العملات الأصلية في تفاصيل الحملات.","note"));
@@ -419,6 +431,12 @@ if(config&&window.supabase){
   connect().catch(error=>{status.textContent=latn(error.message);});
  };
 }else status.textContent="تهيئة الاتصال غير متاحة.";
+function openReportLink(event){
+ if(event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+ event.preventDefault();
+ history.pushState(null,"",event.currentTarget.href);
+ selectTab(tabFromUrl());
+}
 function selectTab(value){
  active=value;opened="";campaignPage=0;
  for(const tab of tabs){
