@@ -1146,7 +1146,8 @@ async function recheckStaffPermissions(){
 window.addEventListener("focus",()=>void recheckStaffPermissions());
 setInterval(()=>void recheckStaffPermissions(),15000);
 if(config&&window.supabase){
- client=window.supabase.createClient(config.url,config.publishableKey);
+ const isolatedEmployee=config.staging===true&&new URL(location.href).searchParams.get("session")==="employee";
+ client=window.supabase.createClient(config.url,config.publishableKey,isolatedEmployee?{auth:{storageKey:"safwat-staging-employee",storage:sessionStorage,detectSessionInUrl:false}}:undefined);
  client.auth.onAuthStateChange(event=>{
   if(event==="SIGNED_OUT")clearProtectedView("تم تسجيل الخروج.");
  });

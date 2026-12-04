@@ -1,7 +1,8 @@
 "use strict";
 const byId = id => document.getElementById(id);
+const isStagingSignupCallback = SAFWAT_CONFIG.staging === true && new URLSearchParams(location.hash.slice(1)).get("type") === "signup";
 const client = window.supabase.createClient(SAFWAT_CONFIG.url, SAFWAT_CONFIG.publishableKey, {
-  auth: { storage: {
+  auth: { ...(isStagingSignupCallback ? { storageKey: "safwat-staging-confirmation", persistSession: false } : {}), storage: {
     getItem: key => sessionStorage.getItem(key) ?? localStorage.getItem(key),
     setItem(key, value) {
       const persistent = localStorage.getItem(key) !== null;
