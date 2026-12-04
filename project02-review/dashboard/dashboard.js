@@ -211,8 +211,20 @@ function scopes(entries,key,websiteRows,{start,end,scope}){
    add(title+" · أحداث Pixel المستلمة · "+num(item.days)+" يومًا",item.value);
    el.append(node("small",item.rows.map(r=>dayName(r.period_from,r.period_through)).join("، "),"note pixel-summary"));
   }
-  const attributed=sum(item.contact,key);
-  if(attributed!=null||!series.length) add(title+" · تحويلات منسوبة",attributed);
+  add(title+" · تحويلات منسوبة",sum(item.contact,key));
+  if(!scope&&byId("preset").value==="all"){
+   const original=item.pixel.filter(row=>pixelFields[key].includes(row.event_name)&&
+    row.period_from&&row.period_through&&row.period_from<start&&row.period_through>=start&&numeric(row.received_count)!=null)
+    .sort((a,b)=>(Date.parse(b.period_through)-Date.parse(b.period_from))-(Date.parse(a.period_through)-Date.parse(a.period_from))||
+      String(b.captured_at).localeCompare(String(a.captured_at)))[0];
+   if(original){
+    add(title+" · لقطة Pixel تاريخية مستقلة",numeric(original.received_count));
+    el.append(node("small",dayName(original.period_from,original.period_through)+" · فترة أصلية أوسع من نطاق الحملات؛ لا تُجمع مع الفترة أعلاه.","note pixel-summary"));
+   }
+   for(const row of item.pixel.filter(row=>pixelFields[key].includes(row.event_name)&&!row.period_from&&!row.period_through)){
+    add(title+" · لقطة Pixel بلا تاريخ موثوق",numeric(row.received_count));
+   }
+  }
  }
  if(!scope)add(websiteRows===undefined?"قياس الموقع · تعذّرت القراءة":"نقرات قياس الموقع",websiteValue(websiteRows,websiteFields[key]));
  const more=node("details");more.append(node("summary","تفاصيل المصادر"));
