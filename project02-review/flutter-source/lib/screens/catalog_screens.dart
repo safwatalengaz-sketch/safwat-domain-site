@@ -90,7 +90,7 @@ class _CatalogPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Center(
     child: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 600),
+      constraints: BoxConstraints(maxWidth: published.length > 1 ? 1044 : 600),
       child: ListView(
         padding: const EdgeInsets.all(18),
         children: [
@@ -100,8 +100,13 @@ class _CatalogPage extends StatelessWidget {
                 ?.copyWith(color: AppColors.navy),
           ),
           const SizedBox(height: 16),
-          for (final property in published) ...[
-            CmsListingCard(property: property),
+          if (published.isNotEmpty) ...[
+            PropertyCardLayout(
+              cards: [
+                for (final property in published)
+                  CmsListingCard(property: property),
+              ],
+            ),
             const SizedBox(height: 18),
           ],
           AppCard(

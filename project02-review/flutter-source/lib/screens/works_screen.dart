@@ -74,7 +74,7 @@ class _WorksScreenState extends State<WorksScreen> {
       padding: const EdgeInsets.fromLTRB(18, 24, 18, 28),
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 600),
+          constraints: const BoxConstraints(maxWidth: 1044),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -145,8 +145,8 @@ class _WorksScreenState extends State<WorksScreen> {
               const SizedBox(height: 16),
               if (listings.isEmpty)
                 const Text('لا توجد عقارات تطابق البحث والفئة.'),
-              for (final listing in listings) ...[
-                listing,
+              if (listings.isNotEmpty) ...[
+                PropertyCardLayout(cards: listings),
                 const SizedBox(height: 18),
               ],
               const AppCard(
@@ -161,6 +161,29 @@ class _WorksScreenState extends State<WorksScreen> {
       ),
     );
   }
+}
+
+/// Keeps cards readable at narrow sizes and uses the available desktop width.
+class PropertyCardLayout extends StatelessWidget {
+  const PropertyCardLayout({super.key, required this.cards});
+
+  final List<Widget> cards;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      const gap = 18.0;
+      final columns = constraints.maxWidth >= 820 && cards.length > 1 ? 2 : 1;
+      final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
+      return Wrap(
+        spacing: gap,
+        runSpacing: gap,
+        children: [
+          for (final card in cards) SizedBox(width: width, child: card),
+        ],
+      );
+    },
+  );
 }
 
 class AziziyahHouseCard extends StatelessWidget {

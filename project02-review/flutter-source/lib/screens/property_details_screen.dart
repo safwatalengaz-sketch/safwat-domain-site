@@ -763,10 +763,6 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
                             startIndex: i,
                             photos: _photos,
                             network: widget.cms != null,
-                            showNavigation:
-                                widget.cms != null ||
-                                widget.isRanounaVilla ||
-                                widget.isAziziyahHouse,
                           ),
                         ),
                       ),
@@ -934,88 +930,126 @@ class PhotoViewer extends StatefulWidget {
     super.key,
     required this.startIndex,
     required this.photos,
-    this.showNavigation = false,
     this.network = false,
   });
   final int startIndex;
   final List<String> photos;
-  final bool showNavigation;
   final bool network;
   @override
   State<PhotoViewer> createState() => _PhotoViewerState();
 }
 
 class _PhotoViewerState extends State<PhotoViewer> {
-  late final PageController _controller;
-  late int _index;
-  @override
-  void initState() {
-    super.initState();
-    _index = widget.startIndex;
-    _controller = PageController(initialPage: _index);
+  final _transform = TransformationController();
+  late int _index = widget.startIndex;
+  Offset _drag = Offset.zero;
+  bool _pageSwipe = false;
+
+  void _move(int delta) {
+    final target = _index + delta;
+    if (target < 0 || target >= widget.photos.length) return;
+    _transform.value = Matrix4.identity();
+    setState(() => _index = target);
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _transform.dispose();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    backgroundColor: const Color(0xFF0B1118),
-    appBar: AppBar(
-      backgroundColor: const Color(0xFF0B1118),
-      foregroundColor: Colors.white,
-      title: Text(
-        '${_index + 1} / ${widget.photos.length}',
-        style: const TextStyle(fontSize: 14),
-      ),
-      leading: IconButton(
-        tooltip: 'إغلاق الصور',
-        icon: const Icon(Icons.close),
-        onPressed: () => Navigator.pop(context),
-      ),
-      actions: widget.showNavigation
-          ? [
-              IconButton(
-                tooltip: 'الصورة السابقة',
-                onPressed: _index > 0
-                    ? () => _controller.previousPage(
-                        duration: const Duration(milliseconds: 220),
-                        curve: Curves.easeOut,
-                      )
-                    : null,
-                icon: const Icon(Icons.chevron_right_rounded),
-              ),
-              IconButton(
-                tooltip: 'الصورة التالية',
-                onPressed: _index + 1 < widget.photos.length
-                    ? () => _controller.nextPage(
-                        duration: const Duration(milliseconds: 220),
-                        curve: Curves.easeOut,
-                      )
-                    : null,
-                icon: const Icon(Icons.chevron_left_rounded),
-              ),
-            ]
-          : null,
-    ),
-    body: PageView.builder(
-      controller: _controller,
-      itemCount: widget.photos.length,
-      onPageChanged: (i) => setState(() => _index = i),
-      itemBuilder: (_, i) => InteractiveViewer(
-        minScale: 1,
-        maxScale: 4,
-        child: Center(
-          child: widget.network
-              ? Image.network(widget.photos[i], fit: BoxFit.contain)
-              : Image.asset(widget.photos[i], fit: BoxFit.contain),
+  Widget build(BuildContext context) {
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final photo = widget.photos[_index];
+    final label = 'صورة ${_index + 1} من ${widget.photos.length}';
+    return Focus(
+      autofocus: true,
+      onKeyEvent: (_, event) {
+        if (event is! KeyDownEvent) return KeyEventResult.ignored;
+        final key = event.logicalKey;
+        if (key == LogicalKeyboardKey.arrowLeft) {
+          _move(rtl ? 1 : -1);
+        } else if (key == LogicalKeyboardKey.arrowRight) {
+          _move(rtl ? -1 : 1);
+        } else if (key == LogicalKeyboardKey.escape) {
+          Navigator.pop(context);
+        } else {
+          return KeyEventResult.ignored;
+        }
+        return KeyEventResult.handled;
+      },
+      child: Scaffold(
+        backgroundColor: const Color(0xFF0B1118),
+        appBar: AppBar(
+          backgroundColor: const Color(0xFF0B1118),
+          foregroundColor: Colors.white,
+          title: Text(
+            '${_index + 1} / ${widget.photos.length}',
+            style: const TextStyle(fontSize: 14),
+          ),
+          leading: IconButton(
+            tooltip: 'إغلاق الصور',
+            icon: const Icon(Icons.close),
+            onPressed: () => Navigator.pop(context),
+          ),
+          actions: widget.photos.length > 1
+              ? [
+                  IconButton(
+                    tooltip: 'الصورة السابقة',
+                    onPressed: _index > 0 ? () => _move(-1) : null,
+                    icon: Icon(rtl ? Icons.chevron_right : Icons.chevron_left),
+                  ),
+                  IconButton(
+                    tooltip: 'الصورة التالية',
+                    onPressed: _index + 1 < widget.photos.length
+                        ? () => _move(1)
+                        : null,
+                    icon: Icon(rtl ? Icons.chevron_left : Icons.chevron_right),
+                  ),
+                ]
+              : null,
+        ),
+        // A single recognizer handles both viewport panning and page changes.
+        // A gesture that began zoomed or used multiple pointers stays on this photo.
+        body: InteractiveViewer(
+          key: ValueKey(_index),
+          transformationController: _transform,
+          minScale: 1,
+          maxScale: 4,
+          onInteractionStart: (details) {
+            _drag = Offset.zero;
+            _pageSwipe =
+                details.pointerCount == 1 &&
+                _transform.value.getMaxScaleOnAxis() <= 1.01;
+          },
+          onInteractionUpdate: (details) {
+            if (details.pointerCount != 1 ||
+                _transform.value.getMaxScaleOnAxis() > 1.01) {
+              _pageSwipe = false;
+            }
+            _drag += details.focalPointDelta;
+          },
+          onInteractionEnd: (_) {
+            if (!_pageSwipe ||
+                _drag.dx.abs() < 48 ||
+                _drag.dx.abs() <= _drag.dy.abs() * 1.3)
+              return;
+            _move((_drag.dx > 0) == rtl ? 1 : -1);
+          },
+          child: Center(
+            child: widget.network
+                ? Image.network(
+                    photo,
+                    fit: BoxFit.contain,
+                    semanticLabel: label,
+                  )
+                : Image.asset(photo, fit: BoxFit.contain, semanticLabel: label),
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class PropertyVideo extends StatefulWidget {

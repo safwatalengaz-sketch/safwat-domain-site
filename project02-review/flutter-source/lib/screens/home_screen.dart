@@ -23,7 +23,7 @@ class HomeScreen extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(18, 22, 18, 28),
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 900),
+          constraints: const BoxConstraints(maxWidth: 1044),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -48,17 +48,16 @@ class HomeScreen extends StatelessWidget {
               const SizedBox(height: 10),
               const PublishedListingsLink(),
               const SizedBox(height: 10),
-              for (final property in published) ...[
-                CmsListingCard(property: property),
-                const SizedBox(height: 16),
-              ],
-              const AziziyahHouseCard(),
-              const SizedBox(height: 16),
-              const RanounaVillaCard(),
-              const SizedBox(height: 16),
-              const KingFahdBuildingCard(),
-              const SizedBox(height: 16),
-              const SalamOfferCard(showContact: true),
+              PropertyCardLayout(
+                cards: [
+                  for (final property in published)
+                    CmsListingCard(property: property),
+                  const AziziyahHouseCard(),
+                  const RanounaVillaCard(),
+                  const KingFahdBuildingCard(),
+                  const SalamOfferCard(showContact: true),
+                ],
+              ),
               const SizedBox(height: 12),
               const PrivacyLink(),
             ],

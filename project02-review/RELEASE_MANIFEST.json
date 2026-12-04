@@ -1,6 +1,6 @@
 {
-  "release": "47291a32e469e54536df537e9066e081123b4e2d2d78238b8e52d8a8b97e6a02",
-  "parent": "5dce22e946e21a7445905c73de100e07659fbe0ada85da0264f451311e069df3",
+  "release": "66179817c550eb27a71a73868da5e0f34272458b2d9a54aba6a2065277152737",
+  "parent": "47291a32e469e54536df537e9066e081123b4e2d2d78238b8e52d8a8b97e6a02",
   "environment": "supabase-staging",
   "files": [
     {
@@ -750,8 +750,8 @@
     },
     {
       "file": "origin/cms012-flutter/assets/fonts/MaterialIcons-Regular.otf",
-      "bytes": 6924,
-      "sha256": "10457172c114b4c29f5561ea3141d982a390a5b3ae626d6784462e907000bb8e"
+      "bytes": 6988,
+      "sha256": "2060ff8fec993ef2a4847561d7edb403caddcf0bd1f2113f083f15b19a0e262c"
     },
     {
       "file": "origin/cms012-flutter/assets/fonts/fallback/Roboto-Regular.ttf",
@@ -890,8 +890,8 @@
     },
     {
       "file": "origin/cms012-flutter/main.dart.js",
-      "bytes": 3077220,
-      "sha256": "dda7b8f2d882349d7457efce3f69567d708c12d60686d2e460f084a2a0ccf0fd"
+      "bytes": 3078984,
+      "sha256": "e4d027afdb1ee0e47eced39d5bda67bb48ec5191f6504bc4ada0eeb3e7af1c43"
     },
     {
       "file": "origin/favicon.png",
