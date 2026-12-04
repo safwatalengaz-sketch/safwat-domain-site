@@ -38,9 +38,8 @@ for(const item of manifest.files){
   await copyFile(path,resolve(output,asset));
  }
 }
-const adapterFiles=["access.mjs","video.mjs","worker.mjs","wrangler.json","prepare-assets.mjs"];
+const adapterFiles=["session.mjs","video.mjs","worker.mjs","wrangler.json","prepare-assets.mjs"];
 const adapterHashes=await Promise.all(adapterFiles.map(async file=>[file,sha(await readFile(resolve(here,file)))]));
 const adapter=sha(JSON.stringify(adapterHashes));
 await writeFile(resolve(here,"assets-manifest.json"),JSON.stringify({release:manifest.release,environment:manifest.environment,adapter,adapterHashes,large},null,2)+"\n");
 console.log(JSON.stringify({release:manifest.release,assetDirectory:output,largeAssets:Object.keys(large).length}));
-

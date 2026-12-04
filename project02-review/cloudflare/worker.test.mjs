@@ -8,21 +8,12 @@ import manifest from "./assets-manifest.json" with {type:"json"};
 
 const root=new URL("./.generated-assets/",import.meta.url);
 const origin="https://safwat-project02-review.example.workers.dev";
-const issuer="https://safwat-local-test.cloudflareaccess.com";
-const audience="ab".repeat(32);
-const keys=await crypto.subtle.generateKey({name:"RSASSA-PKCS1-v1_5",hash:"SHA-256",modulusLength:2048,publicExponent:new Uint8Array([1,0,1])},true,["sign","verify"]);
-const jwk={...await crypto.subtle.exportKey("jwk",keys.publicKey),kid:"qa"};
-const tokenPart=value=>Buffer.from(JSON.stringify(value)).toString("base64url");
-async function token(extra={}){
- const head=tokenPart({alg:"RS256",kid:"qa"});
- const claims=tokenPart({iss:issuer,aud:[audience],exp:Date.now()/1000|0,sub:"test-only",...extra});
- const bytes=new TextEncoder().encode(head+"."+claims);
- return head+"."+claims+"."+Buffer.from(await crypto.subtle.sign("RSASSA-PKCS1-v1_5",keys.privateKey,bytes)).toString("base64url");
-}
-const valid=await token({exp:Math.floor(Date.now()/1000)+300});
-const dispatch=(path,assertion=valid,options={})=>worker.fetch(new Request(origin+path,{...options,headers:{"cf-access-jwt-assertion":assertion,...options.headers}}),env);
+const code="ab".repeat(32);
+const post=(value=code,from=origin)=>new Request(origin+"/__staging/login",{method:"POST",headers:{origin:from,"content-type":"application/x-www-form-urlencoded"},body:new URLSearchParams({code:value,next:"/works/"})});
+const dispatch=(path,session=valid,options={})=>worker.fetch(new Request(origin+path,{...options,headers:{cookie:session,...options.headers}}),env);
+let rateAllowed=true;
 const env={
- REVIEW_ORIGIN:origin,ACCESS_ISSUER:issuer,ACCESS_AUDIENCE:audience,STAGING_PUBLISHABLE:"test-only",
+ REVIEW_ORIGIN:origin,STAGING_GATE_HASH:createHash("sha256").update(code).digest("hex"),STAGING_SESSION_KEY:"cd".repeat(32),STAGING_LOGIN_LIMIT:{async limit(){return {success:rateAllowed}}},STAGING_PUBLISHABLE:"test-only",
  ASSETS:{async fetch(request){
   const path=decodeURIComponent(new URL(request.url).pathname.slice(1));
   try{
@@ -31,25 +22,38 @@ const env={
   }catch{return new Response(null,{status:404});}
  }},
 };
+const loginResult=await worker.fetch(post(),env);
+const valid=loginResult.headers.get("set-cookie").split(";")[0];
 const original=globalThis.fetch;
 globalThis.fetch=async target=>{
  const url=new URL(target);
- if(url.origin===issuer)return Response.json({keys:[jwk]});
+
  if(url.pathname.endsWith("safwat_v2_access_role"))return Response.json("VIEWER");
  if(url.pathname.endsWith("safwat_property_listings"))return Response.json([]);
  throw Error("Unexpected network request "+url.pathname);
 };
 test.after(()=>{globalThis.fetch=original});
 
-test("stops unauthenticated, expired and wrong audience before assets",async ()=>{
- const denied=await dispatch("/__release.json","");
- assert.equal(denied.status,403);
- assert.equal(denied.headers.get("x-safwat-release"),null);
- assert.equal(denied.headers.get("x-safwat-worker-adapter"),null);
- assert.equal((await dispatch("/",await token({exp:1}))).status,403);
- assert.equal((await dispatch("/",await token({exp:Math.floor(Date.now()/1000)+30,aud:["other"]}))).status,403);
- assert.equal((await dispatch("/",valid.slice(0,valid.lastIndexOf(".")+1)+"AAAA")).status,403);
+test("staging session protects HTML, API and assets and rejects expired or tampered cookies",async ()=>{
+ for(const path of ["/","/favicon.png","/__release.json","/cms01-feed.json","/ads-dashboard/properties/private-media"]){
+  const denied=await dispatch(path,"");
+  assert.equal(denied.status,403);
+  assert.equal(denied.headers.get("x-safwat-release"),null);
+  assert.equal(denied.headers.get("cache-control"),"private, no-store");
+ }
+ assert.equal((await dispatch("/",valid.replace(/=\d{10}/,"=1000000000"))).status,403);
+ assert.equal((await dispatch("/",valid.replace(/.$/,valid.endsWith("0")?"1":"0"))).status,403);
  assert.equal((await worker.fetch(new Request("https://safwatalengaz.com/"),env)).status,421);
+ assert.equal((await dispatch("/works/?ref=qa","",{headers:{"sec-fetch-mode":"navigate"}})).headers.get("location"),"/__staging/login?next=%2Fworks%2F%3Fref%3Dqa");
+});
+test("staging login enforces origin, rate limit and secure cookie settings",async ()=>{
+ assert.equal((await worker.fetch(post(code,"https://other.example"),env)).status,403);
+ assert.equal((await worker.fetch(post("ff".repeat(32)),env)).status,401);
+ assert.equal(loginResult.status,303);
+ assert.equal(loginResult.headers.get("location"),"/works/");
+ assert.match(loginResult.headers.get("set-cookie"),/^__Host-safwat-stage=.*; Path=\/; Max-Age=28800; Secure; HttpOnly; SameSite=Lax$/);
+ rateAllowed=false;
+ try{assert.equal((await worker.fetch(post(),env)).status,429)}finally{rateAllowed=true}
 });
 test("renders exact assets and controlled dashboard with immutable release identifier",async ()=>{
  const site=await dispatch("/works/");

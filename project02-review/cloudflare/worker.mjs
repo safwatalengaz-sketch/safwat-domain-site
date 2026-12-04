@@ -1,4 +1,4 @@
-import {authorized} from "./access.mjs";
+import {sessionGate} from "./session.mjs";
 import {assembledVideo} from "./video.mjs";
 import {route,publishedPropertyPath} from "../origin/cms011/edge-router.mjs";
 import privateGateway from "../private-media.cjs";
@@ -33,7 +33,8 @@ export default {
  async fetch(request,env){
   const url=new URL(request.url),head=request.method==="HEAD";
   if(url.protocol!=="https:"||url.origin!==env.REVIEW_ORIGIN)return rejectBeforeAccess(421);
-  if(!await authorized(request,env))return rejectBeforeAccess(403);
+  const gate=await sessionGate(request,env,url);
+  if(gate)return gate;
   if(!["GET","HEAD"].includes(request.method))return deny(405);
   const key=env.STAGING_PUBLISHABLE;
   if(!key||!env.ASSETS)return deny(503);
@@ -71,5 +72,3 @@ export default {
   }catch{return deny(503);}
  },
 };
-
-
