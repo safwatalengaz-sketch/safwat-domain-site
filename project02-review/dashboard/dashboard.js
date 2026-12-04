@@ -885,6 +885,94 @@ async function loadCompany(contents,valid){
  else if(!history.data.length)audit.append(node("p","لا توجد تغييرات مسجلة.","note"));
  else for(const row of history.data)audit.append(node("p",stamp(row.changed_at)+" · "+row.changed_keys.map(key=>companyFields.find(field=>field[0]===key)?.[1]??key).join("، ")));
 }
+const staffPermissionGroups=[
+ ["النظرة العامة",[["overview.read","عرض"]]],
+ ["إدارة الإعلانات",[["advertising.read","عرض التقارير"]]],
+ ["قياس الموقع والبيكسلات",[["measurement.read","عرض"]]],
+ ["إدارة العقارات",[["properties.read","عرض"],["properties.update","تعديل"],["properties.publish","نشر"],["properties.unpublish","إيقاف النشر"],["properties.delete","حذف"]]],
+ ["إضافة ورفع العقار",[["properties.create","إضافة"],["media.upload","رفع الوسائط"],["media.manage","إدارة الوسائط"]]],
+ ["إعدادات الشركة",[["settings.read","عرض"],["settings.update","تعديل"]]],
+ ["الحسابات والصلاحيات",[["accounts.read","عرض"],["accounts.manage","إدارة الحسابات"],["permissions.manage","إدارة الصلاحيات"],["audit.read","سجل التغييرات"]]],
+];
+function staffProvisionForm(){
+ const sectionElement=section("إدارة الحسابات");
+ const reveal=node("button","إنشاء حساب جديد","primary-action");
+ reveal.type="button";reveal.setAttribute("aria-expanded","false");
+ const editor=node("form",null,"staff-form company-form");
+ editor.hidden=true;
+ const fields=[["name","اسم الموظف","text"],["email","البريد الإلكتروني","email"],["password","كلمة المرور","password"]];
+ let passwordInput;
+ for(const [key,title,type] of fields){
+  const label=node("label",title), input=node("input");
+  input.type=type;input.name=key;input.required=type!=="password";
+  if(key==="name")input.maxLength=120;
+  if(key==="email"){input.maxLength=254;input.autocomplete="off";input.dir="ltr";}
+  if(key==="password"){input.autocomplete="new-password";input.minLength=12;input.dir="ltr";passwordInput=input;}
+  label.append(input);editor.append(label);
+ }
+ const passwordToggle=node("button","إظهار كلمة المرور");
+ passwordToggle.type="button";
+ passwordToggle.onclick=()=>{
+  const hidden=passwordInput.type==="password";
+  passwordInput.type=hidden?"text":"password";
+  passwordToggle.textContent=hidden?"إخفاء كلمة المرور":"إظهار كلمة المرور";
+ };
+ editor.append(passwordToggle,node("p","اترك كلمة المرور فارغة عند إسناد صلاحيات إلى حساب موجود ومؤكّد.","note"));
+ const permissions=node("div",null,"staff-permissions");
+ for(const [title,actions] of staffPermissionGroups){
+  const group=node("fieldset"), caption=node("legend",title);
+  group.append(caption);
+  for(const [code,label] of actions){
+   const item=node("label"), control=node("input");
+   control.type="checkbox";control.name="permissions";control.value=code;
+   item.append(control,document.createTextNode(label));group.append(item);
+  }
+  permissions.append(group);
+ }
+ editor.append(permissions);
+ const submit=node("button","إنشاء الحساب وتفعيل الصلاحيات","primary-action"), state=node("p",null,"note");
+ submit.type="submit";state.setAttribute("role","status");
+ editor.append(submit,state);
+ reveal.onclick=()=>{
+  if(submit.disabled)return;
+  editor.hidden=!editor.hidden;
+  reveal.setAttribute("aria-expanded",String(!editor.hidden));
+  if(editor.hidden){passwordInput.value="";passwordInput.type="password";passwordToggle.textContent="إظهار كلمة المرور";}
+  else editor.elements.namedItem("name").focus();
+ };
+ const messages={
+  assigned:"تم إسناد الصلاحيات للحساب المؤكّد.",
+  assigned_pending_email_confirmation:"تم حفظ الحساب والصلاحيات. يظل الوصول مغلقًا حتى تأكيد البريد الإلكتروني.",
+  assigned_verification_email_pending:"تم حفظ الحساب والصلاحيات، وتعذر إرسال رسالة التأكيد. الوصول يظل مغلقًا.",
+  password_required:"أدخل كلمة مرور للحساب الجديد.",
+  invalid_fields:"راجع الاسم والبريد وكلمة المرور والأذونات.",
+  staff_already_exists:"هذا الموظف مسجّل بالفعل.",
+  email_verification_required:"يجب تأكيد البريد الحالي قبل إسناد الصلاحيات.",
+  assignment_denied:"تعذر إسناد هذه الصلاحيات.",
+  owner_required:"هذه العملية تتطلب صلاحية المالك.",
+  sign_in_required:"انتهت الجلسة. سجّل الدخول مرة أخرى.",
+  assignment_not_committed:"لم تُحفظ الصلاحيات. يمكنك إعادة المحاولة.",
+  staging_not_configured:"إنشاء الحساب غير مفعّل على هذه النسخة.",
+ };
+ editor.onsubmit=async event=>{
+  event.preventDefault();if(submit.disabled)return;
+  const values=new FormData(editor);
+  const selected=values.getAll("permissions");
+  if(!selected.length){state.textContent="اختر صلاحية واحدة على الأقل.";return;}
+  submit.disabled=true;state.textContent="جارٍ حفظ الحساب والصلاحيات…";
+  try{
+   const {data,error}=await client.functions.invoke("project02-staff-provision",{body:{
+    name:values.get("name"),email:values.get("email"),password:values.get("password"),permissions:selected,
+   }});
+   const body=error?.context instanceof Response?await error.context.json().catch(()=>null):data;
+   state.textContent=messages[body?.code]??"تعذر تنفيذ الطلب. تحقق من الاتصال وحاول مجددًا.";
+   if(!error&&body?.code?.startsWith("assigned"))editor.reset();
+  }catch{state.textContent="تعذر تنفيذ الطلب. تحقق من الاتصال وحاول مجددًا.";}
+  finally{passwordInput.value="";passwordInput.type="password";passwordToggle.textContent="إظهار كلمة المرور";submit.disabled=false;}
+ };
+ sectionElement.append(reveal,editor);
+ return sectionElement;
+}
 async function loadStaff(contents,valid){
  const rows=await rpc("safwat_settings_staff_directory");
  if(!valid())return;
@@ -908,8 +996,7 @@ async function loadStaff(contents,valid){
  }
  field.addEventListener("input",update);
  update();list.append(field,results);
- const management=section("إدارة الحسابات");
- management.append(node("p","إنشاء الحسابات وتعديل الصلاحيات غير متاحين في هذا الإصدار. دليل الحسابات يقرأ الأدوار الحالية من الخادم.","note"));
+ const management=staffProvisionForm();
  const layout=node("div",null,"staff-layout"), directory=node("div");
  directory.append(counters,list);layout.append(directory,management);
  contents.removeAttribute("aria-busy");contents.replaceChildren(layout);
