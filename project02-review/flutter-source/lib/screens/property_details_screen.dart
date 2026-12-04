@@ -727,15 +727,21 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
           children: [
             Expanded(
               child: FilledButton(
-                onPressed: () => ContactScreen.call(context),
+                onPressed: () => ContactScreen.call(
+                  context,
+                  number: p.details['phone']?.toString(),
+                ),
                 child: const Text('اتصال'),
               ),
             ),
             const SizedBox(width: 8),
             Expanded(
               child: FilledButton(
-                onPressed: () =>
-                    ContactScreen.whatsapp(context, message: p.inquiry),
+                onPressed: () => ContactScreen.whatsapp(
+                  context,
+                  message: p.text('inquiry'),
+                  number: p.details['whatsapp']?.toString(),
+                ),
                 child: const Text('واتساب'),
               ),
             ),

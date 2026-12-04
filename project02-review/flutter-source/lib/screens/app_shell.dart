@@ -3,6 +3,7 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:go_router/go_router.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
+import '../data/company_config.dart';
 import '../app.dart';
 import '../data/cms_property.dart';
 import 'about_screen.dart';
@@ -222,18 +223,25 @@ class AppShell extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 10),
-            const Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'صفوة الإنجاز',
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
-                ),
-                Text(
-                  'للخدمات العقارية',
-                  style: TextStyle(fontSize: 10, color: AppColors.muted),
-                ),
-              ],
+            Flexible(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    CompanyConfig.current.name,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const Text(
+                    'للخدمات العقارية',
+                    style: TextStyle(fontSize: 10, color: AppColors.muted),
+                  ),
+                ],
+              ),
             ),
           ],
         ),

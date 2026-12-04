@@ -332,7 +332,9 @@ class _PropertyRequestState extends State<_PropertyRequest> {
     }
     return _MeasuredScreen(
       path: '/properties/${property.slug}',
-      whatsappMessage: property.inquiry,
+      whatsappMessage: property.text('inquiry'),
+      whatsappNumber: property.details['whatsapp']?.toString(),
+      phoneNumber: property.details['phone']?.toString(),
       child: PropertyDetailsScreen(cms: property),
     );
   }
@@ -343,12 +345,16 @@ class _MeasuredScreen extends StatefulWidget {
     required this.path,
     required this.child,
     this.whatsappMessage,
+    this.whatsappNumber,
+    this.phoneNumber,
     this.preview = false,
   });
 
   final String path;
   final Widget child;
   final String? whatsappMessage;
+  final String? whatsappNumber;
+  final String? phoneNumber;
   final bool preview;
 
   @override
@@ -405,6 +411,7 @@ class _MeasuredScreenState extends State<_MeasuredScreen> {
                       : () => ContactScreen.whatsapp(
                           context,
                           message: widget.whatsappMessage,
+                          number: widget.whatsappNumber,
                         ),
                   icon: const FaIcon(FontAwesomeIcons.whatsapp, size: 24),
                 ),
@@ -420,7 +427,10 @@ class _MeasuredScreenState extends State<_MeasuredScreen> {
                   ),
                   onPressed: widget.preview
                       ? null
-                      : () => ContactScreen.call(context),
+                      : () => ContactScreen.call(
+                          context,
+                          number: widget.phoneNumber,
+                        ),
                   icon: const Icon(Icons.call_rounded, size: 23),
                 ),
               ],

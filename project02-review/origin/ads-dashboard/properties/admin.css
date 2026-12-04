@@ -196,3 +196,5 @@ summary { min-height:44px; padding:.6rem .2rem; color:var(--gold-light); cursor:
   .feature-options { grid-template-columns:repeat(2,minmax(0,1fr)) }
   .media-preview { grid-template-columns:repeat(2,minmax(0,1fr)) }
 }
+
+#map-frame{grid-column:1/-1;width:100%;height:165px;border:1px solid var(--border);border-radius:12px}

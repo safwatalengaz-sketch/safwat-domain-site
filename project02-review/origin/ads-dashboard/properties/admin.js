@@ -903,6 +903,22 @@ function syncMapLink() {
   try { url = new URL(input); } catch {}
   link.hidden = url?.protocol !== "https:";
   if (!link.hidden) link.href = url.href;
+  const load=get("map-load"), frame=get("map-frame");
+  if(!load||!frame)return;
+  load.hidden=true;frame.hidden=true;frame.removeAttribute("src");
+  if(link.hidden||!["www.google.com","maps.google.com","www.openstreetmap.org","openstreetmap.org"].includes(url.hostname))return;
+  const coordinates=url.searchParams.get("q")?.match(/^(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)$/)
+    ?? url.pathname.match(/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?),/)
+    ?? url.hash.match(/^#map=\d+\/(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)$/);
+  if(!coordinates)return;
+  const lat=Number(coordinates[1]),lon=Number(coordinates[2]),padding=.003;
+  if(Math.abs(lat)>85||Math.abs(lon)>179.99)return;
+  load.hidden=false;
+  load.onclick=()=>{
+    const embed=new URL("https://www.openstreetmap.org/export/embed.html");
+    embed.search=new URLSearchParams({bbox:[lon-padding,lat-padding,lon+padding,lat+padding].join(","),layer:"mapnik",marker:[lat,lon].join(",")});
+    frame.src=embed.href;frame.hidden=false;load.hidden=true;
+  };
 }
 form.elements.map_url.addEventListener("input",syncMapLink);
 form.addEventListener("input",event => { if (event.target.type !== "file") dirty = true; });

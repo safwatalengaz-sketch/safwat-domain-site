@@ -113,7 +113,7 @@ async function readSource(source,start,end,signal){
  const [base,contact,pixel]=await Promise.allSettled([
   readPages(rpc,"safwat_campaign_history_page",page,campaignCursor,{signal}),
   readPages(rpc,"safwat_contact_history_page",page,[...campaignCursor,["after_account","account_id"],["after_mode","import_mode"]],{signal}),
-  source==="google"?Promise.resolve([]):rpc("safwat_v2_pixel_receipts",{source_name:source},signal),
+  source==="google"||!staffCan("measurement.read")?Promise.resolve([]):rpc("safwat_v2_pixel_receipts",{source_name:source},signal),
  ]);
  const baseRows=base.value?.rows.map(row=>unpack(row,source))??[];
  const canonicalRows=canonical(contact.value?.rows??[]);
@@ -480,7 +480,7 @@ const trafficNames={...labels,direct:"مباشر",other:"أخرى"};
 const websiteFilters={property:"",source:"",campaign:"",event:"",test:config?.staging?"yes":"no"};
 let websiteAutoRefresh;
 let websiteRequest, websiteHistoryExpanded=false;
-const isAdvancedWebsite=()=>active==="website"&&reviewDetail();
+const isAdvancedWebsite=()=>active==="website"&&(staffAccess!==null||reviewDetail());
 function websiteDayData(site){
  const byDay=new Map();
  for(const row of site?.days??[]){
@@ -792,6 +792,12 @@ function render(){
  if(!overview()&&reviewDetail())report.append(advancedProvider(entries,rows,contactRows,scope));
 }
 async function refresh(){
+ if(staffAccess!==null&&active==="all"){await staffOverview();return;}
+ if(staffAccess!==null&&active==="website"){
+  try{const [start,end]=range();model={start,end};render();}catch(error){status.textContent=error.message;}
+  return;
+ }
+ if(staffAccess!==null&&!providerOrder.includes(active))return;
  let start,end;
  try{[start,end]=range();}catch(error){status.textContent=error.message;return;}
  const token=++generation;
@@ -803,8 +809,8 @@ async function refresh(){
  status.textContent="جارٍ تحميل التقارير…";report.setAttribute("aria-busy","true");
  const [sources,runs,...website]=await Promise.all([
   Promise.all(Object.keys(labels).map(source=>readSource(source,start,end,signal))),
-  rpc("safwat_v2_sync_status",{},signal).catch(()=>undefined),
-  ...["all",...Object.keys(labels)].map(source=>readWebsite(start,end,{test:config?.staging===true?"yes":"no",source:source==="all"?"":source},signal).catch(()=>undefined)),
+  staffAccess===null?rpc("safwat_v2_sync_status",{},signal).catch(()=>undefined):undefined,
+  ...["all",...Object.keys(labels)].map(source=>staffCan("measurement.read")?readWebsite(start,end,{test:config?.staging===true?"yes":"no",source:source==="all"?"":source},signal).catch(()=>undefined):undefined),
  ]);
  if(token!==generation||signal.aborted)return;
  const websiteBySource=Object.fromEntries(["all",...Object.keys(labels)].map((key,i)=>[key,website[i]]));
@@ -823,11 +829,13 @@ const companyFields = [
 let settingsTab="company", settingsGeneration=0;
 function renderSettings(){
  const current=++settingsGeneration;
+ if(settingsTab==="staff"&&!staffCan("accounts.read"))settingsTab="company";
  const page=node("div",null,"settings-page");
  const title=node("h1","الإعدادات والصلاحيات");
  const navigation=node("nav",null,"settings-tabs");
  navigation.setAttribute("aria-label","أقسام الإعدادات");
  for(const [key,label] of [["company","بيانات الشركة والموقع"],["staff","الحسابات والصلاحيات"]]){
+  if(key==="staff"&&!staffCan("accounts.read"))continue;
   const button=node("button",label);
   button.type="button";
   if(key===settingsTab)button.setAttribute("aria-current","page");
@@ -859,13 +867,14 @@ async function loadCompany(contents,valid){
   field.maxLength=type==="textarea"?3000:512;
   field.value=data?.settings?.[key]??"";
   if(["email","tel","url"].includes(type))field.dir="ltr";
+  field.readOnly=!staffCan("settings.update");
   item.append(field);form.append(item);
  }
  const save=node("button","حفظ بيانات الشركة","primary-action");
- save.type="submit";
+ save.type="submit";save.hidden=!staffCan("settings.update");
  form.append(save,status);
  form.addEventListener("submit",async event=>{
-  event.preventDefault();save.disabled=true;status.textContent="جارٍ الحفظ…";
+  event.preventDefault();if(!staffCan("settings.update"))return;save.disabled=true;status.textContent="جارٍ الحفظ…";
   const values=Object.fromEntries([...new FormData(form)].map(([key,value])=>[key,String(value).trim()]));
   try{
    const result=await client.rpc("safwat_save_company_settings",{data:values,expected_updated_at:version});
@@ -878,7 +887,9 @@ async function loadCompany(contents,valid){
  panel.append(form,node("p","الأرقام بصيغة دولية مثل +966. بيانات هذا القسم معزولة في بيئة الاختبار.","note"));
  const audit=section("سجل التغييرات الإدارية");
  contents.removeAttribute("aria-busy");
- contents.replaceChildren(panel,audit);
+ contents.replaceChildren(panel);
+ if(!staffCan("audit.read"))return;
+ contents.append(audit);
  const history=await client.from("safwat_company_audit").select("changed_keys,changed_at").order("changed_at",{ascending:false}).limit(20);
  if(!valid())return;
  if(history.error)audit.append(node("p","تعذرت قراءة سجل التغييرات.","note"));
@@ -894,7 +905,21 @@ const staffPermissionGroups=[
  ["إعدادات الشركة",[["settings.read","عرض"],["settings.update","تعديل"]]],
  ["الحسابات والصلاحيات",[["accounts.read","عرض"],["accounts.manage","إدارة الحسابات"],["permissions.manage","إدارة الصلاحيات"],["audit.read","سجل التغييرات"]]],
 ];
-function staffProvisionForm(){
+function staffPermissionFields(selected=[]){
+ const permissions=node("div",null,"staff-permissions");
+ for(const [title,actions] of staffPermissionGroups){
+  const group=node("fieldset"), caption=node("legend",title);
+  group.append(caption);
+  for(const [code,label] of actions){
+   const item=node("label"), control=node("input");
+   control.type="checkbox";control.name="permissions";control.value=code;control.checked=selected.includes(code);
+   item.append(control,document.createTextNode(label));group.append(item);
+  }
+  permissions.append(group);
+ }
+ return permissions;
+}
+function staffProvisionForm(onChanged){
  const sectionElement=section("إدارة الحسابات");
  const reveal=node("button","إنشاء حساب جديد","primary-action");
  reveal.type="button";reveal.setAttribute("aria-expanded","false");
@@ -918,18 +943,7 @@ function staffProvisionForm(){
   passwordToggle.textContent=hidden?"إخفاء كلمة المرور":"إظهار كلمة المرور";
  };
  editor.append(passwordToggle,node("p","اترك كلمة المرور فارغة عند إسناد صلاحيات إلى حساب موجود ومؤكّد.","note"));
- const permissions=node("div",null,"staff-permissions");
- for(const [title,actions] of staffPermissionGroups){
-  const group=node("fieldset"), caption=node("legend",title);
-  group.append(caption);
-  for(const [code,label] of actions){
-   const item=node("label"), control=node("input");
-   control.type="checkbox";control.name="permissions";control.value=code;
-   item.append(control,document.createTextNode(label));group.append(item);
-  }
-  permissions.append(group);
- }
- editor.append(permissions);
+ editor.append(staffPermissionFields());
  const submit=node("button","إنشاء الحساب وتفعيل الصلاحيات","primary-action"), state=node("p",null,"note");
  submit.type="submit";state.setAttribute("role","status");
  editor.append(submit,state);
@@ -966,15 +980,52 @@ function staffProvisionForm(){
    }});
    const body=error?.context instanceof Response?await error.context.json().catch(()=>null):data;
    state.textContent=messages[body?.code]??"تعذر تنفيذ الطلب. تحقق من الاتصال وحاول مجددًا.";
-   if(!error&&body?.code?.startsWith("assigned"))editor.reset();
+   if(!error&&body?.code?.startsWith("assigned")){editor.reset();await onChanged(false);}
   }catch{state.textContent="تعذر تنفيذ الطلب. تحقق من الاتصال وحاول مجددًا.";}
   finally{passwordInput.value="";passwordInput.type="password";passwordToggle.textContent="إظهار كلمة المرور";submit.disabled=false;}
  };
  sectionElement.append(reveal,editor);
  return sectionElement;
 }
+function staffActions(row,onChanged){
+ const details=node("details",null,"staff-actions"), summary=node("summary","إدارة الحساب");
+ const editor=node("form",null,"staff-form company-form");
+ const label=node("label","اسم الموظف");
+ const name=node("input");name.name="name";name.value=row.name;name.required=true;name.maxLength=120;
+ label.append(name);editor.append(label,staffPermissionFields(row.permissions));
+ const save=node("button","حفظ التعديلات","primary-action");
+ const toggle=node("button",row.enabled?"تعليق الحساب":"إعادة التفعيل");toggle.type="button";
+ const reset=node("button","إرسال رابط استعادة كلمة المرور");reset.type="button";reset.disabled=!row.confirmed;
+ const state=node("p",null,"note");state.setAttribute("role","status");
+ editor.append(save,toggle,reset,state);details.append(summary,editor);
+ async function submit(action,active){
+  save.disabled=true;toggle.disabled=true;reset.disabled=true;
+  state.textContent="جارٍ تنفيذ الطلب…";
+  try{
+   const permissions=new FormData(editor).getAll("permissions");
+   const request=action==="reset"?{action,id:row.id}:{action,id:row.id,active,version:row.version,
+     name:name.value,permissions};
+   const {data,error}=await client.functions.invoke("project02-staff-provision",{body:request});
+   const result=error?.context instanceof Response?await error.context.json().catch(()=>null):data;
+   if(result?.code==="staff_updated"){await onChanged();return;}
+   state.textContent=result?.code==="password_reset_requested"?"طُلب إرسال رابط الاستعادة إلى بريد الموظف.":
+    result?.code==="staff_version_changed"?"تغيّر السجل في جلسة أخرى. أعد فتح صفحة الحسابات.":"تعذر تنفيذ الطلب.";
+  } catch{state.textContent="تعذر تنفيذ الطلب.";}
+  finally{save.disabled=false;toggle.disabled=false;reset.disabled=!row.confirmed;}
+ }
+ editor.onsubmit=event=>{event.preventDefault();void submit("modify",row.enabled);};
+ toggle.onclick=()=>{
+  if(!confirm(row.enabled?"تعليق وصول الموظف؟":"إعادة تفعيل وصول الموظف؟"))return;
+  name.value=row.name;
+  for(const field of editor.querySelectorAll("[name=permissions]"))field.checked=row.permissions.includes(field.value);
+  void submit("modify",!row.enabled);
+ };
+ reset.onclick=()=>{if(confirm("إرسال رابط آمن إلى البريد الإلكتروني المسجّل؟"))void submit("reset");};
+ return details;
+}
 async function loadStaff(contents,valid){
- const rows=await rpc("safwat_settings_staff_directory");
+ const [legacy,managed]=await Promise.all([rpc("safwat_settings_staff_directory"),rpc("safwat_staff_managed_directory")]);
+ let rows=[...legacy,...managed];
  if(!valid())return;
  const counters=node("div",null,"cards settings-kpis");
  counters.append(card("الحسابات",num(rows.length),"impressions"),card("النشطة",num(rows.filter(row=>row.active).length),"whatsapp"),card("الموقوفة",num(rows.filter(row=>!row.active).length),"spend"));
@@ -987,23 +1038,50 @@ async function loadStaff(contents,valid){
   results.replaceChildren();
   for(const row of rows.filter(row=>row.email?.toLowerCase().includes(field.value.trim().toLowerCase()))){
    const item=node("li"), identity=node("div"), email=node("b",row.email);
-   email.dir="ltr";identity.append(email,node("small",roleNames[row.role_name]??row.role_name));
-   const state=node("span",row.active?"نشط":"موقوف","staff-status");
+   email.dir="ltr";identity.append(email,node("small",row.name??roleNames[row.role_name]??row.role_name));
+   const state=node("span",row.confirmed===false&&row.enabled?"بانتظار التحقق":row.active?"نشط":"موقوف","staff-status");
    state.dataset.active=String(row.active);
-   item.append(identity,state);results.append(item);
+   item.append(identity,state);if(row.id)item.append(staffActions(row,reload));results.append(item);
   }
   if(!results.children.length)results.append(node("li","لا توجد حسابات مطابقة."));
  }
  field.addEventListener("input",update);
  update();list.append(field,results);
- const management=staffProvisionForm();
+ async function reload(rebuild=true){
+  if(rebuild){await loadStaff(contents,valid);return;}
+  const updated=await rpc("safwat_staff_managed_directory");
+  if(!valid())return;
+  rows=[...legacy,...updated];
+  counters.replaceChildren(card("الحسابات",num(rows.length),"impressions"),card("النشطة",num(rows.filter(row=>row.active).length),"whatsapp"),card("الموقوفة",num(rows.filter(row=>!row.active).length),"spend"));
+  update();
+ }
+ const management=staffProvisionForm(reload);
  const layout=node("div",null,"staff-layout"), directory=node("div");
  directory.append(counters,list);layout.append(directory,management);
  contents.removeAttribute("aria-busy");contents.replaceChildren(layout);
 }
 
 
-let staffPropertySession=false;
+let staffAccess=null;
+const staffCan=permission=>staffAccess===null||staffAccess.includes(permission);
+async function staffOverview(){
+ let start,end;
+ try{[start,end]=range();}catch(error){status.textContent=error.message;return;}
+ const token=++generation;
+ report.replaceChildren(node("p","جارٍ تحميل النظرة العامة…","panel"));
+ try{
+  const data=await rpc("safwat_staff_overview",{start_day:start,end_day:end});
+  if(token!==generation)return;
+  report.replaceChildren(tablePanel("النظرة العامة · "+dayName(start,end),
+   ["المنصة","الحملات","الإنفاق","الظهور","النقرات"],data.map(row=>[
+    labels[row.source]??row.source,num(numeric(row.campaign_count)),
+    numeric(row.spend)===null?"غير متاح":amount(numeric(row.spend),row.currency),
+    num(numeric(row.impressions)),num(numeric(row.clicks)),
+   ])));
+ }catch{
+  if(token===generation)report.replaceChildren(node("p","تعذر تحميل النظرة العامة أو انتهت صلاحية الوصول.","panel"));
+ }
+}
 async function staffProperties(){
  const token=++generation;
  const table=section("إدارة العقارات");
@@ -1030,20 +1108,21 @@ async function connect(){
   status.replaceChildren(node("span","تقارير الإدارة تتطلب حساب المالك. "));
   const link=node("a","فتح لوحة المشاهدة المعتادة");link.href="/ads-dashboard/?tab=tiktok&view=legacy";status.append(link);return;
  }
- const staff=role!=="OWNER_ADMIN"&&((await rpc("safwat_staff_effective_permissions",{}))??[]).includes("properties.read");
- staffPropertySession=staff;
- if(role!=="OWNER_ADMIN"&&!staff)throw Error("هذه اللوحة مخصصة للإدارة.");
- byId("settings-open").hidden=staff;
- for(const control of sections)control.hidden=staff&&control.dataset.section!=="properties";
- if(staff){
-  form.hidden=true;byId("dashboard").hidden=false;
-  selectTab(tabFromUrl());return;
- }
+ staffAccess=role==="OWNER_ADMIN"?null:((await rpc("safwat_staff_effective_permissions",{}))??[]);
+ const supported=["properties.read","advertising.read","measurement.read","overview.read","settings.read"];
+ if(staffAccess!==null&&!staffAccess.some(permission=>supported.includes(permission))){clearProtectedView("هذه اللوحة مخصصة للإدارة.");return;}
+ byId("settings-open").hidden=!staffCan("settings.read");
+ for(const control of sections)control.hidden=staffAccess!==null&&
+  (control.dataset.section==="overview"?!(staffCan("overview.read")||staffCan("measurement.read")):
+  !staffCan({properties:"properties.read",reports:"advertising.read"}[control.dataset.section]));
+ for(const tab of tabs)tab.hidden=!staffCan(tab.dataset.tab==="website"?"measurement.read":"advertising.read");
  form.hidden=true;byId("dashboard").hidden=false;
- selectTab(tabFromUrl());await refresh();
+ const initial=tabFromUrl();
+ selectTab(staffAccess!==null&&initial==="all"&&!staffCan("overview.read")?(staffCan("measurement.read")?"website":staffCan("advertising.read")?"tiktok":staffCan("properties.read")?"properties":"settings"):initial);
+ if(staffAccess===null)await refresh();
 }
 function clearProtectedView(message){
- staffPropertySession=false;
+ staffAccess=null;
  ++generation;
  websiteRequest?.abort();websiteAutoRefresh=undefined;
  refreshRequest?.abort();
@@ -1052,6 +1131,20 @@ function clearProtectedView(message){
  byId("dashboard").hidden=true;form.hidden=false;
  status.textContent=message;
 }
+let staffPermissionCheck=false;
+async function recheckStaffPermissions(){
+ if(staffAccess===null||staffPermissionCheck||document.hidden)return;
+ staffPermissionCheck=true;
+ const previous=staffAccess;
+ try{
+  const current=await rpc("safwat_staff_effective_permissions",{});
+  if(staffAccess===previous&&JSON.stringify(current)!==JSON.stringify(previous))await connect();
+ }catch{
+  if(staffAccess===previous)clearProtectedView("انتهت صلاحية الدخول إلى الإدارة أو تغيرت الأذونات.");
+ }finally{staffPermissionCheck=false;}
+}
+window.addEventListener("focus",()=>void recheckStaffPermissions());
+setInterval(()=>void recheckStaffPermissions(),15000);
 if(config&&window.supabase){
  client=window.supabase.createClient(config.url,config.publishableKey);
  client.auth.onAuthStateChange(event=>{
@@ -1074,13 +1167,21 @@ function openReportLink(event){
  selectTab(tabFromUrl());
 }
 function selectTab(value){
- if(staffPropertySession){
-  byId("admin-platforms").hidden=true;byId("filters").hidden=true;
-  if(value==="properties"){void staffProperties();}
-  else {++generation;report.replaceChildren(node("p","هذا القسم غير متاح لحسابك.","panel"));}
-  return;
+ if(staffAccess!==null){
+  websiteRequest?.abort();websiteAutoRefresh=undefined;
+  refreshRequest?.abort();++generation;model=null;
+  if(value==="all"&&!staffCan("overview.read")&&staffCan("measurement.read"))value="website";
+  const need=value==="properties"?"properties.read":value==="website"?"measurement.read":
+   providerOrder.includes(value)?"advertising.read":value==="all"?"overview.read":value==="settings"?"settings.read":null;
+  if(!need||!staffCan(need)){
+   active=value;byId("filters").hidden=true;byId("admin-platforms").hidden=true;
+   report.replaceChildren(node("p","هذا القسم غير متاح لحسابك.","panel"));return;
+  }
+  if(value==="properties"){
+   active=value;byId("filters").hidden=true;byId("admin-platforms").hidden=true;
+   void staffProperties();return;
+  }
  }
-
  websiteRequest?.abort();websiteAutoRefresh=undefined;
  active=value;opened="";campaignPage=0;
  if(providerOrder.includes(value))lastProvider=value;
@@ -1097,7 +1198,9 @@ function selectTab(value){
  if(byId("admin-platforms"))byId("admin-platforms").hidden=["properties","settings"].includes(value);
  byId("filters").hidden=value==="settings";
  if(value==="settings")byId("settings-open").setAttribute("aria-current","page");else byId("settings-open").removeAttribute("aria-current");
- if(model){setCampaignOptions();render();}
+ if(staffAccess!==null&&value==="settings"){renderSettings();}
+ else if(staffAccess!==null){void refresh();}
+ else if(model){setCampaignOptions();render();}
 }
 function navigate(value){
  const url=new URL(location.href);

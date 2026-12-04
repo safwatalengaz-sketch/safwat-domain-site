@@ -6,6 +6,7 @@ import 'package:flutter_web_plugins/url_strategy.dart';
 
 import 'app.dart';
 import 'data/cms_property.dart';
+import 'data/company_config.dart';
 
 @JS('safwatCmsPreview')
 external JSString? get _preview;
@@ -33,9 +34,10 @@ class CmsPathUrlStrategy extends PathUrlStrategy {
   }
 }
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   setUrlStrategy(CmsPathUrlStrategy());
+  await CompanyConfig.load();
   final payload = _preview;
   if (payload == null) {
     runApp(const SafwatApp());

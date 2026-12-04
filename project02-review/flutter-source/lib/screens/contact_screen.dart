@@ -7,20 +7,39 @@ import 'package:url_launcher/url_launcher.dart';
 import '../analytics/marketing.dart';
 import '../app.dart';
 import '../data/property_data.dart';
+import '../data/company_config.dart';
 import '../widgets/common.dart';
 import 'privacy_screen.dart';
 
 class ContactScreen extends StatelessWidget {
   const ContactScreen({super.key});
 
-  static Future<void> call(BuildContext context) async =>
-      _launch(context, Uri(scheme: 'tel', path: PropertyData.phone));
-  static Future<void> whatsapp(BuildContext context, {String? message}) async {
-    final uri = Uri.parse(PropertyData.whatsapp);
-    return _launch(
-      context,
-      message == null ? uri : uri.replace(queryParameters: {'text': message}),
+  static Future<void> call(BuildContext context, {String? number}) async =>
+      _launch(
+        context,
+        Uri(
+          scheme: 'tel',
+          path:
+              CompanyConfig.phoneNumber(number) ?? CompanyConfig.current.phone,
+        ),
+      );
+
+  static Future<void> whatsapp(
+    BuildContext context, {
+    String? message,
+    String? number,
+  }) async {
+    final company = CompanyConfig.current;
+    final target = CompanyConfig.phoneNumber(number) ?? company.whatsapp;
+    final inquiry = message?.trim().isNotEmpty == true
+        ? message!
+        : company.inquiry;
+    final uri = Uri.https(
+      'wa.me',
+      '/${target.substring(1)}',
+      inquiry.isEmpty ? null : {'text': inquiry},
     );
+    return _launch(context, uri);
   }
 
   static Future<void> _launch(BuildContext context, Uri uri) async {
@@ -65,9 +84,9 @@ class ContactScreen extends StatelessWidget {
                   ?.copyWith(color: AppColors.navy),
             ),
             const SizedBox(height: 5),
-            const Text(
-              'فريق صفوة الإنجاز جاهز للرد على استفساراتكم.',
-              style: TextStyle(color: AppColors.muted),
+            Text(
+              'فريق ${CompanyConfig.current.name} جاهز للرد على استفساراتكم.',
+              style: const TextStyle(color: AppColors.muted),
             ),
             const SizedBox(height: 18),
             SizedBox(
@@ -82,7 +101,7 @@ class ContactScreen extends StatelessWidget {
               icon: const Icon(Icons.call_rounded),
               color: AppColors.navy,
               title: 'اتصال هاتفي',
-              subtitle: '055 120 4411',
+              subtitle: CompanyConfig.current.phone,
               onTap: () => call(context),
             ),
             const SizedBox(height: 10),
@@ -93,6 +112,32 @@ class ContactScreen extends StatelessWidget {
               subtitle: 'راسل صفوة الإنجاز',
               onTap: () => whatsapp(context),
             ),
+            for (final number in CompanyConfig.current.extraPhones) ...[
+              const SizedBox(height: 10),
+              _ContactTile(
+                icon: const Icon(Icons.call_rounded),
+                color: AppColors.navy,
+                title: 'هاتف إضافي',
+                subtitle: number,
+                onTap: () => call(context, number: number),
+              ),
+            ],
+            if (CompanyConfig.current.text('official_email').isNotEmpty) ...[
+              const SizedBox(height: 10),
+              _ContactTile(
+                icon: const Icon(Icons.email_outlined),
+                color: AppColors.navy,
+                title: 'البريد الرسمي',
+                subtitle: CompanyConfig.current.text('official_email'),
+                onTap: () => _launch(
+                  context,
+                  Uri(
+                    scheme: 'mailto',
+                    path: CompanyConfig.current.text('official_email'),
+                  ),
+                ),
+              ),
+            ],
             const SizedBox(height: 22),
             const SectionTitle('تابعونا'),
             const SizedBox(height: 12),
@@ -108,8 +153,13 @@ class ContactScreen extends StatelessWidget {
                     color: const Color(0xFFFFFC00),
                     foreground: Colors.black,
                     label: 'سناب شات',
-                    onTap: () =>
-                        _launch(context, Uri.parse(PropertyData.snapchat)),
+                    onTap: () => _launch(
+                      context,
+                      CompanyConfig.current.url(
+                        'snapchat',
+                        PropertyData.snapchat,
+                      )!,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -123,70 +173,110 @@ class ContactScreen extends StatelessWidget {
                     color: Colors.black,
                     foreground: Colors.white,
                     label: 'تيك توك',
-                    onTap: () =>
-                        _launch(context, Uri.parse(PropertyData.tiktok)),
+                    onTap: () => _launch(
+                      context,
+                      CompanyConfig.current.url('tiktok', PropertyData.tiktok)!,
+                    ),
                   ),
                 ),
               ],
             ),
+            for (final (key, label, icon, color) in [
+              (
+                'instagram',
+                'إنستغرام',
+                FontAwesomeIcons.instagram,
+                const Color(0xFFC13584),
+              ),
+              (
+                'facebook',
+                'فيسبوك',
+                FontAwesomeIcons.facebook,
+                const Color(0xFF1877F2),
+              ),
+              (
+                'youtube',
+                'يوتيوب',
+                FontAwesomeIcons.youtube,
+                const Color(0xFFFF0000),
+              ),
+              ('x', 'إكس', FontAwesomeIcons.xTwitter, Colors.black),
+            ])
+              if (CompanyConfig.current.url(key) case final Uri uri) ...[
+                const SizedBox(height: 10),
+                _ContactTile(
+                  icon: FaIcon(icon),
+                  color: color,
+                  title: label,
+                  subtitle: uri.host,
+                  onTap: () => _launch(context, uri),
+                ),
+              ],
             const SizedBox(height: 22),
             const SectionTitle('موقع المكتب'),
             const SizedBox(height: 5),
-            const Text(
-              'زورونا في المدينة المنورة، وافتحوا موقع المكتب مباشرةً على الخريطة.',
-              style: TextStyle(color: AppColors.muted, fontSize: 13),
+            Text(
+              CompanyConfig.current.text(
+                'address',
+                'زورونا في المدينة المنورة، وافتحوا موقع المكتب مباشرةً على الخريطة.',
+              ),
+              style: const TextStyle(color: AppColors.muted, fontSize: 13),
             ),
             const SizedBox(height: 12),
             AppCard(
               padding: const EdgeInsets.all(8),
               child: Column(
                 children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(13),
-                    child: SizedBox(
-                      height: 220,
-                      child: FlutterMap(
-                        options: const MapOptions(
-                          initialCenter: LatLng(24.4768611, 39.5066111),
-                          initialZoom: 14,
-                          interactionOptions: InteractionOptions(
-                            flags:
-                                InteractiveFlag.all & ~InteractiveFlag.rotate,
+                  if (CompanyConfig.current.url('map_url') == null)
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(13),
+                      child: SizedBox(
+                        height: 220,
+                        child: FlutterMap(
+                          options: const MapOptions(
+                            initialCenter: LatLng(24.4768611, 39.5066111),
+                            initialZoom: 14,
+                            interactionOptions: InteractionOptions(
+                              flags:
+                                  InteractiveFlag.all & ~InteractiveFlag.rotate,
+                            ),
                           ),
-                        ),
-                        children: [
-                          TileLayer(
-                            urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                            userAgentPackageName: 'com.safwat.property',
-                          ),
-                          MarkerLayer(
-                            markers: [
-                              Marker(
-                                point: LatLng(24.4768611, 39.5066111),
-                                width: 48,
-                                height: 48,
-                                child: const Icon(
-                                  Icons.location_on_rounded,
-                                  color: AppColors.gold,
-                                  size: 42,
-                                  shadows: [
-                                    Shadow(color: Colors.white, blurRadius: 5),
-                                  ],
+                          children: [
+                            TileLayer(
+                              urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                              userAgentPackageName: 'com.safwat.property',
+                            ),
+                            MarkerLayer(
+                              markers: [
+                                Marker(
+                                  point: LatLng(24.4768611, 39.5066111),
+                                  width: 48,
+                                  height: 48,
+                                  child: const Icon(
+                                    Icons.location_on_rounded,
+                                    color: AppColors.gold,
+                                    size: 42,
+                                    shadows: [
+                                      Shadow(
+                                        color: Colors.white,
+                                        blurRadius: 5,
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                              ),
-                            ],
-                          ),
-                          RichAttributionWidget(
-                            attributions: [
-                              TextSourceAttribution(
-                                '© OpenStreetMap contributors',
-                              ),
-                            ],
-                          ),
-                        ],
+                              ],
+                            ),
+                            RichAttributionWidget(
+                              attributions: [
+                                TextSourceAttribution(
+                                  '© OpenStreetMap contributors',
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(8, 12, 8, 4),
                     child: Row(
@@ -198,14 +288,17 @@ class ContactScreen extends StatelessWidget {
                         const SizedBox(width: 8),
                         const Expanded(
                           child: Text(
-                            'موقع المكتب في المدينة المنورة',
+                            'موقع المكتب على الخريطة',
                             style: TextStyle(fontWeight: FontWeight.w700),
                           ),
                         ),
                         TextButton.icon(
                           onPressed: () => _launch(
                             context,
-                            Uri.parse(PropertyData.officeMap),
+                            CompanyConfig.current.url(
+                              'map_url',
+                              PropertyData.officeMap,
+                            )!,
                           ),
                           icon: const Icon(Icons.directions_rounded, size: 18),
                           label: const Text('الاتجاهات'),

@@ -1,12 +1,12 @@
 {
-  "release": "85779c018ebb7fbe885c9e213c1768ce24f7b506725aa4a259b67ceea66f9306",
-  "parent": "0af73881239c863cca718b00ba4d2d561c9f41990bcc120eac9ec115ca1366f4",
+  "release": "2dd155b72ef7b6e1b10eef5f65cb898a4ad055f863eb869e14595c5ba98904bf",
+  "parent": "85779c018ebb7fbe885c9e213c1768ce24f7b506725aa4a259b67ceea66f9306",
   "environment": "supabase-staging",
   "files": [
     {
       "file": "dashboard/dashboard.js",
-      "bytes": 69253,
-      "sha256": "317a09be59a3dc516cb3eb869c45086869089075238bf5dce392f90b6b92fade"
+      "bytes": 76323,
+      "sha256": "833a1a93c7da55ffc9ff273ec179bf12d354b6d42a95c16b9f41da504c162d1f"
     },
     {
       "file": "dashboard/format.js",
@@ -130,18 +130,18 @@
     },
     {
       "file": "origin/ads-dashboard/properties/admin.css",
-      "bytes": 14279,
-      "sha256": "cdc58c98e7d91ee7e779eba6a6a654d9a7f16958bcddb5d7586fb11e099147f9"
+      "bytes": 14383,
+      "sha256": "17a5ae5beb9cb3f8ed517de74c173cceb42868fe5af21a9d7d5638be672d9825"
     },
     {
       "file": "origin/ads-dashboard/properties/admin.js",
-      "bytes": 48512,
-      "sha256": "e868f85f2c2ee402b1e41f9c86e1a7979928a07b4c11c7612eae5b61a5c57374"
+      "bytes": 49517,
+      "sha256": "f368fe51935b499581e8a6e1c5c8416361866087bfbd03f79388013b93480408"
     },
     {
       "file": "origin/ads-dashboard/properties/index.html",
-      "bytes": 15815,
-      "sha256": "f2ba3d0af588689b8f8299ef7f6309499a2058be32bf8effd88aa2311d82ea7e"
+      "bytes": 16027,
+      "sha256": "cb6526a753090a15fcf10836ecc96d8207157c5e695c91bcb2ba4bf829502bf3"
     },
     {
       "file": "origin/ads-dashboard/properties/media-journal.js",
@@ -755,8 +755,8 @@
     },
     {
       "file": "origin/cms012-flutter/assets/fonts/MaterialIcons-Regular.otf",
-      "bytes": 6988,
-      "sha256": "2060ff8fec993ef2a4847561d7edb403caddcf0bd1f2113f083f15b19a0e262c"
+      "bytes": 7076,
+      "sha256": "4832bd7615cc0c5e81d44493c8b42c20bbf7cb18498a072ab8fdce794d7d6402"
     },
     {
       "file": "origin/cms012-flutter/assets/NOTICES",
@@ -775,8 +775,8 @@
     },
     {
       "file": "origin/cms012-flutter/assets/packages/font_awesome_flutter/lib/fonts/Font-Awesome-7-Brands-Regular-400.otf",
-      "bytes": 2484,
-      "sha256": "bedae0d59d2677601ea136f93c0b100a4c7766b81cea43a9d91b99a81ebc4a10"
+      "bytes": 3156,
+      "sha256": "ac03a7a2d6b1d47ffd47b378681876511ec56130c9cfd9c3f771ff9605becb84"
     },
     {
       "file": "origin/cms012-flutter/assets/packages/font_awesome_flutter/lib/fonts/Font-Awesome-7-Free-Regular-400.otf",
@@ -895,8 +895,8 @@
     },
     {
       "file": "origin/cms012-flutter/main.dart.js",
-      "bytes": 3079956,
-      "sha256": "3f319201c6dce3e1ecfe0ccb8acf9734385bbc4026d0d6f354305d13d1b02d42"
+      "bytes": 3086904,
+      "sha256": "cc69ce7db2e2cf27da1bb7c839543cbec9765b65484a036b5ecd7552b667345c"
     },
     {
       "file": "origin/favicon.png",

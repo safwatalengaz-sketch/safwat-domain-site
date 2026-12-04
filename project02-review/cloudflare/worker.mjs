@@ -50,6 +50,14 @@ export default {
     return served(Response.json({release:manifest.release,environment:manifest.environment,adapter:manifest.adapter}));
    }
    if(pathname===privateMediaPath)return served(await privateGateway.privateMedia(request,{url:staging,publishableKey:key}));
+   if(pathname==="/company-settings.json"){
+    const response=await fetch(staging+"/rest/v1/rpc/safwat_public_company_config",{
+     method:"POST",headers:{apikey:key,"content-type":"application/json"},body:"{}",
+     redirect:"error",signal:AbortSignal.timeout(3000),
+    });
+    if(!response.ok)return deny(503);
+    return served(Response.json(await response.json()));
+   }
    if(pathname==="/ads-dashboard/config.js"){
     const config=JSON.stringify({url:staging,publishableKey:key,staging:true,privateMediaPath});
     return served(new Response("const SAFWAT_CONFIG="+config+";window.WEB031_CONFIG=SAFWAT_CONFIG;",{headers:{"content-type":apiJs}}));

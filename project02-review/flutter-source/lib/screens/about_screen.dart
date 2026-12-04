@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../data/company_config.dart';
 import '../app.dart';
 import '../data/property_data.dart';
 import '../widgets/common.dart';
@@ -32,7 +33,7 @@ class AboutScreen extends StatelessWidget {
             const Eyebrow('من نحن'),
             const SizedBox(height: 5),
             Text(
-              'صفوة الإنجاز\nللخدمات العقارية',
+              '${CompanyConfig.current.name}\nللخدمات العقارية',
               style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                 color: AppColors.navy,
                 fontWeight: FontWeight.w900,
@@ -40,9 +41,12 @@ class AboutScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 12),
-            const Text(
-              'صفوة الإنجاز مؤسسة عقارية في المدينة المنورة، نعمل عبر مراحل العقار كاملة: نطوّر المشروعات والفرص، وننفّذ أعمال التشطيب وتجهيز الوحدات، ثم نتولى تسويق العقارات وبيعها، بما في ذلك الوحدات الجاهزة.',
-              style: TextStyle(
+            Text(
+              CompanyConfig.current.text(
+                'description',
+                'صفوة الإنجاز مؤسسة عقارية في المدينة المنورة، نعمل عبر مراحل العقار كاملة: نطوّر المشروعات والفرص، وننفّذ أعمال التشطيب وتجهيز الوحدات، ثم نتولى تسويق العقارات وبيعها، بما في ذلك الوحدات الجاهزة.',
+              ),
+              style: const TextStyle(
                 fontSize: 16,
                 color: AppColors.ink,
                 fontWeight: FontWeight.w500,

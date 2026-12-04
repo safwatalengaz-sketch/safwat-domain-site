@@ -38,6 +38,43 @@ Deno.serve(async (request) => {
   let body;
   try { body = JSON.parse(raw); } catch { return response(400, "invalid_request"); }
   if (!body || typeof body !== "object") return response(400, "invalid_request");
+  if (body.action === "modify" || body.action === "reset") {
+    const targetId = typeof body.id === "string" ? body.id : "";
+    if (!/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(targetId))
+      return response(422, "invalid_fields");
+
+    // A caller-scoped, live directory check excludes the owner and legacy-role accounts.
+    const directory = await caller.rpc("safwat_staff_managed_directory");
+    if (directory.error) return response(403, "assignment_denied");
+    const staff = directory.data?.find((row: { id: string }) => row.id === targetId);
+    if (!staff) return response(404, "staff_not_found");
+
+    if (body.action === "reset") {
+      if (!staff.confirmed || !staff.email) return response(409, "email_verification_required");
+      const audit = await caller.rpc("safwat_staff_request_recovery", { target: targetId });
+      if (audit.error || audit.data !== staff.email) return response(403, "assignment_denied");
+      const { error } = await caller.auth.resetPasswordForEmail(staff.email, {
+        redirectTo: origin + "/account/",
+      });
+      if (error) return response(error.status === 429 ? 429 : 503, "password_reset_unavailable");
+      return response(200, "password_reset_requested");
+    }
+
+    if (typeof body.version !== "string" || !/^[1-9]\d{0,17}$/.test(body.version) ||
+        typeof body.active !== "boolean")
+      return response(422, "invalid_fields");
+    const service = createClient(url, serviceKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const { error } = await service.rpc("safwat_staff_commit", {
+      actor: identity.user.id, target: targetId, employee_name: body.name,
+      requested: body.permissions, enable_access: body.active, expected_version: body.version,
+    });
+    if (error) return response(error.code === "40001" ? 409 : error.code === "42501" ? 403 : 422,
+      error.code === "40001" ? "staff_version_changed" : "assignment_denied");
+    return response(200, "staff_updated");
+  }
+  if (body.action !== undefined) return response(400, "invalid_request");
   const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
   const name = typeof body.name === "string" ? body.name.trim() : "";
   const password = typeof body.password === "string" ? body.password : "";
