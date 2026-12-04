@@ -18,7 +18,7 @@ const bucket = "safwat-property-media";
 const table = "safwat_property_listings";
 const fields = ["title","kind","transaction_type","location","price","area","reference","license","map_url","description","features","inquiry"];
 const sizes = {cover:1,photos:30,videos:5,posters:5};
-const detailFields = ["city","district","availability","rental_period","land_area","built_area","rooms","bathrooms"];
+const detailFields = ["city","district","availability","rental_period","land_area","built_area","rooms","bathrooms","usage","halls","floor","phone","whatsapp"];
 const unitFields = [["title","العنوان"],["description","الوصف"],["area","المساحة"],["specifications","المواصفات"],["availability","التوفر"]];
 const extensions = {"image/jpeg":"jpg","image/png":"png","image/webp":"webp","video/mp4":"mp4","video/webm":"webm"};
 const storage = {
@@ -68,7 +68,13 @@ function syncRental() {
 }
 form.elements.kind.onchange=syncRental;
 
-function show(message) { get(get("admin").hidden ? "status" : "editor-status").textContent = message; }
+let editorOpen = false;
+function switchEditor(visible) {
+  editorOpen = visible;
+  get("property-library-view").hidden = visible;
+  form.hidden = !visible;
+}
+function show(message) { get(get("admin").hidden ? "status" : editorOpen ? "editor-status" : "library-status").textContent = message; }
 function node(tag,text) {
   const item = document.createElement(tag);
   if (text) item.textContent = toLatinDigits(text);
@@ -166,12 +172,13 @@ function choose(slug, focus = false) {
   dirty = false;
   form.reset();
   for (const key of fields) if (current) form.elements.namedItem(key).value = ["price","area"].includes(key)?toLatinDigits(current[key]):current[key] ?? "";
-  for(const key of detailFields) form.elements.namedItem(key).value=["land_area","built_area","rooms","bathrooms"].includes(key)?toLatinDigits(current?.details?.[key]):current?.details?.[key]??"";
+  for(const key of detailFields) form.elements.namedItem(key).value=["land_area","built_area","rooms","bathrooms","halls","floor","phone","whatsapp"].includes(key)?toLatinDigits(current?.details?.[key]):current?.details?.[key]??"";
   if(current&&!form.elements.city.value) form.elements.city.value=current.location;
   form.elements.negotiable.checked=current?.details?.negotiable===true;
   get("units").replaceChildren();
   for(const unit of current?.details?.units??[]) addUnit(unit);
   syncRental();
+  syncMapLink();
   get("hide").hidden = !current?.published;
   get("draft").hidden = !!current?.published;
   get("publish").textContent = current?.published ? "حفظ التعديلات المنشورة" : "نشر العرض";
@@ -185,34 +192,96 @@ function choose(slug, focus = false) {
   };
   renderPreviews();
   renderMarketingLink();
-  if (focus) { show(""); get("editor-title").focus(); }
+  if (focus) { switchEditor(true); show(""); get("editor-title").focus(); }
+  return true;
 }
 
+const listingCoverUrls = new Set();
+function clearListingCovers() {
+  for (const url of listingCoverUrls) URL.revokeObjectURL(url);
+  listingCoverUrls.clear();
+}
+function publicationState(item) {
+  return item.published ? "published" : item.details?.publication_status === "paused" ? "paused" : "draft";
+}
+const publicationNames = {published:"منشور", paused:"موقوف", draft:"مسودة"};
+const transactionNames = {sale:"للبيع",rent:"للإيجار"};
+
 function renderListings() {
+  clearListingCovers();
   const target = get("listing-list");
   const filter = get("listing-filter").value;
   const transaction = get("transaction-filter").value;
+  const kind = get("kind-filter").value;
   const search = get("listing-search").value.trim().normalize("NFKC").toLowerCase();
+  const all = [...listings.values()];
+  get("count-all").textContent = transferNumber.format(all.length);
+  for (const state of Object.keys(publicationNames)) {
+    get("count-" + state).textContent = transferNumber.format(all.filter(item => publicationState(item) === state).length);
+  }
+  const images = all.reduce((sum,item) => sum + Number(Boolean(item.cover)) + (item.photos?.length ?? 0),0);
+  const videos = all.reduce((sum,item) => sum + (item.videos?.length ?? 0),0);
+  get("library-images").textContent = transferNumber.format(images);
+  get("library-videos").textContent = transferNumber.format(videos);
   const pending = [...pendingListingDeletes.values()].map(task => button("إعادة محاولة حذف ملفات " + task.title, () => void deleteListing(task.slug)));
-  const filtered = [...listings.values()].filter(item =>
-    (filter === "all" || item.published === (filter === "published")) &&
+  const filtered = all.filter(item =>
+    (filter === "all" || publicationState(item) === filter) &&
     (!transaction || item.transaction_type === transaction) &&
+    (!kind || item.kind === kind) &&
     (!search || [item.title,item.location,item.reference].some(value =>
       String(value ?? "").normalize("NFKC").toLowerCase().includes(search))));
   filtered.sort((a,b) => Date.parse(b.updated_at) - Date.parse(a.updated_at));
-  if (!filtered.length) { target.replaceChildren(...pending,node("p","لا توجد عروض مطابقة.")); return; }
   target.replaceChildren(...pending,...filtered.map(item => {
     const card = node("article");
     card.className = "listing-card";
+    const cover = node("div","لا توجد صورة غلاف");
+    cover.className = "listing-cover";
+    if (item.cover) {
+      cover.textContent = "جارٍ تحميل الغلاف…";
+      void readPrivateMedia(item.cover).then(async response => {
+        if (!response.ok) throw Error();
+        const image = await response.blob();
+        if (!cover.isConnected) return;
+        const src = URL.createObjectURL(image);
+        listingCoverUrls.add(src);
+        const img = node("img");
+        img.src = src;
+        img.alt = item.title;
+        cover.replaceChildren(img);
+      }).catch(() => { cover.textContent = "تعذر تحميل الغلاف"; });
+    }
+    const meta = node("div");
+    const state = publicationState(item);
+    const badge = node("span",publicationNames[state]);
+    badge.className = "state-badge";
+    badge.dataset.state = state;
+    meta.append(node("h3",item.title),badge);
+    for (const value of [item.reference && ("مرجع العقار " + item.reference),
+      [item.kind,transactionNames[item.transaction_type],item.location].filter(Boolean).join(" · "),
+      item.price && (item.price + " ر.س"), item.area && (item.area + " م²")]) {
+      if (value) meta.append(node("p",value));
+    }
     const actions = node("div");
     actions.className = "listing-actions";
-    actions.append(button("تعديل", () => choose(item.slug,true)),button("حذف العرض", () => void deleteListing(item.slug)));
-    actions.append(viewLink(item));
-    card.append(node("h3",item.title), node("p",(item.published ? "منشور" : "مسودة") + " · " + item.location + ({sale:" · بيع",rent:" · إيجار"}[item.transaction_type] ?? "")), actions);
+    const edit = button("تعديل", () => choose(item.slug,true));
+    edit.className = "primary";
+    const publication = button(item.published ? "إيقاف النشر" : "نشر العقار", () => {
+      if (!choose(item.slug,true)) return;
+      if (item.published) {
+        if (confirm("إيقاف نشر «" + item.title + "»؟")) void save(false,true);
+      } else {
+        get("publish").focus();
+      }
+    });
+    const remove = button("حذف", () => void deleteListing(item.slug));
+    remove.className = "danger";
+    remove.setAttribute("aria-label","حذف " + item.title);
+    actions.append(viewLink(item),edit,publication,remove);
+    card.append(cover,meta,actions);
     return card;
   }));
+  if (!filtered.length) target.append(node("p","لا توجد عقارات مطابقة."));
 }
-
 const privatePreviewUrls = new Set();
 function clearPrivatePreviews() {
   for (const url of privatePreviewUrls) URL.revokeObjectURL(url);
@@ -600,9 +669,11 @@ async function saveLocked(publish, hide) {
     if (published && (!row.description || !row.license || !mediaItems.cover.some(item => !item.removed && !item.detached)))
       throw new Error("أضف الوصف ورقم ترخيص الإعلان والغلاف قبل النشر.");
     show("جارٍ حفظ العرض…");
+    if (hide) row.details={...current.details,publication_status:"paused"};
     if (!hide) {
       row.details=readDetails();
-      if(row.kind==="أرض") for(const key of ["built_area","rooms","bathrooms"]) delete row.details[key];
+      if (current?.details?.publication_status === "paused" && !published) row.details.publication_status="paused";
+      if(row.kind==="أرض") for(const key of ["built_area","rooms","bathrooms","halls","floor"]) delete row.details[key];
       if(!current && !hasPendingMedia()){
         const ref=propertyReference(row.reference);
         if(!ref && Object.values(mediaItems).some(items => items.some(item => item.file && !item.removed))) throw new Error("أدخل مرجعًا ثابتًا للعرض قبل رفع الوسائط حتى تتمكن من استئناف الرفع بعد إعادة فتح الصفحة.");
@@ -657,7 +728,72 @@ async function saveLocked(publish, hide) {
 get("add-unit").onclick=()=>{addUnit();dirty=true;};
 form.elements.transaction_type.onchange=syncRental;
 get("new-listing").onclick = () => choose("",true);
-get("transaction-filter").onchange = get("listing-filter").onchange = get("listing-search").oninput = renderListings;
+get("kind-filter").onchange = get("transaction-filter").onchange = get("listing-filter").onchange = get("listing-search").oninput = renderListings;
+get("editor-back").onclick = () => {
+  if (busy || pendingListingDeletes.size || hasPendingMedia()) {
+    show("أكمل حفظ الوسائط أو حذفها قبل العودة إلى المكتبة.");
+    return;
+  }
+  if (dirty && !confirm("تجاهل التغييرات غير المحفوظة؟")) return;
+  choose("");
+  switchEditor(false);
+  get("new-listing").focus();
+};
+for (const layout of ["grid","list"]) {
+  get(layout + "-layout").onclick = () => {
+    get("listing-list").classList.toggle("list-mode",layout === "list");
+    get("grid-layout").setAttribute("aria-pressed",String(layout === "grid"));
+    get("list-layout").setAttribute("aria-pressed",String(layout === "list"));
+  };
+}
+const previewDialog = get("draft-preview");
+const dialogMediaUrls = new Set();
+get("close-preview").onclick = () => previewDialog.close();
+previewDialog.addEventListener("close",() => {
+  for (const url of dialogMediaUrls) URL.revokeObjectURL(url);
+  dialogMediaUrls.clear();
+  get("draft-preview-content").replaceChildren();
+});
+get("preview-draft").onclick = () => {
+  const body = get("draft-preview-content");
+  const value = name => form.elements.namedItem(name).value.trim();
+  body.replaceChildren(node("h3",value("title") || "عقار بدون عنوان"));
+  for (const name of ["reference","kind","city","district","price","area","description","license"]) {
+    if (value(name)) body.append(node("p",value(name)));
+  }
+  for (const type of ["cover","photos","videos"]) {
+    for (const media of mediaItems[type].filter(item => !item.removed && !item.detached)) {
+      const element = node(type === "videos" ? "video" : "img");
+      if (type === "videos") {
+        element.controls = true;
+        element.preload = "metadata";
+      } else element.alt = value("title") || "صورة العقار";
+      body.append(element);
+      const populate = blob => {
+        if (!element.isConnected) return;
+        const url = URL.createObjectURL(blob);
+        dialogMediaUrls.add(url);
+        element.src = url;
+      };
+      if (media.file) populate(media.file);
+      else void readPrivateMedia(media.path).then(async response => {
+        if (!response.ok) throw Error();
+        populate(await response.blob());
+      }).catch(() => element.replaceWith(node("p","تعذر تحميل الوسائط.")));
+    }
+  }
+  previewDialog.showModal();
+};
+function syncMapLink() {
+  const input = form.elements.map_url.value.trim();
+  const link = get("map-preview");
+  if (!link) return;
+  let url;
+  try { url = new URL(input); } catch {}
+  link.hidden = url?.protocol !== "https:";
+  if (!link.hidden) link.href = url.href;
+}
+form.elements.map_url.addEventListener("input",syncMapLink);
 form.addEventListener("input",event => { if (event.target.type !== "file") dirty = true; });
 window.addEventListener("beforeunload",event => { if (dirty || busy || pendingListingDeletes.size || hasPendingMedia()) { event.preventDefault(); event.returnValue = ""; } });
 form.addEventListener("submit",event => { event.preventDefault(); void save(event.submitter?.value === "publish"); });
@@ -685,6 +821,7 @@ async function init() {
   choose(listings.has(slug) ? slug : "");
   get("status").textContent = "";
   get("admin").hidden = false;
+  switchEditor(params.has("edit") && listings.has(slug));
   show("");
   if (params.has("delete") && listings.has(slug)) void deleteListing(slug);
 }
@@ -693,6 +830,8 @@ function endOwnerSession() {
   sessionEnded = true;
   ownerSession.abort(new Error("انتهت جلسة الإدارة. افتح الصفحة مجددًا."));
   clearPrivatePreviews();
+  clearListingCovers();
+  get("draft-preview").close();
   listings.clear();
   get("listing-list").replaceChildren();
   choose("");
@@ -716,6 +855,7 @@ if (SAFWAT_CONFIG.privateMediaPath) {
   const roleTimer = setInterval(() => void checkOwnerRole().catch(() => {}), 15000);
   window.addEventListener("pagehide", () => {
     clearInterval(roleTimer);
+    clearListingCovers();
     clearPrivatePreviews();
   }, {once:true});
 }

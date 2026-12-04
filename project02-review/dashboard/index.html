@@ -1,11 +1,42 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>لوحة الإعلانات | صفوة الإنجاز</title><link rel="stylesheet" href="review.css"><script defer src="supabase-2.89.0.js"></script><script defer src="config.js"></script><script type="module" src="dashboard.js"></script></head>
-<body><main><header><b>صفوة الإنجاز</b><h1>لوحة الإعلانات</h1><p id="environment" class="note" hidden>بيئة الاختبار · بيانات إعلانية اصطناعية</p></header>
-<form id="sign-in" hidden><h2>تسجيل الدخول</h2><label>البريد الإلكتروني<input name="email" type="email" required></label><label>كلمة المرور<input name="password" type="password" required></label><button>دخول</button></form>
-<p id="status" role="status"></p>
-<section id="dashboard" hidden>
-<form id="filters"><label>الفترة<select id="preset"><option value="today">اليوم</option><option value="yesterday">أمس</option><option value="7">آخر 7 أيام</option><option value="30" selected>آخر 30 يومًا</option><option value="all">كل السجل</option><option value="custom">مدة مخصصة</option></select></label><fieldset id="custom" hidden><legend>التاريخ بصيغة يوم/شهر/سنة</legend><label>من <input id="start" placeholder="01/12/2026" inputmode="numeric" dir="ltr"></label><label>إلى <input id="end" placeholder="03/12/2026" inputmode="numeric" dir="ltr"></label></fieldset><button>تطبيق</button><button type="button" id="refresh">تحديث</button></form>
-<div class="session-actions"><button type="button" data-tab="all">نظرة عامة</button><button type="button" id="sign-out">تسجيل الخروج</button></div>
-<section id="report" aria-live="polite"></section>
-<nav class="dashboard-bottom-nav" aria-label="التنقل"><button type="button" data-tab="properties"><span aria-hidden="true">⌂</span>العقارات</button><button data-tab="tiktok">TikTok</button><button data-tab="snapchat">Snapchat</button><button data-tab="website"><span aria-hidden="true">▥</span>القياس</button><button data-tab="google">Google</button></nav>
-</section></main></body></html>
+<html lang="ar" dir="rtl">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>الإدارة والتحليل التسويقي | صفوة الإنجاز</title>
+ <link rel="stylesheet" href="review.css">
+ <script defer src="supabase-2.89.0.js"></script>
+ <script defer src="config.js"></script>
+ <script type="module" src="dashboard.js"></script>
+</head>
+<body>
+ <header class="admin-brand">
+  <div class="admin-brand-inner">
+   <div class="brand-lockup"><img src="/ads-dashboard/brand.jpeg" alt=""><div><strong>صفوة الإنجاز</strong><span>الإدارة والتحليل التسويقي</span></div></div>
+   <p id="environment" class="note" hidden>بيئة الاختبار · بيانات إعلانية اصطناعية</p>
+  </div>
+ </header>
+ <main>
+  <form id="sign-in" class="panel" hidden><h1>تسجيل الدخول</h1><label>البريد الإلكتروني<input name="email" type="email" autocomplete="username" required></label><label>كلمة المرور<input name="password" type="password" autocomplete="current-password" required></label><button type="submit">دخول</button></form>
+  <p id="status" role="status"></p>
+  <section id="dashboard" hidden>
+   <div class="admin-actions"><button type="button" id="sign-out">تسجيل الخروج</button></div>
+   <nav id="admin-platforms" class="platform-navigation" aria-label="منصات التقارير">
+    <button type="button" data-tab="tiktok">TikTok</button><button type="button" data-tab="snapchat">Snapchat</button><button type="button" data-tab="google">Google Ads</button><button type="button" data-tab="website"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 17v-5m5 5V8m5 9V4"/></svg>قياس الموقع</button>
+   </nav>
+   <form id="filters" class="filter-toolbar">
+    <label>الفترة<select id="preset"><option value="today">اليوم</option><option value="yesterday">أمس</option><option value="7" selected>آخر 7 أيام</option><option value="month">هذا الشهر</option><option value="30">آخر 30 يومًا</option><option value="all">كل السجل</option><option value="custom">مخصص</option></select></label>
+    <label>الحملة<select id="campaign"><option value="">جميع الحملات</option></select></label>
+    <fieldset id="custom" hidden><legend>التاريخ بصيغة يوم/شهر/سنة</legend><label>من<input id="start" placeholder="01/12/2026" inputmode="numeric" dir="ltr"></label><label>إلى<input id="end" placeholder="03/12/2026" inputmode="numeric" dir="ltr"></label></fieldset>
+    <button type="submit" class="primary-action"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>تطبيق</button><button type="button" id="refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5m10 0a7 7 0 0 0-12-5m-2 5a7 7 0 0 0 12 5"/></svg>تحديث</button>
+   </form>
+   <section id="report" aria-live="polite"></section>
+   <nav class="dashboard-bottom-nav" aria-label="أقسام الإدارة">
+    <button type="button" data-section="overview"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>نظرة عامة</button>
+    <button type="button" data-section="reports"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21h16M7 18v-5m5 5V8m5 10V3" stroke-width="2.8"/></svg>التقارير</button>
+    <button type="button" data-section="properties"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4v18m0-12h7v12M8 10h1m-1 4h1m-1 4h1m6-5h2m-2 4h2"/></svg>إدارة العقارات</button>
+   </nav>
+  </section>
+ </main>
+</body>
+</html>

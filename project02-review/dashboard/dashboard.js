@@ -14,9 +14,14 @@ const displayMetric = (key,value) => key in websiteFields ? contactCount(value) 
 const pixelFields = {phone:["PhoneClick","CUSTOM_EVENT_1"],whatsapp:["WhatsAppClick","CUSTOM_EVENT_2"]};
 const firstCampaignDay="2026-11-22";
 const tabs = [...document.querySelectorAll("[data-tab]")];
+const sections = [...document.querySelectorAll("[data-section]")];
+const providerOrder=["tiktok","snapchat","google"];
+const appliedCampaigns=new Map();
+let lastProvider="tiktok";
+const overview=()=>active==="all"||active==="website";
 const tabFromUrl = () => {
  const tab = new URL(location.href).searchParams.get("tab");
- return tabs.some(button=>button.dataset.tab===tab) ? tab : "all";
+ return ["properties","website",...providerOrder].includes(tab) ? tab : "all";
 };
 const officialMarks={google:"google-ads.png",snapchat:"snapchat-ghost.svg",tiktok:"tiktok.png"};
 for(const tab of tabs){
@@ -31,7 +36,7 @@ for(const tab of tabs){
 const form = byId("sign-in"), report = byId("report"), status = byId("status");
 const config = window.WEB031_CONFIG;
 if(config?.staging||config?.url?.includes("ajkxaivtcwsefazfyqfm")) byId("environment").hidden=false;
-let client, active = "all", selectedMetric = cost, generation = 0, opened = "";
+let client, active = "all", selectedMetric = "clicks", generation = 0, opened = "";
 let model, refreshRequest, campaignPage=0;
 const campaignPageSize=24;
 function node(tag,text,className){
@@ -82,6 +87,10 @@ function range(){
  }
  if(preset==="yesterday") return [shift(end,-1),shift(end,-1)];
  if(preset==="all") return [firstCampaignDay,end];
+ if(preset==="month"){
+  const first=end.slice(0,7)+"-01";
+  return [first<firstCampaignDay?firstCampaignDay:first,end];
+ }
  const start=shift(end,-(Number(preset)||1)+1);
  return [start<firstCampaignDay?firstCampaignDay:start,end];
 }
@@ -127,8 +136,27 @@ async function readSource(source,start,end,signal){
  if(pixel.status!=="fulfilled")failures.push("Pixel");
  return {source,rows:baseRows,contact:canonicalRows,pixel:pixel.value??[],partial,failures};
 }
-function card(title,value){
- const el=node("article");el.append(node("span",title),node("b",value));return el;
+const glyphs={
+ spend:'M4 5v6c0 2 4 3 8 3m-8-7c0 2 4 3 8 3s8-1 8-3V5M4 5c0-2 4-3 8-3s8 1 8 3-4 3-8 3-8-1-8-3Zm0 6v6c0 2 4 3 8 3m2-5c0-1 2-2 4-2s4 1 4 2-2 2-4 2-4-1-4-2Zm0 0v5c0 1 2 2 4 2s4-1 4-2v-5',
+ impressions:'M2 12s3.7-6 10-6 10 6 10 6-3.7 6-10 6-10-6-10-6Zm13 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
+ clicks:'M5 3l14 9-6 .8-3 6L5 3Zm8 10 4 6',
+ landing:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM2 12h20M12 2c3 3 4 6 4 10s-1 7-4 10c-3-3-4-6-4-10s1-7 4-10Z',
+ phone:'M5 3h3l2 5-2 2c1 3 3 5 6 6l2-2 5 2v3c0 1-1 2-2 2C10 21 3 14 3 5c0-1 1-2 2-2Z',
+ whatsapp:'M20 11a8 8 0 0 1-12 7l-4 1 1-4a8 8 0 1 1 15-4ZM8 8l2 3-1 1c1 1 2 2 3 2l1-1 3 1',
+};
+function svgNode(name,attrs){
+ const element=document.createElementNS("http://www.w3.org/2000/svg",name);
+ for(const [key,value] of Object.entries(attrs))element.setAttribute(key,value);
+ return element;
+}
+function icon(key){
+ const svg=svgNode("svg",{viewBox:"0 0 24 24","aria-hidden":"true",class:"kpi-icon",fill:"none",stroke:"currentColor","stroke-width":"1.7","stroke-linecap":"round","stroke-linejoin":"round"});
+ svg.append(svgNode("path",{d:glyphs[key]}));return svg;
+}
+function card(title,value,key){
+ const el=node("article");
+ if(key){el.dataset.metric=key;el.append(icon(key));}
+ el.append(node("span",title),node("b",value));return el;
 }
 function section(title){
  const el=node("section",null,"panel");el.append(node("h2",title));return el;
@@ -170,7 +198,7 @@ export function nonoverlappingReceipts(rows,start,end){
   return {...selected,value:selected.rows.reduce((total,row)=>total+Number(row.received_count),0)};
  });
 }
-function scopes(entries,key,websiteRows,{start,end}){
+function scopes(entries,key,websiteRows,{start,end,scope}){
  const el=node("article");
  el.append(node("span",metrics[key]));
  const add=(label,value)=>{const line=node("div",null,"contact-source");line.append(node("b",contactCount(value)),node("small",label,"note"));el.append(line);};
@@ -186,7 +214,7 @@ function scopes(entries,key,websiteRows,{start,end}){
   const attributed=sum(item.contact,key);
   if(attributed!=null||!series.length) add(title+" · تحويلات منسوبة",attributed);
  }
- add(websiteRows===undefined?"قياس الموقع · تعذّرت القراءة":"نقرات قياس الموقع",websiteValue(websiteRows,websiteFields[key]));
+ if(!scope)add(websiteRows===undefined?"قياس الموقع · تعذّرت القراءة":"نقرات قياس الموقع",websiteValue(websiteRows,websiteFields[key]));
  const more=node("details");more.append(node("summary","تفاصيل المصادر"));
  for(const item of entries){
   more.append(node("p",labels[item.source]+" · منسوب: "+contactCount(sum(item.contact,key))));
@@ -205,39 +233,163 @@ function websiteValue(rows,event){
  if(Array.isArray(raw)) return sum(raw.filter(row=>[row.event_type,row.event_name,row.event].includes(event)).map(row=>({n:numeric(row.count??row.total)})),"n");
  return numeric(raw?.[event]);
 }
-function chart(entries,rows,contactRows,start,end){
- const container=section("الأداء اليومي"), label=node("label","المقياس"), choice=node("select");
- for(const [key,title] of Object.entries(metrics)){const option=node("option",title);option.value=key;choice.append(option);}
- choice.value=selectedMetric;choice.onchange=()=>{selectedMetric=choice.value;render();};
- label.append(choice);container.append(label);
- const buckets=[];
- const byDay=Map.groupBy(selectedMetric in contacts?contactRows:rows,row=>row.day);
- const overview=active==="all";
- const currencies=[...new Set(rows.filter(row=>row.spend!=null).map(row=>row.currency))];
- const convert=overview||currencies.length>1;
+function dailyRows(rows,contact,start,end){
+ const base=Map.groupBy(rows,row=>row.day), conversions=Map.groupBy(contact,row=>row.day);
+ const result=[];
  for(let day=start;day<=end;day=shift(day,1)){
-  const values=byDay.get(day)||[];
-  const comparable=selectedMetric===cost&&convert?values.map(row=>({...row,spend:validCurrency(row.spend,row.currency)})):values;
-  buckets.push({day,value:sum(comparable,selectedMetric)});
+  const stats=base.get(day)||[], leads=conversions.get(day)||[];
+  result.push({day,stats,spend:sum(stats.map(row=>({spend:overview()?validCurrency(row.spend,row.currency):row.spend})),"spend"),
+   impressions:sum(stats,"impressions"), clicks:sum(stats,"clicks"),landing:sum(leads,"landing"),phone:sum(leads,"phone"),whatsapp:sum(leads,"whatsapp")});
  }
- const top=Math.max(1,...buckets.map(b=>Math.abs(b.value??0)));
- const graph=node("div",null,"chart");graph.setAttribute("aria-label","أعمدة يومية، قابلة للتمرير أفقيًا");graph.tabIndex=0;
- for(const bucket of buckets){
-  const column=node("div",null,"column"), plot=node("div",null,"plot");
-  if(bucket.value==null) plot.append(node("span","—","missing"));
-   else {const bar=node("div",null,bucket.value===0?"bar zero":"bar");bar.style.setProperty("--ratio",Math.abs(bucket.value)/top);plot.append(bar);}
-  const value=selectedMetric===cost?amount(bucket.value,convert?"SAR":currencies[0]):displayMetric(selectedMetric,bucket.value);
-  column.title=date(bucket.day)+" · "+value;column.append(plot,node("span",date(bucket.day)),node("span",bucket.value==null?"—":value,"bar-value"));graph.append(column);
+ return result;
+}
+function chart(buckets,rows){
+ const container=section("تحليل الأداء اليومي"), label=node("label","المقياس"), choice=node("select");
+ for(const [key,title] of Object.entries(metrics)){const option=node("option",title);option.value=key;choice.append(option);}
+ choice.value=selectedMetric;choice.onchange=()=>{selectedMetric=choice.value;render();report.querySelector(".trend-metric")?.focus();};
+ choice.className="trend-metric";label.append(choice);container.append(label);
+ const alternate=selectedMetric==="clicks"?"impressions":selectedMetric==="impressions"?"clicks":null;
+ const currencies=[...new Set(rows.filter(row=>row.spend!=null).map(row=>row.currency))];
+ const available=buckets.filter(b=>b[selectedMetric]!=null||(alternate&&b[alternate]!=null));
+ if(!available.length){container.append(node("p","لا توجد بيانات للمقياس في الفترة المحددة.","note"));return container;}
+ const graph=node("div",null,"trend-chart");
+ const width=Math.max(460,buckets.length*34), height=180, left=55, bottom=height-29, right=width-18;
+ const svg=svgNode("svg",{viewBox:"0 0 "+width+" "+height,role:"img","aria-label":metrics[selectedMetric]+(alternate?" و"+metrics[alternate]:"")});
+ const cols=[selectedMetric,...(alternate?[alternate]:[])];
+ const value=(bucket,key)=>key===cost&&currencies.length>1&&!overview()?sum(bucket.stats.map(row=>({spend:validCurrency(row.spend,row.currency)})),"spend"):bucket[key];
+ const values=buckets.flatMap(b=>cols.map(key=>value(b,key))).filter(n=>n!=null);
+ const top=Math.max(1,...values);
+ const low=Math.min(0,...values), extent=top-low;
+ const y=v=>bottom-((v-low)/extent)*(bottom-15);
+ for(let step=0;step<=4;step++){
+  const tick=low+extent*step/4, py=y(tick);
+  svg.append(svgNode("line",{x1:left,x2:right,y1:py,y2:py,stroke:"#416174","stroke-width":".6"}));
+  const label=svgNode("text",{x:left-7,y:py+4,"text-anchor":"end",fill:"#A8BCCB","font-size":"11"});
+  label.textContent=new Intl.NumberFormat("en-US",{maximumFractionDigits:1,notation:"compact"}).format(tick);svg.append(label);
  }
- container.append(graph,node("p","أيام بقيم مثبتة: "+num(buckets.filter(b=>b.value!=null).length)+" من "+num(buckets.length)+" · — غير متاح","note"));
+ const x=i=>left+(buckets.length===1?(right-left)/2:i*(right-left)/(buckets.length-1));
+ for(const [needle,key] of cols.entries()){
+  const color=needle?"#39C6F4":"#E5C078";
+  let path="",draw=false;
+  for(const [i,bucket] of buckets.entries()){
+   const raw=value(bucket,key);
+   if(raw==null){draw=false;continue;}
+   const px=x(i),py=y(raw);
+   path+=(draw?"L":"M")+px+" "+py+" ";draw=true;
+   const dot=svgNode("circle",{cx:px,cy:py,r:3,fill:color});
+   const title=svgNode("title",{});
+   title.textContent=date(bucket.day)+" · "+(key===cost?amount(raw,overview()||currencies.length>1?"SAR":currencies[0]):displayMetric(key,raw));dot.append(title);svg.append(dot);
+  }
+  svg.insertBefore(svgNode("path",{d:path,fill:"none",stroke:color,"stroke-width":2}),svg.firstChild);
+ }
+ for(const [i,b] of buckets.entries()){
+  if(i%Math.max(1,Math.ceil(buckets.length/9))&&i!==buckets.length-1)continue;
+  const label=svgNode("text",{x:x(i),y:height-8,"text-anchor":"middle",fill:"#A8BCCB","font-size":"11"});
+  label.textContent=date(b.day).slice(0,5);svg.append(label);
+ }
+ graph.tabIndex=0;graph.append(svg);
+ container.append(graph,node("p",cols.map(key=>metrics[key]).join(" · ")+" | الخط ينقطع عند غياب القراءة","note"));
  return container;
 }
+function tablePanel(title,headers,records){
+ const panel=section(title);
+ if(!records.length){panel.append(node("p","لا توجد بيانات للفترة المحددة.","note"));return panel;}
+ const wrap=node("div",null,"table"), table=node("table",null,"report-table"), head=node("thead"), row=node("tr"), body=node("tbody");
+ wrap.tabIndex=0;wrap.setAttribute("aria-label",title);
+ for(const name of headers){const heading=node("th",name);heading.scope="col";row.append(heading);}
+ head.append(row);
+ for(const record of records){const line=node("tr");for(const value of record)line.append(node("td",value));body.append(line);}
+ table.append(head,body);wrap.append(table);panel.append(wrap);return panel;
+}
+function dailyReport(buckets){
+ return tablePanel("التقارير اليومية بالتفصيل",["التاريخ",...Object.values(metrics)],buckets
+  .filter(b=>Object.keys(metrics).some(key=>b[key]!=null))
+  .reverse().map(b=>[date(b.day),spend(b.stats,overview()),...Object.keys(metrics).slice(1).map(key=>displayMetric(key,b[key]))]));
+}
+function contactDistribution(contacts){
+ const panel=section("توزيع التواصل");
+ const phone=sum(contacts,"phone"), whatsapp=sum(contacts,"whatsapp");
+ if(phone==null||whatsapp==null){
+  panel.append(node("p","لا تتوفر القيمتان المنسوبتان للحملات لرسم التوزيع.","note"));return panel;
+ }
+ const total=phone+whatsapp;
+ const composition=node("div",null,"contact-composition");
+ const donut=node("div",null,"contact-donut");
+ donut.style.setProperty("--phone-share",(total>0?Math.round(phone/total*100):0)+"%");
+ donut.dataset.empty=String(total===0);
+ const donutText=node("div");
+ donutText.append(node("b",contactCount(total)),node("small","إجمالي التحويلات المنسوبة"));
+ donut.append(donutText);
+ const totals=node("dl",null,"contact-legend");
+ for(const [key,value] of [["phone",phone],["whatsapp",whatsapp]]){
+  const item=node("div");item.dataset.metric=key;
+  const label=node("dt",metrics[key]);label.prepend(icon(key));
+  item.append(label,node("dd",contactCount(value)+(total>0?" · "+Math.round(value/total*100)+"%":"")));totals.append(item);
+ }
+ composition.append(donut,totals);panel.append(composition,node("p","التوزيع حسب التحويلات المنسوبة للحملات؛ لا يشمل نقرات قياس الموقع أو أحداث Pixel.","note"));return panel;
+}
+function platformComparison(entries){
+ const panel=section("مقارنة أداء المنصات"), chart=node("div",null,"platform-comparison");
+ const values=entries.map(entry=>[entry.source,sum(entry.rows,"impressions")]), max=Math.max(1,...values.map(([,value])=>value??0));
+ for(const [source,value] of values){
+  const item=node("article");item.dataset.platform=source;
+  const bar=node("div",null,"platform-bar");bar.style.setProperty("--ratio",String((value??0)/max));
+  const mark=node("img");mark.alt="";mark.src="/ads-dashboard/brand-icons/"+officialMarks[source];
+  item.append(node("b",num(value)),bar,mark,node("span",labels[source]));chart.append(item);
+ }
+ panel.append(chart,node("p","المقارنة حسب مرات الظهور.","note"));return panel;
+}
+function platformDetails(entries,runs,website){
+ return tablePanel("تفاصيل القياس حسب المنصة",["المنصة","الهبوط","الهاتف","واتساب","آخر مزامنة","حالة المزامنة"],entries.map(entry=>{
+  const latest=runs.find(r=>r.source===entry.source&&r.state==="OK");
+  const site=website[entry.source];
+  return [labels[entry.source],num(websiteValue(site,"landing_page_view")),contactCount(websiteValue(site,"phone_button_click")),contactCount(websiteValue(site,"whatsapp_button_click")),stamp(latest?.synced_at),latest?"آخر مزامنة ناجحة":"غير متاح"];
+ }));
+}
+function websiteSummary(site){
+ const panel=section("قياس الموقع"), grid=node("div",null,"cards kpi-grid website-summary");
+ for(const [event,title,key] of [["website_page_view","مشاهدات الصفحات","impressions"],["landing_page_view","مشاهدات الهبوط","landing"],["phone_button_click","نقرات الهاتف","phone"],["whatsapp_button_click","نقرات واتساب","whatsapp"]])
+  grid.append(card(title,displayMetric(key,websiteValue(site,event)),key));
+ const details=node("a","تفاصيل قياس الموقع","report-detail-link");
+ details.href="?tab=website&detail=advanced";details.addEventListener("click",openReportLink);
+ panel.append(grid,details);
+ if(site===undefined)panel.append(node("p","تعذرت قراءة قياس الموقع. استخدم زر تحديث لإعادة المحاولة.","note"));
+ const properties=Array.isArray(site?.properties)?site.properties:[];
+ if(properties.length) {
+  const data=properties.map(row=>[row.label??row.property??row.property_id,num(numeric(row.n??row.count))]).filter(([label])=>label);
+  panel.append(tablePanel("نشاط صفحات العقارات",["العقار","المشاهدات"],data));
+ }
+ return panel;
+}
+function campaignScope(){return overview()?"overview":active;}
+function campaignKey(source,id){return JSON.stringify([source,id]);}
+function setCampaignOptions(){
+ const picker=byId("campaign");
+ if(!picker||!model)return;
+ const entries=overview()?model.sources:model.sources.filter(item=>item.source===active);
+ const choices=new Map();
+ for(const entry of entries){
+  for(const row of entry.rows)choices.set(campaignKey(entry.source,row.campaignId),row.name);
+  for(const row of entry.contact){
+   const key=campaignKey(entry.source,row.campaignId);
+   if(!choices.has(key))choices.set(key,row.campaignId);
+  }
+ }
+ const selected=appliedCampaigns.get(campaignScope())||"";
+ if(selected&&!choices.has(selected))choices.set(selected,JSON.parse(selected)[1]);
+ picker.replaceChildren(new Option("جميع الحملات",""),...[...choices].sort((a,b)=>a[1].localeCompare(b[1],"ar")).map(([key,name])=>{
+  const [source,id]=JSON.parse(key);
+  return new Option((overview()?labels[source]+" · ":"")+latn(name)+(id===name?"":" · "+id),key);
+ }));
+ picker.value=selected;
+}
 function campaigns(entries){
- const box=section("الحملات"), wrap=node("div",null,"table"), table=node("table"), header=node("tr");
+ const box=section("تحليل الحملات الإعلانية"), wrap=node("div",null,"table"), table=node("table"), header=node("tr");
  wrap.setAttribute("aria-label","جدول الحملات، قابل للتمرير أفقيًا");wrap.tabIndex=0;
  let campaignDetail;
  for(const title of ["الحملة والمنصة","الحالة","الإنفاق","الظهور","النقرات","مشاهدات الهبوط","الهاتف","واتساب"]) header.append(node("th",title));
  const head=node("thead");head.append(header);table.append(head);
+ table.className="report-table";
  const body=node("tbody");
  const records=[];
  for(const entry of entries){
@@ -322,42 +474,27 @@ function render(){
   report.replaceChildren(advancedPanel(active==="website"?"القياس المتقدم":labels[active]+" · التقارير التفصيلية"));
   return;
  }
- if(active==="website"){
-  const panel=section("قياس الموقع · "+dayName(start,end));
-  const site=website.all;
-  const grid=node("div",null,"cards");
-  for(const [event,title] of [["website_page_view","مشاهدات الصفحات"],["landing_page_view","مشاهدات الهبوط"],["phone_button_click","نقرات الهاتف"],["whatsapp_button_click","نقرات واتساب"]]){
-   const value=websiteValue(site,event);
-   grid.append(card(title,num(value)));
-  }
-  panel.append(grid);
-  if(site===undefined)panel.append(node("p","تعذرت قراءة قياس الموقع. استخدم زر تحديث لإعادة المحاولة.","note"));
-  else if(["website_page_view","phone_button_click","whatsapp_button_click"].every(event=>websiteValue(site,event)==null))panel.append(node("p","لا توجد قياسات مؤكدة للفترة المختارة.","note"));
-  const details=node("a","تفاصيل قياس الموقع");
-  details.className="report-detail-link";
-  details.href="?tab=website&detail=advanced";
-  details.addEventListener("click",openReportLink);
-  panel.append(details);
-  report.replaceChildren(panel);
-  return;
- }
- const entries=active==="all"?sources:sources.filter(x=>x.source===active);
+ const scope=appliedCampaigns.get(campaignScope());
+ let entries=overview()?sources:sources.filter(x=>x.source===active);
+ if(scope)entries=entries.filter(entry=>JSON.parse(scope)[0]===entry.source).map(entry=>{
+  const matches=row=>campaignKey(entry.source,row.campaignId)===scope;
+  return {...entry,rows:entry.rows.filter(matches),contact:entry.contact.filter(matches),pixel:[]};
+ });
  const rows=entries.flatMap(entry=>entry.rows), contactRows=entries.flatMap(entry=>entry.contact);
- const heading=section((active==="all"?"نظرة عامة":labels[active])+" · "+dayName(start,end));
- const grid=node("div",null,"cards");
- for(const [field,value] of [[cost,spend(rows,active==="all")],["impressions",num(sum(rows,"impressions"))],["clicks",num(sum(rows,"clicks"))],["landing",num(sum(contactRows,"landing"))]]){
-  const item=card(metrics[field],value), partial=measuredCoverage(entries,field);
+ const heading=section((overview()?"النظرة العامة وقياس الموقع":labels[active])+" · "+dayName(start,end));
+ const grid=node("div",null,"cards kpi-grid");
+ for(const [field,value] of [[cost,spend(rows,overview())],["impressions",num(sum(rows,"impressions"))],["clicks",num(sum(rows,"clicks"))],["landing",num(sum(contactRows,"landing"))],["phone",contactCount(sum(contactRows,"phone"))],["whatsapp",contactCount(sum(contactRows,"whatsapp"))]]){
+  const item=card(metrics[field],value,field), partial=measuredCoverage(entries,field);
   if(partial)item.append(node("small",partial,"note"));
   grid.append(item);
  }
  heading.append(grid);
- if(active!=="all"){
+ if(!overview()){
   const detail=node("a","التقارير التفصيلية","report-detail-link");
   detail.href="?tab="+encodeURIComponent(active)+"&detail=advanced";
-  detail.addEventListener("click",openReportLink);
-  heading.append(detail);
+  detail.addEventListener("click",openReportLink);heading.append(detail);
  }
- if(active==="all") heading.append(node("p","الإنفاق الإجمالي تقديري بالريال وفق سعر المراجعة الثابت 1 USD = 3.75 SAR. العملات الأصلية في تفاصيل الحملات.","note"));
+ if(overview())heading.append(node("p","الإنفاق الإجمالي تقديري بالريال وفق سعر المراجعة الثابت 1 USD = 3.75 SAR. العملات الأصلية في تفاصيل الحملات.","note"));
  const coverage=node("div",null,"coverage note");
  for(const item of entries){
   const days=new Set(item.rows.map(r=>r.day));
@@ -368,11 +505,27 @@ function render(){
   coverage.append(node("span",labels[item.source]+" · "+num(days.size)+"/"+num(total)+" يوم · "+(days.size<total?"تغطية جزئية أو غير متاحة · ":"")+"آخر تحديث "+stamp(run?.synced_at)+stale+interrupted+(item.failures.length?" · تعذرت قراءة "+item.failures.join("، "):"")));
  }
  if(syncFailed)coverage.append(node("span","تعذرت قراءة حالة المزامنة."));
- const site=website[active];heading.append(coverage,node("p",site===undefined?"قياس الموقع المباشر · تعذرت القراءة":"قياس الموقع المباشر · مشاهدات "+num(websiteValue(site,"website_page_view"))));
+ heading.append(coverage);
+ const site=scope?undefined:website[overview()?"all":active];
+ if(scope)heading.append(node("p","يقتصر فلتر الحملة على تقارير الإعلانات. تفاصيل قياس الموقع لها فلاتر مستقلة.","note"));
  if(!rows.length&&!contactRows.length) heading.append(node("p","لا توجد بيانات إعلانية مؤكدة للفترة المختارة."));
  const contact=section("الهاتف وواتساب"), contactGrid=node("div",null,"cards contact");
- contactGrid.append(...["phone","whatsapp"].map(key=>scopes(entries,key,site,{start,end})));contact.append(contactGrid);
- report.replaceChildren(heading,contact,chart(entries,rows,contactRows,start,end),campaigns(entries));
+ contactGrid.append(...["phone","whatsapp"].map(key=>scopes(entries,key,site,{start,end,scope})));contact.append(contactGrid);
+ const days=dailyRows(rows,contactRows,start,end);
+ const analysis=node("div",null,"report-pair");
+ analysis.append(contactDistribution(contactRows),overview()?platformComparison(entries):chart(days,rows));
+ const tables=node("div",null,"report-pair");
+ tables.append(campaigns(entries),dailyReport(days));
+ report.replaceChildren(heading,analysis);
+ if(overview()){
+  if(!scope)report.append(platformDetails(entries,runs,website),websiteSummary(site));
+  else {
+   const details=node("a","تفاصيل قياس الموقع","report-detail-link");
+   details.href="?tab=website&detail=advanced";details.addEventListener("click",openReportLink);
+   report.append(details);
+  }
+ }
+ report.append(tables,contact);
 }
 async function refresh(){
  let start,end;
@@ -393,7 +546,7 @@ async function refresh(){
  const websiteBySource=Object.fromEntries(["all",...Object.keys(labels)].map((key,i)=>[key,website[i]]));
  model={start,end,sources,runs:runs??[],syncFailed:runs===undefined,website:websiteBySource};
  status.textContent=sources.some(s=>s.failures.length||s.partial.length)?"بيانات الفترة المطلوبة غير مكتملة.":"";
- report.removeAttribute("aria-busy");render();
+ report.removeAttribute("aria-busy");setCampaignOptions();render();
 }
 async function connect(){
  const {data}=await client.auth.getSession();
@@ -439,24 +592,36 @@ function openReportLink(event){
 }
 function selectTab(value){
  active=value;opened="";campaignPage=0;
+ if(providerOrder.includes(value))lastProvider=value;
+ const tabName=overview()?"website":value;
  for(const tab of tabs){
-  if(tab.dataset.tab===value)tab.setAttribute("aria-current","page");
+  if(tab.dataset.tab===tabName)tab.setAttribute("aria-current","page");
   else tab.removeAttribute("aria-current");
  }
- if(model)render();
+ const sectionName=value==="properties"?"properties":overview()?"overview":"reports";
+ for(const section of sections){
+  if(section.dataset.section===sectionName)section.setAttribute("aria-current","page");
+  else section.removeAttribute("aria-current");
+ }
+ if(byId("admin-platforms"))byId("admin-platforms").hidden=value==="properties";
+ if(model){setCampaignOptions();render();}
 }
-tabs.forEach(tab=>tab.onclick=()=>{
+function navigate(value){
  const url=new URL(location.href);
  url.searchParams.delete("detail");
- if(tab.dataset.tab==="all")url.searchParams.delete("tab");
- else url.searchParams.set("tab",tab.dataset.tab);
+ if(value==="all")url.searchParams.delete("tab");else url.searchParams.set("tab",value);
  if(url.href!==location.href)history.pushState(null,"",url);
- selectTab(tab.dataset.tab);
-});
+ selectTab(value);
+}
+tabs.forEach(tab=>tab.onclick=()=>navigate(tab.dataset.tab));
+sections.forEach(section=>section.onclick=()=>navigate(section.dataset.section==="reports"?lastProvider:section.dataset.section==="overview"?"all":"properties"));
 window.addEventListener("popstate",()=>selectTab(tabFromUrl()));
-byId("preset").onchange=()=>{byId("custom").hidden=byId("preset").value!=="custom";if(byId("custom").hidden)refresh();};
+byId("preset").onchange=()=>{byId("custom").hidden=byId("preset").value!=="custom";};
 for(const key of ["start","end"])byId(key).oninput=event=>{event.target.value=latn(event.target.value);};
-byId("filters").onsubmit=event=>{event.preventDefault();refresh();};
+byId("filters").onsubmit=event=>{
+ event.preventDefault();
+ appliedCampaigns.set(campaignScope(),byId("campaign")?.value||"");
+ refresh();
+};
 byId("refresh").onclick=refresh;
 byId("sign-out").onclick=async()=>{if((await client.auth.signOut()).error)status.textContent="تعذّر تسجيل الخروج."};
-

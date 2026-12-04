@@ -1,12 +1,12 @@
 {
-  "release": "47de683e648a32fb4eb262405758be8423c0e005ef1c8b75fba3da8243c1831b",
-  "parent": "05fdcf1993d22512a4e08ef505fc754df269175581a7e2d6f07b52d5ac1de602",
+  "release": "f6a12698d07bce23061150ca6f0f621243b031d8c2c62c84972f73a7ad6dd698",
+  "parent": "47de683e648a32fb4eb262405758be8423c0e005ef1c8b75fba3da8243c1831b",
   "environment": "supabase-staging",
   "files": [
     {
       "file": "dashboard/dashboard.js",
-      "bytes": 28144,
-      "sha256": "d765e431d74f9fefa31d83056e50c7fc9d15c3af70d8377b19ed91df1c3875db"
+      "bytes": 38439,
+      "sha256": "0918d138be8400be00e49aca1dd590c02a0920e81d3d08f10d54fd4dd209e939"
     },
     {
       "file": "dashboard/format.js",
@@ -15,8 +15,8 @@
     },
     {
       "file": "dashboard/index.html",
-      "bytes": 2296,
-      "sha256": "9cdd2a5c0ca38d029d6510004c6256a4c1c53117bbbe67051b47dcf36257743d"
+      "bytes": 3873,
+      "sha256": "bbcbfa48fc2f85481b81889265ef018e2ffcf0ee09db9112a0300c36b31275a9"
     },
     {
       "file": "dashboard/pagination.js",
@@ -25,8 +25,8 @@
     },
     {
       "file": "dashboard/review.css",
-      "bytes": 6333,
-      "sha256": "93ab359eb348defe6fade2482382ac48423b902f95d68e2ceedcc01cb41c5abb"
+      "bytes": 13204,
+      "sha256": "0ad38548d7ca63c6efd1c2e33e18596bfada2c1f864f91400a6b787092a74cf6"
     },
     {
       "file": "origin/account/account.js",
@@ -125,18 +125,18 @@
     },
     {
       "file": "origin/ads-dashboard/properties/admin.css",
-      "bytes": 3908,
-      "sha256": "6ece4ac0408f8fec4061810e691fe1a434216295a3ce1d49a58dfe78ac6eecc5"
+      "bytes": 8731,
+      "sha256": "9712ecb4a6f7f5369b48f4c3ba73ea9a4aa84ae6dd66813faf92c486b89aa9a2"
     },
     {
       "file": "origin/ads-dashboard/properties/admin.js",
-      "bytes": 37495,
-      "sha256": "d652df27f903a89c31adad03ffce222571dd236a4c926a0bd32b64537f1289af"
+      "bytes": 43582,
+      "sha256": "970e95a2ad1804d7a13b751c92e30bd9af1a6aac99602bda6025b032b03cfdd3"
     },
     {
       "file": "origin/ads-dashboard/properties/index.html",
-      "bytes": 7418,
-      "sha256": "b07da545218c946a6279f4f5baf613392df44bfe042ae60d757e451fbd5d2555"
+      "bytes": 11402,
+      "sha256": "ac9707d0a2e7ee4091e94347d3a97f068f8e43eacef59e8785905f2d358a7ba3"
     },
     {
       "file": "origin/ads-dashboard/properties/media-journal.js",
