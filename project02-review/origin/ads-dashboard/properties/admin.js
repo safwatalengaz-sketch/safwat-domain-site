@@ -204,7 +204,29 @@ function renderListings() {
   }));
 }
 
+const privatePreviewUrls = new Set();
+function clearPrivatePreviews() {
+  for (const url of privatePreviewUrls) URL.revokeObjectURL(url);
+  privatePreviewUrls.clear();
+}
+
+async function readPrivateMedia(path) {
+  const token = await authenticatedOwnerToken();
+  const endpoint = new URL(SAFWAT_CONFIG.privateMediaPath, location.origin);
+  if (endpoint.origin !== location.origin) throw Error("مسار الوسائط الخاصة غير صالح.");
+  endpoint.searchParams.set("path", path);
+  const response = await fetch(endpoint, {
+    headers: {authorization: "Bearer " + token},
+    cache: "no-store",
+    redirect: "error",
+    signal: ownerSession.signal,
+  });
+  if (response.status === 401 || response.status === 403) endOwnerSession();
+  return response;
+}
+
 function renderPreviews() {
+  clearPrivatePreviews();
   const target = get("media-preview");
   target.replaceChildren();
   for (const key of Object.keys(sizes)) {
@@ -217,7 +239,15 @@ function renderPreviews() {
         if (key === "videos") { media.controls = true; media.preload = "metadata"; media.playsInline = true; }
         else { media.alt = caption.textContent; media.loading = "lazy"; }
         if (item.url) media.src = item.url;
-        else {
+        else if (SAFWAT_CONFIG.privateMediaPath) {
+          void readPrivateMedia(item.path).then(response => response.ok ? response.blob() : null)
+            .then(blob => {
+              if (!blob || !media.isConnected || sessionEnded) return;
+              const url = URL.createObjectURL(blob);
+              privatePreviewUrls.add(url);
+              media.src = url;
+            }).catch(() => {});
+        } else {
           item.signed ??= client.storage.from(bucket).createSignedUrl(item.path,3600);
           item.signed.then(({data}) => { if (media.isConnected && data?.signedUrl) media.src = data.signedUrl; })
             .catch(() => {});
@@ -503,7 +533,11 @@ async function filesFor(key) {
         transfers.set(file,transfer);
         if(stored) show("استرجاع الملف المطابق والتحقق من موضع الاستئناف…");
         if(stored?.complete || stored?.url){
-          const {data}=await client.storage.from(bucket).download(transfer.path);
+          const response=SAFWAT_CONFIG.privateMediaPath ? await readPrivateMedia(transfer.path) : null;
+          if (response && !response.ok && response.status!==404) throw Error("تعذر التحقق من ملف الاسترداد.");
+          const data=response
+            ? (response.ok ? await response.blob() : null)
+            : (await client.storage.from(bucket).download(transfer.path)).data;
           await authenticatedOwnerToken();
           if(data){
             if(data.size!==file.size||await fingerprint(data)!==journal.digest) throw Error("الملف في التخزين لا يطابق بصمة الملف المحدد.");
@@ -645,15 +679,35 @@ async function init() {
   show("");
   if (params.has("delete") && listings.has(slug)) void deleteListing(slug);
 }
+function endOwnerSession() {
+  if (sessionEnded) return;
+  sessionEnded = true;
+  ownerSession.abort(new Error("انتهت جلسة الإدارة. افتح الصفحة مجددًا."));
+  clearPrivatePreviews();
+  listings.clear();
+  get("listing-list").replaceChildren();
+  choose("");
+  get("admin").hidden = true;
+  show("انتهت صلاحية الدخول إلى الإدارة.");
+}
+
+async function checkOwnerRole() {
+  if (!ownerAccount || sessionEnded || document.hidden) return;
+  const {data, error} = await client.rpc("safwat_v2_access_role");
+  if ((!error && data !== "OWNER_ADMIN") || error?.code === "PGRST301") endOwnerSession();
+}
+
 client.auth.onAuthStateChange((event,session) => {
   if (event === "SIGNED_OUT" || (ownerAccount && session?.user?.id && session.user.id!==ownerAccount)) {
-    sessionEnded = true;
-    ownerSession.abort(new Error("انتهت جلسة الإدارة. افتح الصفحة مجددًا."));
-    listings.clear();
-    get("listing-list").replaceChildren();
-    choose("");
-    get("admin").hidden = true;
-    show("انتهت جلسة الدخول.");
+    endOwnerSession();
   }
 });
+if (SAFWAT_CONFIG.privateMediaPath) {
+  window.addEventListener("focus", () => void checkOwnerRole().catch(() => {}));
+  const roleTimer = setInterval(() => void checkOwnerRole().catch(() => {}), 15000);
+  window.addEventListener("pagehide", () => {
+    clearInterval(roleTimer);
+    clearPrivatePreviews();
+  }, {once:true});
+}
 init().catch(() => show("تعذر التحقق من الجلسة."));

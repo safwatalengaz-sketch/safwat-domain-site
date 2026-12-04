@@ -9,10 +9,32 @@ const client = window.supabase.createClient(SAFWAT_CONFIG.url, SAFWAT_CONFIG.pub
   }}
 });
 
-client.auth.onAuthStateChange(event => {
-  if (event === "SIGNED_OUT") location.replace("/ads-dashboard/properties/");
+const privateUrls = new Set();
+const previewSession = new AbortController();
+let previewAccount;
+let roleTimer;
+function clearPrivateMedia() {
+  previewSession.abort();
+  clearInterval(roleTimer);
+  for (const url of privateUrls) URL.revokeObjectURL(url);
+  privateUrls.clear();
+  delete window.safwatCmsPreview;
+}
+function leavePreview() {
+  clearPrivateMedia();
+  document.querySelectorAll("flutter-view").forEach(view => view.remove());
+  location.replace("/ads-dashboard/properties/");
+}
+client.auth.onAuthStateChange((event,session) => {
+  if (event === "SIGNED_OUT" || (previewAccount && session?.user?.id && previewAccount !== session.user.id)) leavePreview();
 });
-
+async function checkPreviewRole() {
+  if (!previewAccount || document.hidden || previewSession.signal.aborted) return;
+  const {data,error} = await client.rpc("safwat_v2_access_role");
+  if ((!error && data !== "OWNER_ADMIN") || error?.code === "PGRST301") leavePreview();
+}
+window.addEventListener("pagehide", clearPrivateMedia, {once:true});
+window.addEventListener("pageshow", event => { if (event.persisted) location.reload(); });
 async function preview() {
   const slug = new URLSearchParams(location.search).get("property");
   if (!slug || !/^[a-z0-9][a-z0-9-]{0,79}$/.test(slug)) {
@@ -31,13 +53,35 @@ async function preview() {
   }
   const {data, error} = await client.from("safwat_property_listings").select("*").eq("slug", slug).limit(1);
   if (error || !data?.length) throw new Error("Unavailable property");
+  previewAccount=session.user.id;
   const [record] = data;
   const bucket = client.storage.from("safwat-property-media");
   const media = Object.fromEntries(await Promise.all(mediaFiles(record).map(async path => {
+    if (SAFWAT_CONFIG.privateMediaPath) {
+      const endpoint = new URL(SAFWAT_CONFIG.privateMediaPath,location.origin);
+      if (endpoint.origin !== location.origin) throw Error("Invalid private media origin");
+      endpoint.searchParams.set("path",path);
+      const response=await fetch(endpoint,{
+        headers:{authorization:"Bearer "+session.access_token},
+        cache:"no-store",redirect:"error",signal:previewSession.signal,
+      });
+      if (response.status===401 || response.status===403) leavePreview();
+      if (!response.ok) throw Error("Unavailable private media");
+      const blob=await response.blob();
+      previewSession.signal.throwIfAborted();
+      const url=URL.createObjectURL(blob);
+      privateUrls.add(url);
+      return [path,url];
+    }
     const {data, error} = await bucket.createSignedUrl(path, 300);
     if (error || !data?.signedUrl) throw new Error("Unavailable media");
     return [path, data.signedUrl];
   })));
+  previewSession.signal.throwIfAborted();
+  if (SAFWAT_CONFIG.privateMediaPath) {
+    window.addEventListener("focus", () => void checkPreviewRole().catch(() => {}));
+    roleTimer=setInterval(() => void checkPreviewRole().catch(() => {}),15000);
+  }
   window.safwatCmsPreview = JSON.stringify({record, media});
   document.title = record.title + " | معاينة صفوة الإنجاز";
   status.textContent = "معاينة خاصة · استُبعد القياس والتواصل";
@@ -52,6 +96,7 @@ async function preview() {
 }
 
 function showError() {
+  clearPrivateMedia();
   status.textContent = "تعذر فتح المعاينة. أعد تحميل الصفحة أو ارجع إلى إدارة العقارات.";
 }
 

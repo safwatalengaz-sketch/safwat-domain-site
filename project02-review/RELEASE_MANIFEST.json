@@ -1,6 +1,6 @@
 {
-  "release": "db91e4dd83dd6d3ee6e54460a297314fa2a01ec3c253f2cf2a53ecd712ac8b5f",
-  "parent": "66179817c550eb27a71a73868da5e0f34272458b2d9a54aba6a2065277152737",
+  "release": "b689cb5ee31607b5c1d851fea65aeae981ff2f9deeef4f41b256c89f7a47c24d",
+  "parent": "db91e4dd83dd6d3ee6e54460a297314fa2a01ec3c253f2cf2a53ecd712ac8b5f",
   "environment": "supabase-staging",
   "files": [
     {
@@ -130,8 +130,8 @@
     },
     {
       "file": "origin/ads-dashboard/properties/admin.js",
-      "bytes": 35262,
-      "sha256": "08761c697eba7ddac33c0a72abfc8017a20fb449004c6bd8fbf143d6447b7a38"
+      "bytes": 37490,
+      "sha256": "9230934008c076a24af51acc27b37f4dbc4c03a3a53e950d8f9b92cd33c268a6"
     },
     {
       "file": "origin/ads-dashboard/properties/index.html",
@@ -150,8 +150,8 @@
     },
     {
       "file": "origin/ads-dashboard/properties/preview/preview.js",
-      "bytes": 2628,
-      "sha256": "66fee0e8bd8620453a41c6e3ae2086a2ae338fb28d82e5751a92c6d740223c06"
+      "bytes": 4697,
+      "sha256": "7679d40ffeb3b9036105d955b79adf9e08842564e78f5f61b723e7b61cdc8f73"
     },
     {
       "file": "origin/ads-dashboard/properties/resumable.js",
@@ -965,8 +965,13 @@
     },
     {
       "file": "review-server.cjs",
-      "bytes": 6584,
-      "sha256": "85fca51c75c50cfccf12dfb4c8b803b08bdafce37bc9a5e61643328edb67f6d2"
+      "bytes": 7062,
+      "sha256": "600a2f70d08a689d2eaced834356f30e2402763b3bb2801c5d1360b3d4ee97aa"
+    },
+    {
+      "file": "private-media.cjs",
+      "bytes": 2317,
+      "sha256": "5d203af9c66517e9a02824c11ccafd1ea1452f588a52210178843bbcb6873023"
     }
   ]
 }

@@ -6,6 +6,7 @@ const {pathToFileURL}=require("node:url");
 const {resolve,relative,extname}=require("node:path");
 const {Readable}=require("node:stream");
 const manifest=require("./RELEASE_MANIFEST.json");
+const {privateMedia}=require("./private-media.cjs");
 const staging="https://ajkxaivtcwsefazfyqfm.supabase.co", publishableKey=process.env.STAGING_PUBLISHABLE;
 if(!publishableKey)throw Error("Configure the staging publishable key in the authorized launcher.");
 function reviewPort(name, fallback){
@@ -24,7 +25,7 @@ if(!certDirectory)throw Error("Configure the trusted review certificate director
 const tls={key:readFileSync(resolve(certDirectory,"site-key.pem")),cert:readFileSync(resolve(certDirectory,"site.pem")),minVersion:"TLSv1.2"};
 const root=resolve(__dirname,"origin"),dashboard=resolve(__dirname,"dashboard");
 const routing=import(pathToFileURL(resolve(root,"cms011/edge-router.mjs")));
-const config=JSON.stringify({url:staging,publishableKey,staging:true});
+const config=JSON.stringify({url:staging,publishableKey,staging:true,privateMediaPath:"/ads-dashboard/properties/private-media"});
 const mime={".html":"text/html; charset=utf-8",".css":"text/css; charset=utf-8",".js":"text/javascript; charset=utf-8",".mjs":"text/javascript; charset=utf-8",".json":"application/json",".wasm":"application/wasm",".png":"image/png",".jpg":"image/jpeg",".jpeg":"image/jpeg",".webp":"image/webp",".svg":"image/svg+xml",".woff2":"font/woff2",".ttf":"font/ttf",".otf":"font/otf",".webm":"video/webm",".mp4":"video/mp4",".wav":"audio/wav"};
 const front=new Set(["dashboard.js","review.css","format.js","pagination.js"]);
 const website=new Set(["/","/works","/apartments","/buildings","/properties","/tours","/about","/contact","/privacy"]);
@@ -41,6 +42,12 @@ const server=createServer(tls,async(req,res)=>{
   const local=new URL(req.url,origin),pathname=decodeURIComponent(local.pathname);
   if(!["GET","HEAD"].includes(req.method)||!pathname.startsWith("/")||pathname.includes("\\")||pathname.split("/").some(p=>p.startsWith(".")))return res.writeHead(400).end();
   if(pathname==="/__release.json")return res.writeHead(200,{"content-type":mime[".json"]}).end(JSON.stringify({release:manifest.release,environment:manifest.environment}));
+  if(pathname==="/ads-dashboard/properties/private-media"){
+   const request=new Request(local,{method:req.method,headers:req.headers});
+   const response=await privateMedia(request,{url:staging,publishableKey});
+   res.writeHead(response.status,Object.fromEntries(response.headers));
+   return response.body?Readable.fromWeb(response.body).pipe(res):res.end();
+  }
   const {route,publishedPropertyPath}=await routing;
   const property=publishedPropertyPath(pathname);
   if(pathname==="/cms01-feed.json"||property){
