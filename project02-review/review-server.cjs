@@ -41,10 +41,11 @@ const server=createServer(tls,async(req,res)=>{
   const local=new URL(req.url,origin),pathname=decodeURIComponent(local.pathname);
   if(!["GET","HEAD"].includes(req.method)||!pathname.startsWith("/")||pathname.includes("\\")||pathname.split("/").some(p=>p.startsWith(".")))return res.writeHead(400).end();
   if(pathname==="/__release.json")return res.writeHead(200,{"content-type":mime[".json"]}).end(JSON.stringify({release:manifest.release,environment:manifest.environment}));
-  if(pathname==="/cms01-feed.json"||/^\/properties\/web03[2345]-[a-z0-9-]+(?:\/|$)/.test(pathname)){
-   const {route}=await routing;
+  const {route,publishedPropertyPath}=await routing;
+  const property=publishedPropertyPath(pathname);
+  if(pathname==="/cms01-feed.json"||property){
    const requestUrl=new URL(local.pathname+local.search,origin);
-   if(/^\/properties\/web03[2345]-[a-z0-9-]+$/.test(pathname))return res.writeHead(308,{location:requestUrl.pathname+"/"+requestUrl.search}).end();
+   if(property&&!property.filename&&!pathname.endsWith("/"))return res.writeHead(308,{location:requestUrl.pathname+"/"+requestUrl.search}).end();
    const response=await route(new Request(requestUrl,{method:req.method,headers:req.headers}),{SUPABASE_URL:staging,SUPABASE_PUBLISHABLE_KEY:publishableKey,CANONICAL_ORIGIN:canonicalURL.origin});
    res.writeHead(response.status,Object.fromEntries(response.headers));
    return response.body?Readable.fromWeb(response.body).pipe(res):res.end();

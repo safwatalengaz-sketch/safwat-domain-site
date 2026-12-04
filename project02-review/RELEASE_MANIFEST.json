@@ -1,6 +1,6 @@
 {
-  "release": "b0ae66ebe067f001a8a7e171588a4b0191fa0072509ce87f65ed573f8a27029e",
-  "parent": "650d1b42251750e970d5ab7d04d223e5a87323c25e3ba1d01e9b01391783a1cc",
+  "release": "a21e114ba6290b4f4d8a3db9f93424f9c09e8b72cae7e68e9deb48d7e86c4ad4",
+  "parent": "b0ae66ebe067f001a8a7e171588a4b0191fa0072509ce87f65ed573f8a27029e",
   "environment": "supabase-staging",
   "files": [
     {
@@ -185,8 +185,8 @@
     },
     {
       "file": "origin/cms011/edge-router.mjs",
-      "bytes": 5109,
-      "sha256": "b511a8de62ea92e538578362c7df6f402f9b7238a5d8676171da728688fca498"
+      "bytes": 5272,
+      "sha256": "ea02b6ad4d6e21aef58d22524c6157a38c4b58f4620e7762c6be1f7af7331e89"
     },
     {
       "file": "origin/cms012-flutter/assets/AssetManifest.bin",
@@ -890,8 +890,8 @@
     },
     {
       "file": "origin/cms012-flutter/main.dart.js",
-      "bytes": 3077203,
-      "sha256": "311ffe22029d2ac25e28307b4e754c56044e960763a8c98c85f5b8a430b71b13"
+      "bytes": 3077206,
+      "sha256": "56f8837595ad069ae969ebb247bb5403e4c936919eb2d7122c7b02dc3836392a"
     },
     {
       "file": "origin/favicon.png",
@@ -965,8 +965,8 @@
     },
     {
       "file": "review-server.cjs",
-      "bytes": 6414,
-      "sha256": "f368b9aa51be4309e21b2efa2f3a2f430db697ecf3219fbf49523787034171d0"
+      "bytes": 6430,
+      "sha256": "dacd4359001b1c8c5a142461a5c78e9687b2202ff5ef24ed234df0c726512c8a"
     }
   ]
 }

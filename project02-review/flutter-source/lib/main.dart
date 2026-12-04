@@ -11,7 +11,7 @@ import 'data/cms_property.dart';
 external JSString? get _preview;
 
 class CmsPathUrlStrategy extends PathUrlStrategy {
-  static final _property = RegExp(r'^/properties/[a-z][a-z0-9-]{0,48}$');
+  static final _property = RegExp(r'^/properties/[a-z0-9][a-z0-9-]{0,79}$');
   static const _frozen = {
     '/properties/mb-254',
     '/properties/mb-246',

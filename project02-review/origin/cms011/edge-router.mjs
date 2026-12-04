@@ -1,7 +1,13 @@
 import { landing,landingPath,mediaFiles,reserved } from "../cms01/render.mjs";
 
 const paths=new Set(["/","/works/","/apartments/","/buildings/"]);
-const slugPattern=/^[a-z][a-z0-9-]{0,48}$/;
+const slugPattern=/^[a-z0-9][a-z0-9-]{0,79}$/;
+const propertyPathPattern=/^\/properties\/([a-z0-9][a-z0-9-]{0,79})(?:\/media\/([a-zA-Z0-9.-]+))?\/?$/;
+export function publishedPropertyPath(pathname) {
+  const match=propertyPathPattern.exec(pathname);
+  if (!match || reserved.has(match[1]) || match[2]==="." || match[2]==="..") return null;
+  return {slug:match[1],filename:match[2]};
+}
 const noStore={"cache-control":"no-store","x-content-type-options":"nosniff"};
 const fields="slug,title,kind,location,reference,description,price,area,license,inquiry,features,map_url,transaction_type,cover,photos,videos,posters,details,video_details,published,published_at";
 const reply=(status,body,headers={})=>new Response(body,{status,headers:{...noStore,...headers}});
@@ -26,11 +32,9 @@ export async function route(request,env,upstream=fetch) {
   if(request.headers.has(hopHeader))return reply(508,null);
   const url=new URL(request.url), p=url.pathname;
   const normalized=p.endsWith("/")?p:p+"/";
-  const [_, section, slug, media, filename, extra] = p.replace(/\/$/,"").split("/");
+  const detail=publishedPropertyPath(p);
   const feed=p==="/cms01-feed.json";
-  const requestedSlug=feed ? url.searchParams.get("slug") : slug;
-  const detail=section==="properties"&&slug&&slugPattern.test(slug)&&!reserved.has(slug)&&
-      (!media||media==="media"&&filename&&!extra&&/^[a-zA-Z0-9.-]+$/.test(filename));
+  const requestedSlug=feed ? url.searchParams.get("slug") : detail?.slug;
   if(p.startsWith("/cms01-local/")||/\/(sdk-fixture|measurement)\.m?js$/.test(p))return reply(404,null);
   // These two immutable artifacts are prepared by the Flutter Web build stage.
   if (p==="/cms01-build.js"||p==="/cms01-bootstrap.js") {
@@ -58,12 +62,12 @@ export async function route(request,env,upstream=fetch) {
     const rows=(await result.json()).filter(r=>r.published&&slugPattern.test(r.slug)&&!reserved.has(r.slug)&&r.cover&&r.license&&r.description);
     const head=request.method==="HEAD";
     if(feed)return reply(200,head?null:JSON.stringify(rows),{"content-type":"application/json"});
-    const record=rows.find(r=>r.slug===slug);
+    const record=rows.find(r=>r.slug===detail.slug);
     if(!record)return reply(404,null);
-    if(!media){
+    if(!detail.filename){
       return reply(200,head?null:landing(record,env.CANONICAL_ORIGIN||url.origin),{"content-type":"text/html; charset=utf-8"});
     }
-    const file=slug+"/"+filename;
+    const file=detail.slug+"/"+detail.filename;
     if(!mediaFiles(record).includes(file))return reply(404,null);
     const sign=await upstream(new URL("/storage/v1/object/sign/safwat-property-media/"+file,env.SUPABASE_URL),
       {method:"POST",headers:{...auth,"content-type":"application/json"},body:JSON.stringify({expiresIn:60}),redirect:"error"});
