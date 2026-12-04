@@ -9,6 +9,8 @@ const manifest=require("./RELEASE_MANIFEST.json");
 const staging="https://ajkxaivtcwsefazfyqfm.supabase.co", publishableKey=process.env.STAGING_PUBLISHABLE;
 if(!publishableKey)throw Error("Configure the staging publishable key in the authorized launcher.");
 const port=8898, origin="https://localhost:"+port;
+const canonicalURL=new URL(process.env.SAFWAT_REVIEW_ORIGIN||origin);
+if(canonicalURL.protocol!=="https:"||canonicalURL.href!==canonicalURL.origin+"/")throw Error("Configure a bare HTTPS review origin.");
 const certDirectory=process.env.SAFWAT_TLS_DIRECTORY;
 if(!certDirectory)throw Error("Configure the trusted review certificate directory.");
 const tls={key:readFileSync(resolve(certDirectory,"site-key.pem")),cert:readFileSync(resolve(certDirectory,"site.pem")),minVersion:"TLSv1.2"};
@@ -23,6 +25,7 @@ const server=createServer(tls,async(req,res)=>{
  if(req.headers.host!==new URL(origin).host) return res.writeHead(421).end();
  res.setHeader("x-safwat-release",manifest.release);
  res.setHeader("x-content-type-options","nosniff");
+ res.setHeader("x-robots-tag","noindex, nofollow");
  res.setHeader("cache-control","no-store");
  res.setHeader("referrer-policy","strict-origin-when-cross-origin");
  res.setHeader("content-security-policy","block-all-mixed-content; object-src 'none'; frame-ancestors 'self'");
@@ -34,7 +37,7 @@ const server=createServer(tls,async(req,res)=>{
    const {route}=await routing;
    const requestUrl=new URL(local.pathname+local.search,origin);
    if(/^\/properties\/web03[2345]-[a-z0-9-]+$/.test(pathname))return res.writeHead(308,{location:requestUrl.pathname+"/"+requestUrl.search}).end();
-   const response=await route(new Request(requestUrl,{method:req.method,headers:req.headers}),{SUPABASE_URL:staging,SUPABASE_PUBLISHABLE_KEY:publishableKey,CANONICAL_ORIGIN:origin});
+   const response=await route(new Request(requestUrl,{method:req.method,headers:req.headers}),{SUPABASE_URL:staging,SUPABASE_PUBLISHABLE_KEY:publishableKey,CANONICAL_ORIGIN:canonicalURL.origin});
    res.writeHead(response.status,Object.fromEntries(response.headers));
    return response.body?Readable.fromWeb(response.body).pipe(res):res.end();
   }
