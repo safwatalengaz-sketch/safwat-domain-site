@@ -114,7 +114,7 @@ Deno.serve(async (request) => {
     return response(committed.error.code === "40001" ? 409 : 503, "assignment_not_committed");
   }
   if (!target.confirmed) {
-    const verification = await caller.auth.resend({ type: "signup", email });
+    const verification = await caller.auth.resend({ type: "signup", email, options: { emailRedirectTo: origin + "/account/" } });
     if (verification.error) return response(202, "assigned_verification_email_pending");
   }
   return response(201, target.confirmed ? "assigned" : "assigned_pending_email_confirmation");
