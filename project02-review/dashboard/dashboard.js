@@ -368,7 +368,7 @@ function platformDetails(entries,runs,website){
   return [labels[entry.source],num(websiteValue(site,"landing_page_view")),contactCount(websiteValue(site,"phone_button_click")),contactCount(websiteValue(site,"whatsapp_button_click")),stamp(latest?.synced_at),latest?"آخر مزامنة ناجحة":"غير متاح"];
  }));
 }
-function websiteSummary(site){
+function websiteSummary(site, includeDetails=true){
  const panel=section("قياس الموقع"), grid=node("div",null,"cards kpi-grid website-summary");
  for(const [event,title,key] of [["website_page_view","مشاهدات الصفحات","impressions"],["landing_page_view","مشاهدات الهبوط","landing"],["phone_button_click","نقرات الهاتف","phone"],["whatsapp_button_click","نقرات واتساب","whatsapp"]])
   grid.append(card(title,displayMetric(key,websiteValue(site,event)),key));
@@ -376,6 +376,7 @@ function websiteSummary(site){
  details.href="?tab=website&detail=advanced";details.addEventListener("click",openReportLink);
  panel.append(grid,details);
  if(site===undefined)panel.append(node("p","تعذرت قراءة قياس الموقع. استخدم زر تحديث لإعادة المحاولة.","note"));
+ if(!includeDetails)return panel;
  const properties=Array.isArray(site?.properties)?site.properties:[];
  if(properties.length) {
   const data=properties.map(row=>[row.label??row.property??row.property_id,num(numeric(row.n??row.count))]).filter(([label])=>label);
@@ -772,8 +773,15 @@ function render(){
  tables.append(campaigns(entries),dailyReport(days));
  report.replaceChildren(heading,analysis);
  if(overview()){
-  if(!scope)report.append(platformDetails(entries,runs,website),websiteSummary(site));
-  else {
+  if(!scope){
+   const breakdown=node("div",null,"report-pair overview-breakdown");
+   breakdown.append(campaigns(entries),platformDetails(entries,runs,website));
+   report.append(breakdown,websiteDailyReport(site),websiteSummary(site,false));
+   const properties=Array.isArray(site?.properties)?site.properties:[];
+   if(properties.length)report.append(tablePanel("نشاط صفحات العقارات",["العقار","المشاهدات"],properties.map(row=>[row.label??row.property??row.property_id,num(numeric(row.n??row.count))])));
+   report.append(dailyReport(days),contact);
+   return;
+  }else {
    const details=node("a","تفاصيل قياس الموقع","report-detail-link");
    details.href="?tab=website&detail=advanced";details.addEventListener("click",openReportLink);
    report.append(details);
