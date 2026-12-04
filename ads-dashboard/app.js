@@ -472,8 +472,13 @@ async function renderCurrentReport(tab, version, filters) {
       const stats = document.createElement("dl");
       const metrics = [["الإنفاق", payload.spend], ["الظهور", payload.impressions],
         ["النقرات", payload.clicks], ["السحب لأعلى", payload.swipe_ups], ["التحويلات", payload.conversions]];
+      // TikTok campaign reports carry landing_page_views, including the matched Windsor fallback.
+      // Keep the source-report label distinct from the split contact-history metrics.
+      const hasTikTokReportLanding = tab === "tiktok" && payload.platform_landing_page_views == null &&
+        Number.isFinite(payload.landing_page_views) && payload.landing_page_views >= 0;
       const attributed = [
-        ["مشاهدات الهبوط المنسوبة للإعلان", payload.platform_landing_page_views],
+        hasTikTokReportLanding ? ["مشاهدات الهبوط · تقرير TikTok", payload.landing_page_views] :
+          ["مشاهدات الهبوط المنسوبة للإعلان", payload.platform_landing_page_views],
         ["واتساب منسوب للإعلان", payload.platform_whatsapp_conversions],
         ["هاتف منسوب للإعلان", payload.platform_phone_conversions],
       ];
