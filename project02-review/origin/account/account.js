@@ -106,6 +106,9 @@ function showMode(next) {
   form.hidden = next === "phone";
   renderPhone();
   byId("choices").hidden = next === "update";
+  byId("choices").querySelectorAll("button[data-mode]").forEach(button => {
+    button.setAttribute("aria-pressed", String(button.dataset.mode === next));
+  });
   byId("email-field").hidden = email.disabled = next === "update";
   byId("password-field").hidden = password.disabled = next === "reset";
   password.autocomplete = next === "login" ? "current-password" : "new-password";

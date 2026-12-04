@@ -1,6 +1,6 @@
 {
-  "release": "1783ed55e9f7a83f38f7d70cb1ffa87d7cbb0a990bc7ded74cfe6a7a6f18e566",
-  "parent": "f517871fa6fd72f8f91b24a83638306cc4639bd87cf8cd1a8f3b13874a5a45df",
+  "release": "517fc531f7cb8b1c1d1291b566f06f3e9620a457769dd81efa3c57701d950a68",
+  "parent": "1783ed55e9f7a83f38f7d70cb1ffa87d7cbb0a990bc7ded74cfe6a7a6f18e566",
   "environment": "supabase-staging",
   "files": [
     {
@@ -30,13 +30,13 @@
     },
     {
       "file": "origin/account/account.js",
-      "bytes": 8122,
-      "sha256": "f586760420cc71ba4a8ba71c9492558f4a3f7c86a6876386b01fb2a077e63bb6"
+      "bytes": 8286,
+      "sha256": "38b6ca24777b724d5c80c35802207c601031c2fa2ad9d77f525c1c98ae292497"
     },
     {
       "file": "origin/account/index.html",
-      "bytes": 3104,
-      "sha256": "eb6dfdedf1f6f386bed57c691f3579ea5a557c77dde5563db31236d760a8118a"
+      "bytes": 4174,
+      "sha256": "dba7c9f422e0c57a45bc567f22451d1f6c51dfed67cf150773c9f3013de75e9e"
     },
     {
       "file": "origin/ads-dashboard/app.css",
