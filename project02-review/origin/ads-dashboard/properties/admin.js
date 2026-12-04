@@ -562,6 +562,7 @@ async function saveLocked(publish, hide) {
       if(row.kind==="أرض") for(const key of ["built_area","rooms","bathrooms"]) delete row.details[key];
       if(!current && !hasPendingMedia()){
         const ref=propertyReference(row.reference);
+        if(!ref && Object.values(mediaItems).some(items => items.some(item => item.file && !item.removed))) throw new Error("أدخل مرجعًا ثابتًا للعرض قبل رفع الوسائط حتى تتمكن من استئناف الرفع بعد إعادة فتح الصفحة.");
         if(fixedSlugs.has(ref)||listings.has(ref)) throw new Error("هذا الرابط محجوز لعقار أو صفحة قائمة.");
         draftSlug=ref||draftSlug;
       }
