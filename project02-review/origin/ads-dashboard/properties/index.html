@@ -3,35 +3,34 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>إدارة العقارات | صفوة الإنجاز</title>
-<link rel="stylesheet" href="../app.css?v=c02ca9309cd9">
-<link rel="stylesheet" href="../bottom-nav.css?v=sprint07-active"><link rel="stylesheet" href="admin.css?v=approved-cms">
+<link rel="stylesheet" href="admin.css?v=visual-v2">
 <script defer src="../supabase-2.89.0.js"></script><script defer src="../config.js"></script>
-<script type="module" src="admin.js?v=approved-cms"></script>
+<script type="module" src="admin.js?v=visual-v2"></script>
 </head><body><header><a class="top-back" href="../" aria-label="الرجوع إلى لوحة التحكم">❯</a><strong>صفوة الإنجاز العقارية</strong></header>
 <main><h1>إدارة العقارات</h1><p id="status" role="status" aria-live="polite">جارٍ التحقق من صلاحية الإدارة…</p>
 <section id="admin" hidden>
 <section id="property-library-view">
 <div id="library-status" role="status" aria-live="polite"></div>
 <section class="property-kpis" aria-label="حالة العقارات">
- <article class="kpi-total"><span>إجمالي العقارات</span><b id="count-all">—</b></article>
- <article class="kpi-published"><span>المنشورة</span><b id="count-published">—</b></article>
- <article class="kpi-draft"><span>المسودات</span><b id="count-draft">—</b></article>
- <article class="kpi-paused"><span>الموقوفة</span><b id="count-paused">—</b></article>
+ <article class="kpi-total"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4v18m0-12h7v12M8 10h1m-1 4h1m-1 4h1m6-5h1m-1 4h1"/></svg><div><span>إجمالي العقارات</span><b id="count-all">—</b></div></article>
+ <article class="kpi-published"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM7 12l4 4 6-8"/></svg><div><span>المنشورة</span><b id="count-published">—</b></div></article>
+ <article class="kpi-draft"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h10l4 4v14H5Zm9 0v5h5M8 11h8m-8 4h8m-8 3h5"/></svg><div><span>المسودات</span><b id="count-draft">—</b></div></article>
+ <article class="kpi-paused"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM9 8v8m6-8v8"/></svg><div><span>الموقوفة</span><b id="count-paused">—</b></div></article>
 </section>
 <div class="bar library-heading">
- <button type="button" id="new-listing">إضافة عقار +</button>
+ <button type="button" id="new-listing"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg> إضافة عقار</button>
  <label>بحث<input id="listing-search" type="search" placeholder="اسم العقار أو مرجعه"></label>
  <label>الحالة<select id="listing-filter"><option value="all">جميع الحالات</option><option value="published">المنشورة</option><option value="draft">المسودات</option><option value="paused">الموقوفة</option></select></label>
  <label>النوع<select id="kind-filter"><option value="">جميع الأنواع</option><option>شقة</option><option>عمارة</option><option>فيلا</option><option>دور</option><option>أرض</option><option>عقار آخر</option></select></label>
  <label>المعاملة<select id="transaction-filter"><option value="">الكل</option><option value="sale">بيع</option><option value="rent">إيجار</option></select></label>
- <div class="layout-toggle" aria-label="طريقة العرض"><button type="button" id="grid-layout" aria-pressed="true" aria-label="عرض شبكي">▦</button><button type="button" id="list-layout" aria-pressed="false" aria-label="عرض قائمة">☰</button></div>
+ <div class="layout-toggle" aria-label="طريقة العرض"><button type="button" id="grid-layout" aria-pressed="true" aria-label="عرض شبكي"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3Zm11 0h7v7h-7ZM3 14h7v7H3Zm11 0h7v7h-7Z"/></svg></button><button type="button" id="list-layout" aria-pressed="false" aria-label="عرض قائمة"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h1m-1 6h1m-1 6h1"/></svg></button></div>
 </div>
-<section id="listing-library" aria-labelledby="library-title"><h2 id="library-title">مكتبة العقارات</h2><div id="listing-list" class="listing-list"></div></section>
-<section class="bar media-library"><h2>إدارة الوسائط وعمليات الرفع</h2><div><span>الصور</span> <b id="library-images">—</b></div><div><span>الفيديوهات</span> <b id="library-videos">—</b></div><a class="published-preview" href="preview/">معاينة العروض المنشورة</a></section>
+<section id="listing-library" aria-labelledby="library-title"><h2 id="library-title"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 7 10-5 10 5-10 5Zm0 5 10 5 10-5M2 17l10 5 10-5"/></svg> مكتبة العقارات</h2><div id="listing-list" class="listing-list"></div></section>
+<section class="bar media-library"><h2><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18H5a4 4 0 0 1-1-8 7 7 0 0 1 13-3 5 5 0 0 1 2 10h-1m-6 5V10m-4 4 4-4 4 4"/></svg> إدارة الوسائط وعمليات الرفع</h2><div><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v16H3Zm0 13 5-5 4 4 4-6 5 6M8 9h.1"/></svg><span>الصور</span> <b id="library-images">—</b></div><div><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v16H3ZM9 8l7 4-7 4Z"/></svg><span>الفيديوهات</span> <b id="library-videos">—</b></div><a class="published-preview" href="preview/">معاينة العروض المنشورة</a></section>
 </section>
-<form id="listing" hidden><div class="editor-heading"><h2 id="editor-title" tabindex="-1">إضافة عقار</h2><button type="button" id="editor-back">↶ العودة إلى إدارة العقارات</button></div><p id="editor-status" role="status" aria-live="polite"></p><div id="marketing-link" class="listing-actions" hidden></div>
+<form id="listing" hidden><div class="editor-heading"><h2 id="editor-title" tabindex="-1">إضافة عقار</h2><button type="button" id="editor-back"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6 6-6-6 6-6"/></svg> العودة إلى إدارة العقارات</button></div><p id="editor-status" role="status" aria-live="polite"></p><div id="marketing-link" class="listing-actions" hidden></div>
 <div class="property-editor-grid"><div class="editor-primary">
-<fieldset><legend>البيانات الأساسية</legend><div class="grid">
+<fieldset><legend><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 7 10-5 10 5-10 5Zm0 5 10 5 10-5M2 17l10 5 10-5"/></svg> البيانات الأساسية</legend><div class="grid">
 <label>عنوان الإعلان العقاري<input name="title" required maxlength="150"></label>
 <label>رقم العقار المرجعي<input name="reference" maxlength="60" dir="ltr"></label>
 <label>نوع العقار<select name="kind"><option>شقة</option><option>عمارة</option><option>فيلا</option><option>دور</option><option>أرض</option><option>عقار آخر</option></select></label>
@@ -42,11 +41,11 @@
 <label>السعر قابل للتفاوض<input name="negotiable" type="checkbox"></label>
 <label id="rental-period" hidden>فترة الإيجار<select name="rental_period"><option value="">غير محددة</option><option value="daily">يومي</option><option value="monthly">شهري</option><option value="yearly">سنوي</option></select></label>
 </div></fieldset>
-<fieldset><legend>الموقع الجغرافي</legend><div class="grid">
+<fieldset><legend><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-8 7-12a7 7 0 0 0-14 0c0 4 7 12 7 12Zm2.5-12a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z"/></svg> الموقع الجغرافي</legend><div class="grid">
 <input name="location" type="hidden"><label>المدينة<input name="city" maxlength="100" required></label><label>الحي<input name="district" maxlength="100"></label>
-<label class="span-grid">رابط موقع العقار على الخريطة<input name="map_url" type="url" maxlength="2000" dir="ltr"></label>
-<a id="map-preview" href="#" target="_blank" rel="noopener noreferrer" hidden>فتح الموقع على الخريطة</a></div></fieldset>
-<fieldset><legend>المواصفات والمميزات</legend><div class="grid">
+<label>رابط موقع العقار على الخريطة<input name="map_url" type="url" maxlength="2000" dir="ltr"></label>
+<a id="map-preview" href="#" target="_blank" rel="noopener noreferrer" hidden><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M12 22s7-8 7-12a7 7 0 0 0-14 0c0 4 7 12 7 12Zm2.5-12a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z"/></svg> فتح الموقع على الخريطة</a></div></fieldset>
+<fieldset><legend><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h1m-1 6h1m-1 6h1"/></svg> المواصفات والمميزات</legend><div class="grid">
 <label data-building-field>عدد الغرف<input name="rooms" type="number" min="0" max="999"></label>
 <label data-building-field>دورات المياه<input name="bathrooms" type="number" min="0" max="999"></label>
 <label data-building-field>عدد الصالات<input name="halls" type="number" min="0" max="999"></label>
@@ -60,11 +59,11 @@
 <label>المواصفات، سطر لكل مواصفة<textarea name="features" rows="4" maxlength="4000"></textarea></label>
 <details><summary>الأدوار أو الوحدات</summary><div id="units"></div><button id="add-unit" type="button">إضافة دور أو وحدة</button></details></fieldset>
 </div><div class="editor-secondary">
-<fieldset class="editor-media"><legend>الصور والفيديوهات</legend>
-<label>صورة الغلاف<input name="cover" type="file" accept="image/jpeg,image/png,image/webp"></label>
+<fieldset class="editor-media"><legend><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v16H3Zm0 13 5-5 4 4 4-6 5 6M8 9h.1"/></svg> الصور والفيديوهات</legend>
+<div class="upload-inputs"><label>صورة الغلاف<input name="cover" type="file" accept="image/jpeg,image/png,image/webp"></label>
 <label>صور المعرض<input name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
 <label>الفيديوهات<input name="videos" type="file" accept="video/mp4,video/webm" multiple></label>
-<label>ملصقات الفيديو<input name="posters" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
+<label>ملصقات الفيديو<input name="posters" type="file" accept="image/jpeg,image/png,image/webp" multiple></label></div>
 <p>الحد الأقصى 50 MiB للملف. أضف صورًا وفيديوهات للمعرض. حذف ملف محفوظ يزيله نهائيًا من العرض والتخزين.</p>
 <div id="media-preview" class="media-preview" aria-live="polite"></div></fieldset>
 <section id="upload-transfer" aria-label="حالة رفع الوسائط" hidden>
@@ -74,15 +73,9 @@
 <button type="button" id="transfer-resume" hidden>استئناف الرفع</button>
 <button type="button" id="transfer-back" hidden>العودة للتعديل</button>
 </section>
-<fieldset><legend>رقم الترخيص</legend><label>رقم ترخيص الإعلان العقاري<input name="license" maxlength="24" pattern="[0-9]*" inputmode="numeric" dir="ltr"></label></fieldset>
-<fieldset><legend>التواصل والتسويق</legend><div class="grid"><label>رقم الهاتف<input name="phone" type="tel" dir="ltr" maxlength="25"></label><label>رقم واتساب<input name="whatsapp" type="tel" dir="ltr" maxlength="25"></label></div><label>رسالة واتساب التلقائية للعقار<textarea name="inquiry" rows="2" maxlength="500"></textarea></label></fieldset>
-<fieldset><legend>المعاينة والنشر</legend><div class="publish-actions"><button id="draft" type="submit" value="draft">حفظ مسودة</button><button id="preview-draft" type="button">معاينة العقار</button><button id="publish" type="submit" value="publish">نشر العقار</button><button id="hide" type="button" hidden>إيقاف النشر</button></div></fieldset>
+<fieldset><legend><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h10l4 4v14H5Zm9 0v5h5M8 11h8m-8 4h8m-8 3h5"/></svg> رقم ترخيص الإعلان العقاري</legend><label>رقم ترخيص الإعلان العقاري<input name="license" maxlength="24" pattern="[0-9]*" inputmode="numeric" dir="ltr"></label></fieldset>
+<fieldset><legend><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v5h5l9 5V5l-9 5Zm5 5 2 6m7-10h4"/></svg> التواصل والتسويق</legend><div class="grid"><label>رقم الهاتف<input name="phone" type="tel" dir="ltr" maxlength="25"></label><label>رقم واتساب<input name="whatsapp" type="tel" dir="ltr" maxlength="25"></label></div><label>رسالة واتساب التلقائية للعقار<textarea name="inquiry" rows="2" maxlength="500"></textarea></label></fieldset>
+<fieldset><legend><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6-10-6-10-6Zm13 0a3 3 0 1 0-6 0 3 3 0 0 0 6 0Z"/></svg> المعاينة والنشر</legend><div class="publish-actions"><button id="draft" type="submit" value="draft">حفظ مسودة</button><button id="preview-draft" type="button">معاينة العقار</button><button id="publish" type="submit" value="publish">نشر العقار</button><button id="hide" type="button" hidden>إيقاف النشر</button></div></fieldset>
 </div></div>
 </form><dialog id="draft-preview"><div class="editor-heading"><h2>معاينة العقار</h2><button type="button" id="close-preview">إغلاق</button></div><div id="draft-preview-content"></div></dialog>
-<nav class="dashboard-bottom-nav" aria-label="صفحات اللوحة">
-<a class="property-nav" href="#listing-library" aria-label="إدارة العقارات" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/></svg><span>العقارات</span></a>
-<a href="../?tab=tiktok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l10-2v12M9 18a3 3 0 1 1-3-3h3m10 0a3 3 0 1 1-3-3h3"/></svg><span>تيك توك</span></a>
-<a href="../?tab=snapchat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a4 4 0 0 0-4 4v3l-2 1 2 2-3 3 3 1 1 2 3-1 3 1 1-2 3-1-3-3 2-2-2-1V7a4 4 0 0 0-4-4Z"/></svg><span>سناب</span></a>
-<a href="../?tab=website"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M8 15l4-5 3 3 5-7"/></svg><span>القياس</span></a>
-<a href="../?tab=google"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12h-8m6-6a8 8 0 1 0 2 6"/></svg><span>جوجل</span></a>
-</nav></section></main></body></html>
+<nav class="dashboard-bottom-nav" aria-label="أقسام الإدارة"><a href="../"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3Zm11 0h7v7h-7ZM3 14h7v7H3Zm11 0h7v7h-7Z"/></svg> نظرة عامة</a><a href="../?tab=tiktok"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21h16M7 18v-5m5 5V8m5 10V3"/></svg> التقارير</a><a href="../?tab=properties" aria-current="page"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4v18m0-12h7v12M8 10h1m-1 4h1m-1 4h1m6-5h1m-1 4h1"/></svg> إدارة العقارات</a></nav></section></main></body></html>

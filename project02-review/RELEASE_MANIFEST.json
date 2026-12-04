@@ -1,12 +1,12 @@
 {
-  "release": "f6a12698d07bce23061150ca6f0f621243b031d8c2c62c84972f73a7ad6dd698",
-  "parent": "47de683e648a32fb4eb262405758be8423c0e005ef1c8b75fba3da8243c1831b",
+  "release": "f60dccb9261f24da8f94f9802839b86d664426138f92152719ea5375f2234cec",
+  "parent": "890666de3139918af37e171d1d88df5c4d2f6633accb46bf7958c95781424292",
   "environment": "supabase-staging",
   "files": [
     {
       "file": "dashboard/dashboard.js",
-      "bytes": 38439,
-      "sha256": "0918d138be8400be00e49aca1dd590c02a0920e81d3d08f10d54fd4dd209e939"
+      "bytes": 54334,
+      "sha256": "bfb382aa970f39c85431524c125c3ec898e96125de41038bea6095222094d388"
     },
     {
       "file": "dashboard/format.js",
@@ -15,8 +15,8 @@
     },
     {
       "file": "dashboard/index.html",
-      "bytes": 3873,
-      "sha256": "bbcbfa48fc2f85481b81889265ef018e2ffcf0ee09db9112a0300c36b31275a9"
+      "bytes": 3870,
+      "sha256": "2acb867f56f68564dc6040aefdceaa7945c5f7114c532fca39f5d25fd26afb68"
     },
     {
       "file": "dashboard/pagination.js",
@@ -25,8 +25,8 @@
     },
     {
       "file": "dashboard/review.css",
-      "bytes": 13204,
-      "sha256": "0ad38548d7ca63c6efd1c2e33e18596bfada2c1f864f91400a6b787092a74cf6"
+      "bytes": 12029,
+      "sha256": "208aa483cad62845569ba7761c211488fa1912a0a479986cdc8de41839334a03"
     },
     {
       "file": "origin/account/account.js",
@@ -79,6 +79,11 @@
       "sha256": "66082a52f62cb3fd6f2f4e11bc4074f447640f67da5ebfd961c3393584312a24"
     },
     {
+      "file": "origin/ads-dashboard/design-tokens.css",
+      "bytes": 892,
+      "sha256": "0a85baa86b1436b0378e91c88e569bccff1807e0796a9bfb303df668aebec368"
+    },
+    {
       "file": "origin/ads-dashboard/index.html",
       "bytes": 8309,
       "sha256": "29ba67960fd1791fb056ad5c1485bc19e8707fbcdcfcbb4cad2b8ef3941ede3a"
@@ -125,18 +130,18 @@
     },
     {
       "file": "origin/ads-dashboard/properties/admin.css",
-      "bytes": 8731,
-      "sha256": "9712ecb4a6f7f5369b48f4c3ba73ea9a4aa84ae6dd66813faf92c486b89aa9a2"
+      "bytes": 14279,
+      "sha256": "cdc58c98e7d91ee7e779eba6a6a654d9a7f16958bcddb5d7586fb11e099147f9"
     },
     {
       "file": "origin/ads-dashboard/properties/admin.js",
-      "bytes": 43582,
-      "sha256": "970e95a2ad1804d7a13b751c92e30bd9af1a6aac99602bda6025b032b03cfdd3"
+      "bytes": 48512,
+      "sha256": "e868f85f2c2ee402b1e41f9c86e1a7979928a07b4c11c7612eae5b61a5c57374"
     },
     {
       "file": "origin/ads-dashboard/properties/index.html",
-      "bytes": 11402,
-      "sha256": "ac9707d0a2e7ee4091e94347d3a97f068f8e43eacef59e8785905f2d358a7ba3"
+      "bytes": 15815,
+      "sha256": "f2ba3d0af588689b8f8299ef7f6309499a2058be32bf8effd88aa2311d82ea7e"
     },
     {
       "file": "origin/ads-dashboard/properties/media-journal.js",
@@ -197,16 +202,6 @@
       "file": "origin/cms012-flutter/assets/AssetManifest.bin.json",
       "bytes": 14890,
       "sha256": "eb1a10d41974f7efe1d99df6e8ad9daec72e205343e72ea416ea2dc125a07b03"
-    },
-    {
-      "file": "origin/cms012-flutter/assets/FontManifest.json",
-      "bytes": 1041,
-      "sha256": "6baccc3bd3214bc98356ae14b24b19303a610a1838070892d960239f416c1aef"
-    },
-    {
-      "file": "origin/cms012-flutter/assets/NOTICES",
-      "bytes": 1413234,
-      "sha256": "7bdb153b7351a593937133e25ef3c7612a05113bee2d71f314beba8a1af98835"
     },
     {
       "file": "origin/cms012-flutter/assets/assets/audio/splash-chime.wav",
@@ -749,14 +744,24 @@
       "sha256": "2032eff413bbfd185984567e3f3c3765ca3561648c70213d1de22d7cdc71b582"
     },
     {
-      "file": "origin/cms012-flutter/assets/fonts/MaterialIcons-Regular.otf",
-      "bytes": 6988,
-      "sha256": "2060ff8fec993ef2a4847561d7edb403caddcf0bd1f2113f083f15b19a0e262c"
+      "file": "origin/cms012-flutter/assets/FontManifest.json",
+      "bytes": 1041,
+      "sha256": "6baccc3bd3214bc98356ae14b24b19303a610a1838070892d960239f416c1aef"
     },
     {
       "file": "origin/cms012-flutter/assets/fonts/fallback/Roboto-Regular.ttf",
       "bytes": 171676,
       "sha256": "79e851404657dac2106b3d22ad256d47824a9a5765458edb72c9102a45816d95"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/fonts/MaterialIcons-Regular.otf",
+      "bytes": 6988,
+      "sha256": "2060ff8fec993ef2a4847561d7edb403caddcf0bd1f2113f083f15b19a0e262c"
+    },
+    {
+      "file": "origin/cms012-flutter/assets/NOTICES",
+      "bytes": 1413234,
+      "sha256": "7bdb153b7351a593937133e25ef3c7612a05113bee2d71f314beba8a1af98835"
     },
     {
       "file": "origin/cms012-flutter/assets/packages/cupertino_icons/assets/CupertinoIcons.ttf",
@@ -829,21 +834,6 @@
       "sha256": "e269e717aad848981ed07db8573b4f7923ccd557d2e696f2944f541f4ff3df9f"
     },
     {
-      "file": "origin/cms012-flutter/canvaskit/skwasm.js",
-      "bytes": 63987,
-      "sha256": "02e82120e4ebcc4517d6592ce23c3923380937ce63d00c7fd08c4db7ead30643"
-    },
-    {
-      "file": "origin/cms012-flutter/canvaskit/skwasm.js.symbols",
-      "bytes": 1550388,
-      "sha256": "d54fc40630a92e8f06a42784e8ae8a231f52390bf6083e1daa2853626586192a"
-    },
-    {
-      "file": "origin/cms012-flutter/canvaskit/skwasm.wasm",
-      "bytes": 3612593,
-      "sha256": "eee8d9962314004a929380cfcc44ccdec7319710647529265fb9abd3a05cc2a7"
-    },
-    {
       "file": "origin/cms012-flutter/canvaskit/skwasm_heavy.js",
       "bytes": 64100,
       "sha256": "545e678be9cdb965395a9c24593d72cfe88f90759d53b3509c4f8b1df03acb15"
@@ -857,6 +847,21 @@
       "file": "origin/cms012-flutter/canvaskit/skwasm_heavy.wasm",
       "bytes": 5232730,
       "sha256": "7f038b46cf04e0237a80a506cfab62af7195d487a4a00949c99274737a88373b"
+    },
+    {
+      "file": "origin/cms012-flutter/canvaskit/skwasm.js",
+      "bytes": 63987,
+      "sha256": "02e82120e4ebcc4517d6592ce23c3923380937ce63d00c7fd08c4db7ead30643"
+    },
+    {
+      "file": "origin/cms012-flutter/canvaskit/skwasm.js.symbols",
+      "bytes": 1550388,
+      "sha256": "d54fc40630a92e8f06a42784e8ae8a231f52390bf6083e1daa2853626586192a"
+    },
+    {
+      "file": "origin/cms012-flutter/canvaskit/skwasm.wasm",
+      "bytes": 3612593,
+      "sha256": "eee8d9962314004a929380cfcc44ccdec7319710647529265fb9abd3a05cc2a7"
     },
     {
       "file": "origin/cms012-flutter/canvaskit/webparagraph/canvaskit.js",
@@ -964,14 +969,14 @@
       "sha256": "ff5e9b5303f5244c7e92ccff25d4f2982139f75a1f864700a347416f7bb8cbba"
     },
     {
-      "file": "review-server.cjs",
-      "bytes": 7062,
-      "sha256": "600a2f70d08a689d2eaced834356f30e2402763b3bb2801c5d1360b3d4ee97aa"
-    },
-    {
       "file": "private-media.cjs",
       "bytes": 2317,
       "sha256": "5d203af9c66517e9a02824c11ccafd1ea1452f588a52210178843bbcb6873023"
+    },
+    {
+      "file": "review-server.cjs",
+      "bytes": 7062,
+      "sha256": "600a2f70d08a689d2eaced834356f30e2402763b3bb2801c5d1360b3d4ee97aa"
     }
   ]
 }

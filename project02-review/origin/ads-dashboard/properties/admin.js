@@ -207,6 +207,87 @@ function publicationState(item) {
 const publicationNames = {published:"منشور", paused:"موقوف", draft:"مسودة"};
 const transactionNames = {sale:"للبيع",rent:"للإيجار"};
 
+
+const cmsIcons = {
+  eye: "M2 12s4-6 10-6 10 6 10 6-4 6-10 6-10-6-10-6Zm13 0a3 3 0 1 0-6 0 3 3 0 0 0 6 0Z",
+  phone: "M4 3h4l2 5-2 2a13 13 0 0 0 6 6l2-2 5 2v4c-8 3-20-9-17-17Z",
+  chat: "M3 12a9 9 0 1 1 4 7l-4 2 1-5Zm5-1h8m-8 4h5",
+  trash: "M3 6h18M5 6l1 15h12l1-15M9 6V3h6v3m-5 4v7m4-7v7",
+  edit: "m3 16 13-13 5 5L8 21H3Zm10-10 5 5",
+  publish: "M3 10v5h5l9 5V5l-9 5Zm5 5 2 6m7-10h4",
+  pause: "M9 5v14m6-14v14",
+  add: "M12 4v16M4 12h16"
+};
+function cmsIcon(name) {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns,"svg");
+  const path = document.createElementNS(ns,"path");
+  for (const [key,value] of Object.entries({class:"ui-icon",viewBox:"0 0 24 24",fill:"none",stroke:"currentColor","stroke-width":"1.9","stroke-linecap":"round","stroke-linejoin":"round","aria-hidden":"true"})) svg.setAttribute(key,value);
+  path.setAttribute("d",cmsIcons[name]);
+  svg.append(path);
+  return svg;
+}
+
+const listingStatsCache = new Map();
+const statEvents = [
+  ["views","المشاهدات","eye","property_page_view"],
+  ["phone","نقرات الهاتف","phone","phone_button_click"],
+  ["whatsapp","نقرات واتساب","chat","whatsapp_button_click"]
+];
+const statsObserver = new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    if (!entry.isIntersecting) continue;
+    statsObserver.unobserve(entry.target);
+    readListingStats(entry.target);
+  }
+},{rootMargin:"100px"});
+function listingMeasurements(slug) {
+  const list = node("dl");
+  list.className = "property-measurements";
+  list.setAttribute("aria-label","قياس العقار خلال آخر 30 يومًا");
+  list.dataset.slug = slug;
+  for (const [name,label,icon,event] of statEvents) {
+    const slot = node("div");
+    slot.className = name;
+    const value = node("dd","—");
+    value.dataset.event = event;
+    value.title = "غير متاح";
+    slot.append(cmsIcon(icon),node("dt",label),value);
+    list.append(slot);
+  }
+  statsObserver.observe(list);
+  return list;
+}
+function readListingStats(list) {
+  const slug = list.dataset.slug;
+  const through = Date.now();
+  let request = listingStatsCache.get(slug);
+  if (!request || through - request.at > 120000) {
+    const from = through - 30*86400000;
+    request = {at:through,data:Promise.resolve(client.rpc("safwat_v2_live",{
+      from_time:new Date(from).toISOString(),through_time:new Date(through).toISOString(),
+      include_test:SAFWAT_CONFIG.staging === true,property_filter:slug,source_filter:null
+    })).then(({data,error}) => error ? undefined : data?.counts).catch(() => undefined)};
+    listingStatsCache.set(slug,request);
+  }
+  void request.data.then(counts => {
+    if (!counts || !Object.keys(counts).length || !list.isConnected) return;
+    for (const value of list.querySelectorAll("[data-event]")) {
+      const count = counts[value.dataset.event] ?? 0;
+      if (count == null || !Number.isInteger(Number(count)) || Number(count)<0) continue;
+      value.textContent = transferNumber.format(Number(count));
+      value.removeAttribute("title");
+    }
+  });
+}
+
+const listingNumber = new Intl.NumberFormat("en-US",{maximumFractionDigits:2});
+function formatListingQuantity(input) {
+  const value = toLatinDigits(String(input ?? "")).trim();
+  const number = value.replaceAll(",","").replaceAll("٬","").replaceAll("٫",".");
+  return /^\d+(?:\.\d+)?$/.test(number) ? listingNumber.format(Number(number)) : value;
+}
+
 function renderListings() {
   clearListingCovers();
   const target = get("listing-list");
@@ -231,6 +312,7 @@ function renderListings() {
     (!search || [item.title,item.location,item.reference].some(value =>
       String(value ?? "").normalize("NFKC").toLowerCase().includes(search))));
   filtered.sort((a,b) => Date.parse(b.updated_at) - Date.parse(a.updated_at));
+  for (const previous of target.querySelectorAll(".property-measurements")) statsObserver.unobserve(previous);
   target.replaceChildren(...pending,...filtered.map(item => {
     const card = node("article");
     card.className = "listing-card";
@@ -250,21 +332,32 @@ function renderListings() {
         cover.replaceChildren(img);
       }).catch(() => { cover.textContent = "تعذر تحميل الغلاف"; });
     }
+    const media = node("div");
+    media.className = "listing-media";
     const meta = node("div");
+    meta.className = "listing-meta";
     const state = publicationState(item);
     const badge = node("span",publicationNames[state]);
     badge.className = "state-badge";
     badge.dataset.state = state;
-    meta.append(node("h3",item.title),badge);
-    for (const value of [item.reference && ("مرجع العقار " + item.reference),
+    badge.prepend(cmsIcon(state === "paused" ? "pause" : "publish"));
+    media.append(cover,badge);
+    meta.append(node("h3",item.title));
+    if (item.reference) {
+      const reference = node("p","مرجع العقار " + toLatinDigits(item.reference));
+      reference.className = "reference";
+      meta.append(reference);
+    }
+    for (const value of [
       [item.kind,transactionNames[item.transaction_type],item.location].filter(Boolean).join(" · "),
-      item.price && (item.price + " ر.س"), item.area && (item.area + " م²")]) {
+      item.price != null && item.price !== "" && (formatListingQuantity(item.price) + " ر.س"), item.area != null && item.area !== "" && (formatListingQuantity(item.area) + " م²")]) {
       if (value) meta.append(node("p",value));
     }
     const actions = node("div");
     actions.className = "listing-actions";
     const edit = button("تعديل", () => choose(item.slug,true));
     edit.className = "primary";
+    edit.prepend(cmsIcon("edit"));
     const publication = button(item.published ? "إيقاف النشر" : "نشر العقار", () => {
       if (!choose(item.slug,true)) return;
       if (item.published) {
@@ -273,11 +366,28 @@ function renderListings() {
         get("publish").focus();
       }
     });
-    const remove = button("حذف", () => void deleteListing(item.slug));
+    publication.className = "publication";
+    publication.prepend(cmsIcon(item.published ? "pause" : "publish"));
+    const remove = button("", () => void deleteListing(item.slug));
+    remove.append(cmsIcon("trash"));
     remove.className = "danger";
     remove.setAttribute("aria-label","حذف " + item.title);
-    actions.append(viewLink(item),edit,publication,remove);
-    card.append(cover,meta,actions);
+    const preview = viewLink(item);
+    preview.prepend(cmsIcon("eye"));
+    if (document.body.classList.contains("review-embedded")) {
+      preview.addEventListener("click",event => {
+        if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        const media = {
+          cover: item.cover ? [{path:item.cover}] : [],
+          photos: (item.photos ?? []).map(path => ({path})),
+          videos: (item.videos ?? []).map(path => ({path}))
+        };
+        showPropertyPreview(name => item[name] ?? item.details?.[name],media);
+      });
+    }
+    actions.append(publication,edit,preview);
+    card.append(media,meta,listingMeasurements(item.slug),actions,remove);
     return card;
   }));
   if (!filtered.length) target.append(node("p","لا توجد عقارات مطابقة."));
@@ -754,15 +864,15 @@ previewDialog.addEventListener("close",() => {
   dialogMediaUrls.clear();
   get("draft-preview-content").replaceChildren();
 });
-get("preview-draft").onclick = () => {
+function showPropertyPreview(read,mediaByType) {
   const body = get("draft-preview-content");
-  const value = name => form.elements.namedItem(name).value.trim();
+  const value = name => String(read(name) ?? "").trim();
   body.replaceChildren(node("h3",value("title") || "عقار بدون عنوان"));
   for (const name of ["reference","kind","city","district","price","area","description","license"]) {
     if (value(name)) body.append(node("p",value(name)));
   }
   for (const type of ["cover","photos","videos"]) {
-    for (const media of mediaItems[type].filter(item => !item.removed && !item.detached)) {
+    for (const media of mediaByType[type].filter(item => !item.removed && !item.detached)) {
       const element = node(type === "videos" ? "video" : "img");
       if (type === "videos") {
         element.controls = true;
@@ -783,7 +893,8 @@ get("preview-draft").onclick = () => {
     }
   }
   previewDialog.showModal();
-};
+}
+get("preview-draft").onclick = () => showPropertyPreview(name => form.elements.namedItem(name).value,mediaItems);
 function syncMapLink() {
   const input = form.elements.map_url.value.trim();
   const link = get("map-preview");

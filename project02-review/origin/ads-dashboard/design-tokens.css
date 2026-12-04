@@ -1,0 +1,12 @@
+@font-face{font-family:Tajawal;src:url("/cms012-flutter/assets/assets/fonts/Tajawal-Regular.ttf") format("truetype");font-display:swap;font-weight:400}
+@font-face{font-family:Tajawal;src:url("/cms012-flutter/assets/assets/fonts/Tajawal-Bold.ttf") format("truetype");font-display:swap;font-weight:700}
+:root{
+ color-scheme:dark;font-family:Tajawal,system-ui,sans-serif;
+ --page:#081522;--surface:#122A3D;--panel-start:#102538;--panel-end:#193649;--border:#304A60;
+ --gold:#D6B56C;--gold-light:#E5C078;--text:#FFFFFF;--muted:#A8BCCB;--radius:16px;
+ --glass:linear-gradient(153deg,var(--panel-end),var(--panel-start) 56%,#0d2232);
+ --control:linear-gradient(175deg,#21445b,#0b263a 75%);
+ --active:linear-gradient(153deg,#f9dda2,var(--gold-light) 44%,#b58234);
+ --panel-shadow:inset 0 1px 1px #afdeff32,inset 0 -1px 6px #4777a025,0 8px 20px #020b166a;
+ background:var(--page);color:var(--text);
+}
