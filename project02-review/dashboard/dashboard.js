@@ -1003,6 +1003,24 @@ async function loadStaff(contents,valid){
 }
 
 
+let staffPropertySession=false;
+async function staffProperties(){
+ const token=++generation;
+ const table=section("إدارة العقارات");
+ report.replaceChildren(table);
+ table.append(node("p","جارٍ تحميل العقارات…","note"));
+ try{
+  const permissions=await rpc("safwat_staff_effective_permissions",{});
+  if(token!==generation)return;
+  if(!permissions.includes("properties.read")){clearProtectedView("انتهت صلاحية عرض العقارات.");return;}
+  const {data,error}=await client.from("safwat_property_listings").select("title,slug,published").order("slug").limit(100);
+  if(token!==generation)return;
+  if(error)throw error;
+  table.replaceChildren(tablePanel("مكتبة العقارات",["العقار","المرجع","الحالة"],data.map(row=>[row.title,row.slug,row.published?"منشور":"مسودة"])));
+ }catch{
+  if(token===generation) table.replaceChildren(node("p","تعذر تحميل العقارات.","note"));
+ }
+}
 async function connect(){
  const {data}=await client.auth.getSession();
  if(!data.session){form.hidden=false;return;}
@@ -1012,11 +1030,20 @@ async function connect(){
   status.replaceChildren(node("span","تقارير الإدارة تتطلب حساب المالك. "));
   const link=node("a","فتح لوحة المشاهدة المعتادة");link.href="/ads-dashboard/?tab=tiktok&view=legacy";status.append(link);return;
  }
- if(role!=="OWNER_ADMIN") throw Error("هذه اللوحة مخصصة للإدارة.");
+ const staff=role!=="OWNER_ADMIN"&&((await rpc("safwat_staff_effective_permissions",{}))??[]).includes("properties.read");
+ staffPropertySession=staff;
+ if(role!=="OWNER_ADMIN"&&!staff)throw Error("هذه اللوحة مخصصة للإدارة.");
+ byId("settings-open").hidden=staff;
+ for(const control of sections)control.hidden=staff&&control.dataset.section!=="properties";
+ if(staff){
+  form.hidden=true;byId("dashboard").hidden=false;
+  selectTab(tabFromUrl());return;
+ }
  form.hidden=true;byId("dashboard").hidden=false;
  selectTab(tabFromUrl());await refresh();
 }
 function clearProtectedView(message){
+ staffPropertySession=false;
  ++generation;
  websiteRequest?.abort();websiteAutoRefresh=undefined;
  refreshRequest?.abort();
@@ -1047,6 +1074,13 @@ function openReportLink(event){
  selectTab(tabFromUrl());
 }
 function selectTab(value){
+ if(staffPropertySession){
+  byId("admin-platforms").hidden=true;byId("filters").hidden=true;
+  if(value==="properties"){void staffProperties();}
+  else {++generation;report.replaceChildren(node("p","هذا القسم غير متاح لحسابك.","panel"));}
+  return;
+ }
+
  websiteRequest?.abort();websiteAutoRefresh=undefined;
  active=value;opened="";campaignPage=0;
  if(providerOrder.includes(value))lastProvider=value;
