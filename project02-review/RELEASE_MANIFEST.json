@@ -1,6 +1,6 @@
 {
-  "release": "650d1b42251750e970d5ab7d04d223e5a87323c25e3ba1d01e9b01391783a1cc",
-  "parent": "ec0993a78e350832c3f6b3d10f8215be1712722f71f96057fd2aea60ba297bff",
+  "release": "b0ae66ebe067f001a8a7e171588a4b0191fa0072509ce87f65ed573f8a27029e",
+  "parent": "650d1b42251750e970d5ab7d04d223e5a87323c25e3ba1d01e9b01391783a1cc",
   "environment": "supabase-staging",
   "files": [
     {
@@ -200,8 +200,8 @@
     },
     {
       "file": "origin/cms012-flutter/assets/FontManifest.json",
-      "bytes": 1117,
-      "sha256": "a06f2d6a3c2630c61db180c4a54bcd0b5b861e90f84225b3da9da7a7b8f8bd41"
+      "bytes": 1041,
+      "sha256": "6baccc3bd3214bc98356ae14b24b19303a610a1838070892d960239f416c1aef"
     },
     {
       "file": "origin/cms012-flutter/assets/NOTICES",
@@ -890,8 +890,8 @@
     },
     {
       "file": "origin/cms012-flutter/main.dart.js",
-      "bytes": 3076572,
-      "sha256": "f7da6e291ff8a07019cbe529637799318f0db4e3996ea7ca22f3de5307408c18"
+      "bytes": 3077203,
+      "sha256": "311ffe22029d2ac25e28307b4e754c56044e960763a8c98c85f5b8a430b71b13"
     },
     {
       "file": "origin/favicon.png",
@@ -925,13 +925,13 @@
     },
     {
       "file": "origin/properties/listings/index.html",
-      "bytes": 2371,
-      "sha256": "645a47d00d5db6ee791e68be0446c7ef3a6bf7870b467ba31112d58af5eb9f9b"
+      "bytes": 2398,
+      "sha256": "effd7d30023454788254a4a6cf6b17f095b3d7bc60c3c792d3343152359c102c"
     },
     {
       "file": "origin/properties/listings/listings.css",
-      "bytes": 3935,
-      "sha256": "2af79fd3366f71bd45888a13c9214bdd05349f846babfccff928a0262aadcdfd"
+      "bytes": 4378,
+      "sha256": "11deaa8fa80f77d1f3359cf8357ab56e094f8f38c89b37f9ecff803028ee6911"
     },
     {
       "file": "origin/properties/listings/public.js",

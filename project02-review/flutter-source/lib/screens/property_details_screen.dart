@@ -1128,11 +1128,21 @@ class _PropertyVideoState extends State<PropertyVideo> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    AspectRatio(
-                      aspectRatio: controller.value.aspectRatio,
-                      child: Directionality(
-                        textDirection: TextDirection.ltr,
-                        child: VideoPlayer(controller),
+                    ColoredBox(
+                      color: const Color(0xFF101820),
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxHeight: MediaQuery.sizeOf(context).height * .72,
+                          ),
+                          child: AspectRatio(
+                            aspectRatio: controller.value.aspectRatio,
+                            child: Directionality(
+                              textDirection: TextDirection.ltr,
+                              child: VideoPlayer(controller),
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                     ColoredBox(
@@ -1158,7 +1168,9 @@ class _PropertyVideoState extends State<PropertyVideo> {
   Widget _poster() => LayoutBuilder(
     builder: (context, constraints) {
       final width = constraints.maxWidth.clamp(0.0, 760.0);
-      final height = width * 16 / 9;
+      final height = (width * 16 / 9)
+          .clamp(0.0, MediaQuery.sizeOf(context).height * .72)
+          .toDouble();
       return SizedBox(
         height: height,
         child: Stack(

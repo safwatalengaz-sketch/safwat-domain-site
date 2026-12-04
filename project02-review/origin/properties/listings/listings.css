@@ -26,3 +26,25 @@ h2{color:var(--navy);font-size:19px;margin:0 0 8px}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 .action{flex:1 1 126px;text-align:center;padding:8px 12px;border-radius:21px;background:var(--navy);color:#fff;text-decoration:none;font-weight:700}.action[href^="https://wa.me/"]{background:#137b49}
 @media(min-width:900px){.site-nav{inset-inline:auto 0;top:64px;bottom:0;width:104px;height:auto;flex-direction:column;justify-content:center;gap:14px;margin:0;border-radius:0;padding:10px;box-shadow:none}.site-nav a{flex:0 0 64px;border-radius:20px}main{position:relative;inset-inline-start:40px;padding-bottom:28px}}
+
+.transaction-filter:not([hidden]) {
+  display: grid;
+  gap: 6px;
+  max-width: 320px;
+  margin-block: 0 16px;
+  color: var(--navy);
+  font-weight: 700;
+}
+.transaction-filter select {
+  min-height: 44px;
+  width: 100%;
+  padding-inline: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+@media (max-width: 480px) {
+  .transaction-filter:not([hidden]) { max-width: none; }
+}

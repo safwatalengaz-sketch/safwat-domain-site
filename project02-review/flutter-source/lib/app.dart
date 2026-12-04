@@ -381,7 +381,9 @@ class _MeasuredScreenState extends State<_MeasuredScreen> {
     fit: StackFit.expand,
     children: [
       widget.child,
-      if (!widget.preview && widget.child is! PropertyDetailsScreen)
+      if (!widget.preview &&
+          widget.child is! PropertyDetailsScreen &&
+          !AppSection.values.any((section) => section.path == widget.path))
         SafeArea(
           minimum: const EdgeInsets.only(right: 8),
           child: Align(
