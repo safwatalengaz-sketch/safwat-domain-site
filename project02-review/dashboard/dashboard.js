@@ -202,6 +202,20 @@ function scopes(entries,key,websiteRows,{start,end,scope}){
  const el=node("article");
  el.append(node("span",metrics[key]));
  const add=(label,value)=>{const line=node("div",null,"contact-source");line.append(node("b",contactCount(value)),node("small",label,"note"));el.append(line);};
+ const reportingDays=1+(Date.parse(end)-Date.parse(start))/86400000;
+ const only=entries.length===1?entries[0]:null;
+ const primarySeries=only&&!scope?nonoverlappingReceipts(receiptWindows(only.pixel,key,start,end),start,end):[];
+ if(primarySeries.length===1){
+  const [series]=primarySeries;
+  const coverage=series.days===reportingDays?"":" · تغطية "+num(series.days)+" من "+num(reportingDays)+" يومًا";
+  add("أحداث Pixel المؤكدة للفترة"+coverage,series.value);
+ }else if(only&&primarySeries.length===0&&!measuredCoverage(entries,key)){
+  const attributed=sum(only.contact,key);
+  if(attributed!=null)add("التحويلات المنسوبة للحملات",attributed);
+  else el.append(node("small","لا يتوفر إجمالي موثوق للفترة","note"));
+ }else{
+  el.append(node("small","لا يتوفر إجمالي موحّد موثوق للفترة","note"));
+ }
  const partial=measuredCoverage(entries,key);
  if(partial)el.append(node("small",partial,"note"));
  for(const item of entries){
