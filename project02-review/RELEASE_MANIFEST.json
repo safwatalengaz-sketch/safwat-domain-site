@@ -1,12 +1,12 @@
 {
-  "release": "fadea6535232bf6ab2eef80ccd1831c7af362ce7bba60535426d140fbab2f2b5",
-  "parent": "f60dccb9261f24da8f94f9802839b86d664426138f92152719ea5375f2234cec",
+  "release": "d78f1ac6a374955c237aa92f5ba56a0f2276c9806b604a835cf37fb8b9cb0ba0",
+  "parent": "fadea6535232bf6ab2eef80ccd1831c7af362ce7bba60535426d140fbab2f2b5",
   "environment": "supabase-staging",
   "files": [
     {
       "file": "dashboard/dashboard.js",
-      "bytes": 54899,
-      "sha256": "3e1f518d219ac40a3345d83036be30bbdfe9b000b8fc8f0136387e8be99e80c1"
+      "bytes": 61909,
+      "sha256": "893747d57b94fcab61bdea2da5b3ccf60c300d4a7f541858266190702f7505e9"
     },
     {
       "file": "dashboard/format.js",
@@ -15,8 +15,8 @@
     },
     {
       "file": "dashboard/index.html",
-      "bytes": 3870,
-      "sha256": "2acb867f56f68564dc6040aefdceaa7945c5f7114c532fca39f5d25fd26afb68"
+      "bytes": 4320,
+      "sha256": "f962738beb3df2104a384d2a231be203a32bc6454e823755cc2fac234981582f"
     },
     {
       "file": "dashboard/pagination.js",
@@ -25,8 +25,8 @@
     },
     {
       "file": "dashboard/review.css",
-      "bytes": 12029,
-      "sha256": "208aa483cad62845569ba7761c211488fa1912a0a479986cdc8de41839334a03"
+      "bytes": 14322,
+      "sha256": "dfd89e34281737631bb548ad1bb72df84c1a43e1aadcd2b163d34e2e04004ce5"
     },
     {
       "file": "origin/account/account.js",

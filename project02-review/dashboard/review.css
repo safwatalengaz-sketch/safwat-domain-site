@@ -143,3 +143,36 @@ body:has(#dashboard[hidden]) #sign-out{display:none}
  .report-pair>.panel:has(.trend-chart)>.trend-chart{margin-top:0}
  .kpi-grid article .kpi-icon{width:25px;height:25px}
 }
+
+#settings-open{width:45px;height:45px;display:grid;place-items:center;border-radius:50%;padding:0;color:var(--gold-light)}
+#settings-open[aria-current=page],.settings-tabs [aria-current=page]{background:var(--active);color:#091724;border-color:#ffe6a8}
+.settings-page{max-width:1480px;margin:auto}
+.settings-page>h1{font-size:clamp(1.35rem,3vw,2rem)}
+.settings-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:750px;margin:0 0 16px}
+.settings-tabs button{font-size:clamp(.86rem,1.5vw,1.19rem);font-weight:700;min-height:50px}
+.company-form,.staff-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.company-form textarea{width:100%;min-height:85px;background:var(--control);border:1px solid #3b607a;border-radius:11px;color:inherit;font:inherit;padding:8px}
+.company-form .primary-action,.company-form [role=status]{grid-column:1/-1}
+.staff-layout>div{min-width:0}
+.settings-kpis{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:13px}
+.settings-kpis article{min-height:90px;text-align:center;border-color:var(--kpi)}
+.settings-kpis svg{margin:auto;width:28px;height:28px}
+.staff-directory{list-style:none;padding:0;margin:9px 0 0}
+.staff-directory li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid var(--border)}
+.staff-directory li div{min-width:0;overflow-wrap:anywhere}
+.staff-directory small{display:block;color:var(--muted)}
+.staff-status{border:1px solid #f88989;color:#ffaca9;padding:2px 9px;border-radius:9px;white-space:nowrap}
+.staff-status[data-active=true]{border-color:#36d788;color:#79f2ac}
+.kpi-grid article .kpi-icon{width:48px;height:48px;left:10px;top:18px}
+.kpi-grid article{padding-inline-end:64px;box-shadow:var(--panel-shadow),inset 0 -2px 12px color-mix(in srgb,var(--kpi,#6695ad) 16%,transparent)}
+@media(min-width:1021px){.platform-navigation{direction:ltr}}
+@media(max-width:700px){
+ .company-form,.staff-layout{grid-template-columns:minmax(0,1fr)}
+ .settings-tabs{gap:6px}
+ .settings-tabs button{padding-inline:4px}
+ .kpi-grid article{padding-inline-end:8px}
+ .kpi-grid article .kpi-icon{position:static;width:27px;height:27px}
+ .report-coverage,.coverage{font-size:.74rem}
+}
+
+body:has(#dashboard[hidden]) #settings-open{display:none}

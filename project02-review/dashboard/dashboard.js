@@ -21,7 +21,7 @@ let lastProvider="tiktok";
 const overview=()=>active==="all"||active==="website";
 const tabFromUrl = () => {
  const tab = new URL(location.href).searchParams.get("tab");
- return ["properties","website",...providerOrder].includes(tab) ? tab : "all";
+ return ["properties","website","settings",...providerOrder].includes(tab) ? tab : "all";
 };
 const officialMarks={google:"google-ads.png",snapchat:"snapchat-ghost.svg",tiktok:"tiktok.png"};
 for(const tab of tabs){
@@ -715,6 +715,7 @@ window.addEventListener("message",event=>{
  if(Number.isSafeInteger(height)&&height>=200&&height<=25000)frame.style.height=height+"px";
 });
 function render(){
+ if(active==="settings"){renderSettings();return;}
  const {start,end,runs,website,sources,syncFailed}=model;
  if(active==="properties"){
   const panel=section("إدارة العقارات");
@@ -811,6 +812,110 @@ async function refresh(){
  status.textContent=sources.some(s=>s.failures.length||s.partial.length)?"بيانات الفترة المطلوبة غير مكتملة.":"";
  report.removeAttribute("aria-busy");setCampaignOptions();render();
 }
+const companyFields = [
+ ["company_name","اسم الشركة"],["official_email","البريد الرسمي","email"],["address","العنوان"],
+ ["description","نبذة عن الشركة","textarea"],["primary_phone","الهاتف الرئيسي","tel"],
+ ["extra_phones","أرقام إضافية (تفصلها فاصلة)","tel"],["whatsapp","رقم واتساب","tel"],
+ ["whatsapp_message","رسالة واتساب الافتراضية","textarea"],["map_url","رابط خريطة المكتب","url"],
+ ["tiktok","TikTok","url"],["snapchat","Snapchat","url"],["instagram","Instagram","url"],
+ ["facebook","Facebook","url"],["youtube","YouTube","url"],["x","X","url"]
+];
+let settingsTab="company", settingsGeneration=0;
+function renderSettings(){
+ const current=++settingsGeneration;
+ const page=node("div",null,"settings-page");
+ const title=node("h1","الإعدادات والصلاحيات");
+ const navigation=node("nav",null,"settings-tabs");
+ navigation.setAttribute("aria-label","أقسام الإعدادات");
+ for(const [key,label] of [["company","بيانات الشركة والموقع"],["staff","الحسابات والصلاحيات"]]){
+  const button=node("button",label);
+  button.type="button";
+  if(key===settingsTab)button.setAttribute("aria-current","page");
+  button.addEventListener("click",()=>{settingsTab=key;renderSettings();});
+  navigation.append(button);
+ }
+ const contents=node("div",null,"settings-content");
+ contents.setAttribute("aria-busy","true");
+ contents.append(node("p","جارٍ تحميل الإعدادات…","note"));
+ page.append(title,navigation,contents);
+ report.replaceChildren(page);
+ const valid=()=>active==="settings"&&current===settingsGeneration;
+ const pending=settingsTab==="company"?loadCompany(contents,valid):loadStaff(contents,valid);
+ pending.catch(()=>{if(valid())contents.replaceChildren(node("p","تعذر تحميل الإعدادات. أعد فتح القسم للمحاولة مجددًا.","note"));});
+}
+async function loadCompany(contents,valid){
+ const {data,error}=await client.from("safwat_company_profile").select("settings,updated_at").eq("singleton",true).maybeSingle();
+ if(error)throw error;
+ if(!valid())return;
+ let version=data?.updated_at??null;
+ const panel=section("بيانات الشركة والموقع");
+ const form=node("form",null,"company-form"), status=node("p",null,"note");
+ status.setAttribute("role","status");
+ for(const [key,label,type="text"] of companyFields){
+  const item=node("label",label);
+  const field=node(type==="textarea"?"textarea":"input");
+  if(type!=="textarea")field.type=type;
+  field.name=key;
+  field.maxLength=type==="textarea"?3000:512;
+  field.value=data?.settings?.[key]??"";
+  if(["email","tel","url"].includes(type))field.dir="ltr";
+  item.append(field);form.append(item);
+ }
+ const save=node("button","حفظ بيانات الشركة","primary-action");
+ save.type="submit";
+ form.append(save,status);
+ form.addEventListener("submit",async event=>{
+  event.preventDefault();save.disabled=true;status.textContent="جارٍ الحفظ…";
+  const values=Object.fromEntries([...new FormData(form)].map(([key,value])=>[key,String(value).trim()]));
+  try{
+   const result=await client.rpc("safwat_save_company_settings",{data:values,expected_updated_at:version});
+   if(result.error)throw result.error;
+   version=result.data;status.textContent="تم حفظ البيانات في بيئة الاختبار.";
+  }catch(error){
+   status.textContent=error?.code==="22023"?"راجع البريد والأرقام الدولية وروابط HTTPS.":error?.code==="40001"?"تغيرت البيانات في جلسة أخرى. افتح القسم من جديد قبل الحفظ.":"تعذر حفظ البيانات.";
+  }finally{save.disabled=false;}
+ });
+ panel.append(form,node("p","الأرقام بصيغة دولية مثل +966. بيانات هذا القسم معزولة في بيئة الاختبار.","note"));
+ const audit=section("سجل التغييرات الإدارية");
+ contents.removeAttribute("aria-busy");
+ contents.replaceChildren(panel,audit);
+ const history=await client.from("safwat_company_audit").select("changed_keys,changed_at").order("changed_at",{ascending:false}).limit(20);
+ if(!valid())return;
+ if(history.error)audit.append(node("p","تعذرت قراءة سجل التغييرات.","note"));
+ else if(!history.data.length)audit.append(node("p","لا توجد تغييرات مسجلة.","note"));
+ else for(const row of history.data)audit.append(node("p",stamp(row.changed_at)+" · "+row.changed_keys.map(key=>companyFields.find(field=>field[0]===key)?.[1]??key).join("، ")));
+}
+async function loadStaff(contents,valid){
+ const rows=await rpc("safwat_settings_staff_directory");
+ if(!valid())return;
+ const counters=node("div",null,"cards settings-kpis");
+ counters.append(card("الحسابات",num(rows.length),"impressions"),card("النشطة",num(rows.filter(row=>row.active).length),"whatsapp"),card("الموقوفة",num(rows.filter(row=>!row.active).length),"spend"));
+ const list=section("الحسابات الحالية");
+ const field=node("input");
+ field.type="search";field.placeholder="ابحث بالبريد الإلكتروني";field.setAttribute("aria-label","ابحث بالبريد الإلكتروني");
+ const results=node("ul",null,"staff-directory");
+ const roleNames={OWNER_ADMIN:"مالك النظام",DASHBOARD_VIEWER:"مشاهد التقارير"};
+ function update(){
+  results.replaceChildren();
+  for(const row of rows.filter(row=>row.email?.toLowerCase().includes(field.value.trim().toLowerCase()))){
+   const item=node("li"), identity=node("div"), email=node("b",row.email);
+   email.dir="ltr";identity.append(email,node("small",roleNames[row.role_name]??row.role_name));
+   const state=node("span",row.active?"نشط":"موقوف","staff-status");
+   state.dataset.active=String(row.active);
+   item.append(identity,state);results.append(item);
+  }
+  if(!results.children.length)results.append(node("li","لا توجد حسابات مطابقة."));
+ }
+ field.addEventListener("input",update);
+ update();list.append(field,results);
+ const management=section("إدارة الحسابات");
+ management.append(node("p","إنشاء الحسابات وتعديل الصلاحيات غير متاحين في هذا الإصدار. دليل الحسابات يقرأ الأدوار الحالية من الخادم.","note"));
+ const layout=node("div",null,"staff-layout"), directory=node("div");
+ directory.append(counters,list);layout.append(directory,management);
+ contents.removeAttribute("aria-busy");contents.replaceChildren(layout);
+}
+
+
 async function connect(){
  const {data}=await client.auth.getSession();
  if(!data.session){form.hidden=false;return;}
@@ -863,12 +968,14 @@ function selectTab(value){
   if(tab.dataset.tab===tabName)tab.setAttribute("aria-current","page");
   else tab.removeAttribute("aria-current");
  }
- const sectionName=value==="properties"?"properties":overview()?"overview":"reports";
+ const sectionName=value==="settings"?"overview":value==="properties"?"properties":overview()?"overview":"reports";
  for(const section of sections){
   if(section.dataset.section===sectionName)section.setAttribute("aria-current","page");
   else section.removeAttribute("aria-current");
  }
- if(byId("admin-platforms"))byId("admin-platforms").hidden=value==="properties";
+ if(byId("admin-platforms"))byId("admin-platforms").hidden=["properties","settings"].includes(value);
+ byId("filters").hidden=value==="settings";
+ if(value==="settings")byId("settings-open").setAttribute("aria-current","page");else byId("settings-open").removeAttribute("aria-current");
  if(model){setCampaignOptions();render();}
 }
 function navigate(value){
@@ -880,6 +987,7 @@ function navigate(value){
 }
 tabs.forEach(tab=>tab.onclick=()=>navigate(tab.dataset.tab));
 sections.forEach(section=>section.onclick=()=>navigate(section.dataset.section==="reports"?lastProvider:section.dataset.section==="overview"?"all":"properties"));
+byId("settings-open").onclick=()=>navigate("settings");
 window.addEventListener("popstate",()=>selectTab(tabFromUrl()));
 byId("preset").onchange=()=>{byId("custom").hidden=byId("preset").value!=="custom";};
 for(const key of ["start","end"])byId(key).oninput=event=>{event.target.value=latn(event.target.value);};
