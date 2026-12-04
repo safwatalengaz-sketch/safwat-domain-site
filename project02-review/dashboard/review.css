@@ -30,3 +30,9 @@ button:disabled{opacity:.5;cursor:default}
 @media(max-width:390px){.cards{gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}.cards article{padding:10px}.campaign-days{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 .contact-source{display:flex;align-items:baseline;gap:.5rem;flex-wrap:wrap}.contact-source b{white-space:nowrap}
+
+
+/* The dashboard main reserves the fixed navigation space once. */
+body:has(#dashboard:not([hidden]) .dashboard-bottom-nav){padding-bottom:0}
+body:has(#dashboard:not([hidden])) main{padding-bottom:calc(94px + env(safe-area-inset-bottom,0px))}
+@media(max-width:360px){#dashboard .dashboard-bottom-nav{inset-inline:8px}}

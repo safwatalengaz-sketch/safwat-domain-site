@@ -1,6 +1,6 @@
 {
-  "release": "517fc531f7cb8b1c1d1291b566f06f3e9620a457769dd81efa3c57701d950a68",
-  "parent": "1783ed55e9f7a83f38f7d70cb1ffa87d7cbb0a990bc7ded74cfe6a7a6f18e566",
+  "release": "7f34835b83eeb1705e1db21ba007d97cd8d4b16ea26bc58b910494b752bb1401",
+  "parent": "517fc531f7cb8b1c1d1291b566f06f3e9620a457769dd81efa3c57701d950a68",
   "environment": "supabase-staging",
   "files": [
     {
@@ -25,8 +25,8 @@
     },
     {
       "file": "dashboard/review.css",
-      "bytes": 4838,
-      "sha256": "bae4ed3f37b68068f4f25586a5c7da65e9857a0ccad5e0ad8c502a1ab1225ce7"
+      "bytes": 5161,
+      "sha256": "7e48f2b96919efc4c69653d238c50c0bb7bb268079968c14947a295a7edbef8e"
     },
     {
       "file": "origin/account/account.js",
