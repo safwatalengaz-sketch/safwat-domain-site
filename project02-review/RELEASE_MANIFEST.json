@@ -1,12 +1,12 @@
 {
-  "release": "dbfd0850c48000137bbb2da4295dc8bbc49b32d53e43e02e6f7cbcade8146629",
-  "parent": "be8f3627f43bcf17b592b75bea2bb344a65d45163f62c3c2f03527f13c39ae56",
+  "release": "e1012c6234c40b7ebffbcef4fb320fc8d6746f7dcf9c53a28f346c079c730880",
+  "parent": "dbfd0850c48000137bbb2da4295dc8bbc49b32d53e43e02e6f7cbcade8146629",
   "environment": "supabase-staging",
   "files": [
     {
       "file": "dashboard/dashboard.js",
-      "bytes": 84510,
-      "sha256": "d169e092a76612c6c4c05df01e1ab9acc298fb889486599ec315f9653b6490d5"
+      "bytes": 88942,
+      "sha256": "aaa23d3978c3bd6fdfbd24b09d38547574448dc0f5e03adc8c5adc54b9bb5d68"
     },
     {
       "file": "dashboard/format.js",
@@ -25,8 +25,8 @@
     },
     {
       "file": "dashboard/review.css",
-      "bytes": 14709,
-      "sha256": "8ffde3b23a2cbff945e5390e3aa305490932886ee1efb351315b52c775032a73"
+      "bytes": 16371,
+      "sha256": "d31f0cb81af6350f73e9392d043c1226ce0fe00d380850ef3a94e6650cbeb9a5"
     },
     {
       "file": "origin/account/account.js",
@@ -130,13 +130,13 @@
     },
     {
       "file": "origin/ads-dashboard/properties/admin.css",
-      "bytes": 14595,
-      "sha256": "724d3cef36a05c60aa35917f746ba5095795adcf94a6e3834100cef8084430a7"
+      "bytes": 14692,
+      "sha256": "43faab5b64d4c11afdbe1b74e40af9269ed3445fc9c1148c4d28a356bbc02617"
     },
     {
       "file": "origin/ads-dashboard/properties/admin.js",
-      "bytes": 49517,
-      "sha256": "f368fe51935b499581e8a6e1c5c8416361866087bfbd03f79388013b93480408"
+      "bytes": 49518,
+      "sha256": "ea8cc3d836c6e7da76df7758e6c4c6c03429a52187d05a0aa4cdc5ef83a8da24"
     },
     {
       "file": "origin/ads-dashboard/properties/index.html",

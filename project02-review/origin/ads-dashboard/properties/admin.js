@@ -386,8 +386,8 @@ function renderListings() {
         showPropertyPreview(name => item[name] ?? item.details?.[name],media);
       });
     }
-    actions.append(publication,edit,preview);
-    card.append(media,meta,listingMeasurements(item.slug),actions,remove);
+    actions.append(publication,edit,preview,remove);
+    card.append(media,meta,listingMeasurements(item.slug),actions);
     return card;
   }));
   if (!filtered.length) target.append(node("p","لا توجد عقارات مطابقة."));

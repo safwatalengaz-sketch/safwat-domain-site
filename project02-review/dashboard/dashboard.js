@@ -357,6 +357,7 @@ function platformDetails(entries,runs,website){
 }
 function websiteSummary(site, includeDetails=true){
  const panel=section("قياس الموقع"), grid=node("div",null,"cards kpi-grid website-summary");
+ panel.classList.add("website-measurement-summary");
  for(const [event,title,key] of [["website_page_view","مشاهدات الصفحات","impressions"],["landing_page_view","مشاهدات الهبوط","landing"],["phone_button_click","نقرات الهاتف","phone"],["whatsapp_button_click","نقرات واتساب","whatsapp"]])
   grid.append(card(title,displayMetric(key,websiteValue(site,event)),key));
  const details=node("a","تفاصيل قياس الموقع","report-detail-link");
@@ -584,8 +585,14 @@ function websiteStream(stream){
 }
 function advancedWebsite(){
  const panel=section("قياس الموقع المتقدم");
- const back=node("a","العودة إلى الملخص","report-detail-link");
- back.href="?tab=website";back.addEventListener("click",openReportLink);
+ panel.classList.add("website-measurement");
+ const heading=node("header",null,"website-measurement-header");
+ heading.append(panel.firstElementChild);
+ if(staffCan("advertising.read")){
+  const back=node("a","العودة إلى الملخص","report-detail-link");
+  back.href="?tab=website";back.addEventListener("click",openReportLink);
+  heading.append(back);
+ }
  const form=node("form",null,"filters website-filters"), state=node("p",null,"note"), results=node("div",null,"website-detail");
  state.setAttribute("role","status");
  const property=websiteFilter(form,"property","العقار",[],"كل العقارات");
@@ -594,8 +601,8 @@ function advancedWebsite(){
  websiteFilter(form,"event","نوع الحدث",Object.entries(websiteEvents).map(([key,[name]])=>[key,name]),"كل الأحداث");
  const test=websiteFilter(form,"test","نوع البيانات",[["no","استبعاد أحداث الاختبار"],["yes","تضمين أحداث الاختبار"]]);
  test.value=websiteFilters.test||"no";
- const apply=node("button","تطبيق فلاتر الموقع");apply.type="submit";form.append(apply);
- panel.append(back,form,state,results);
+ const apply=node("button","تطبيق فلاتر الموقع","primary-action");apply.type="submit";form.append(apply);
+ panel.append(heading,form,state,results);
  async function load(initial){
   websiteRequest?.abort();
   const request=websiteRequest=new AbortController();
@@ -612,15 +619,21 @@ function advancedWebsite(){
    state.textContent=dayName(start,end)+" · توقيت الرياض · آخر قراءة "+stamp(data.server_time)+
     (filters.test==="yes"?" · تشمل أحداث الاختبار":" · تُستبعد أحداث الاختبار")+(data.limited?" · بعض خيارات العقارات أو الحملات جزئية":"");
    const cards=node("div",null,"cards kpi-grid website-summary");
-   for(const [event,[title,key]] of Object.entries(websiteEvents)) cards.append(card(title,num(websiteValue(data,event)??0),key));
-   const breakdown=node("div",null,"report-pair");
+   for(const [event,[title,key]] of Object.entries(websiteEvents)) cards.append(card(title,displayMetric(key,websiteValue(data,event)),key));
+   const analysis=node("div",null,"report-pair website-analysis");
+   analysis.append(websiteDailyReport(data),contactDistribution({
+    phone:websiteValue(data,"phone_button_click"),
+    whatsapp:websiteValue(data,"whatsapp_button_click"),
+    label:"نقرات قياس الموقع"
+   }));
+   const breakdown=node("div",null,"report-pair website-breakdown");
    breakdown.append(
     websiteBreakdown("أوقات مشاهدة الموقع","ساعة الرياض",(data.hours??[]).map(row=>[String(row.hour).padStart(2,"0")+":00",row.n])),
     websiteBreakdown("مصادر الهبوط","المصدر",(data.sources??[]).map(row=>[trafficNames[row.label]??row.label,row.n])),
     websiteBreakdown("نشاط صفحات العقارات","العقار",(data.properties??[]).map(row=>[row.label,row.n])),
     websiteLandingPages(data.stream)
    );
-   results.replaceChildren(cards,websiteDailyReport(data),breakdown,websiteStream(streamResult.stream));
+   results.replaceChildren(cards,analysis,breakdown,websiteStream(streamResult.stream));
   }catch{
    if(!isCurrent())return;
    state.textContent="تعذرت قراءة أحداث الموقع. استخدم التحديث لإعادة المحاولة.";
@@ -1167,6 +1180,85 @@ function staffDraftMedia(row,permissions){
   }finally{pause.disabled=true;pause.onclick=null;}
  };
 }
+function staffManageMedia(row,permissions){
+ const panel=section("ترتيب وإزالة وسائط المسودة");
+ const feedback=node("p",null,"note");
+ feedback.setAttribute("role","status");
+ const groups=[
+  {kind:"cover",label:"صورة الغلاف",paths:row.cover?[row.cover]:[]},
+  {kind:"photo",label:"الصور",paths:row.photos??[]},
+  {kind:"video",label:"الفيديوهات",paths:row.videos??[]},
+  {kind:"poster",label:"ملصقات الفيديو",paths:row.posters??[]},
+ ];
+ const previews=new Map();
+ const bucket=client.storage.from("safwat-property-media");
+ const listing=node("div");
+ const back=node("button","العودة إلى المكتبة");
+ back.type="button";back.onclick=()=>void staffProperties();
+ panel.append(listing,feedback,back);
+ if(permissions.includes("media.upload")){
+  const upload=node("button","رفع ملف");upload.type="button";
+  upload.onclick=()=>staffDraftMedia(row,permissions);panel.append(upload);
+ }
+ report.replaceChildren(panel);
+ render();
+ async function update(group,paths){
+  const controls=[...panel.querySelectorAll("button")];
+  controls.forEach(control=>{control.disabled=true;});
+  feedback.textContent="جارٍ حفظ الوسائط…";
+  try{
+   row.updated_at=await rpc("safwat_staff_manage_draft_media",{
+    target_slug:row.slug,media_kind:group.kind,media_order:paths,
+    expected_updated_at:row.updated_at,
+   });
+   group.paths=paths;
+   if(group.kind==="cover")row.cover=paths[0]??"";
+   feedback.textContent="تم حفظ ترتيب الوسائط ومرفقات المسودة.";
+   if(panel.isConnected)render();
+  }catch{
+   feedback.textContent="تعذر حفظ الوسائط. حدّث المكتبة وتحقق من صلاحيتك.";
+  }finally{controls.forEach(control=>{control.disabled=false;});}
+ }
+ function render(){
+  listing.replaceChildren();
+  for(const group of groups){
+   const area=node("div");
+   area.append(node("h3",group.label));
+   if(!group.paths.length){area.append(node("p","لا توجد ملفات مرفقة.","note"));listing.append(area);continue;}
+   const items=node("ol");
+   for(const [index,path] of group.paths.entries()){
+    const item=node("li");
+    const name=group.label+" "+num(index+1);
+    const label=node("span",name);
+    item.append(label);
+    if(!previews.has(path))previews.set(path,bucket.createSignedUrl(path,120));
+    previews.get(path).then(({data})=>{
+     if(!item.isConnected||!data?.signedUrl)return;
+     const link=node("a","معاينة");link.href=data.signedUrl;link.target="_blank";link.rel="noopener noreferrer";
+     label.after(link);
+    }).catch(()=>{});
+    for(const [offset,text] of [[-1,"قدّم"],[1,"أخّر"]]){
+     if(index+offset<0||index+offset>=group.paths.length)continue;
+     const move=node("button",text);move.type="button";
+     move.setAttribute("aria-label",text+" "+name);
+     move.onclick=()=>{
+      const paths=[...group.paths];
+      [paths[index],paths[index+offset]]=[paths[index+offset],paths[index]];
+      void update(group,paths);
+     };
+     item.append(move);
+    }
+    const remove=node("button","إزالة من المسودة");remove.type="button";
+    remove.setAttribute("aria-label","إزالة "+name+" من المسودة");
+    remove.onclick=()=>{
+     if(window.confirm("إزالة "+name+" من المسودة؟"))void update(group,group.paths.filter(value=>value!==path));
+    };
+    item.append(remove);items.append(item);
+   }
+   area.append(items);listing.append(area);
+  }
+ }
+}
 function staffDraftEditor(row){
  const panel=section(row?"تعديل مسودة":"إنشاء مسودة"), editor=node("form",null,"company-form");
  const fields=[["title","العنوان"],["location","الموقع"],["description","الوصف"]];
@@ -1212,7 +1304,7 @@ async function staffProperties(){
   const permissions=await rpc("safwat_staff_effective_permissions",{});
   if(token!==generation)return;
   if(!permissions.includes("properties.read")){clearProtectedView("انتهت صلاحية عرض العقارات.");return;}
-  const {data,error}=await client.from("safwat_property_listings").select("title,slug,published,description,location,kind,cover,updated_at").order("slug").limit(100);
+  const {data,error}=await client.from("safwat_property_listings").select("title,slug,published,description,location,kind,cover,photos,videos,posters,updated_at").order("slug").limit(100);
   if(token!==generation)return;
   if(error)throw error;
   table.replaceChildren(tablePanel("مكتبة العقارات",["العقار","المرجع","الحالة"],data.map(row=>[row.title,row.slug,row.published?"منشور":"مسودة"])));
@@ -1232,6 +1324,10 @@ async function staffProperties(){
    if(!item.published&&permissions.includes("media.upload")){
     const media=node("button","رفع وسائط "+item.title);media.type="button";
     media.onclick=()=>staffDraftMedia(item,permissions);controls.append(media);
+   }
+   if(!item.published&&permissions.includes("media.manage")){
+    const media=node("button","ترتيب وإزالة وسائط "+item.title);media.type="button";
+    media.onclick=()=>staffManageMedia(item,permissions);controls.append(media);
    }
    const actions=item.published
     ? [["unpublish","إيقاف نشر"]]
@@ -1354,6 +1450,7 @@ function selectTab(value){
  }
  if(byId("admin-platforms"))byId("admin-platforms").hidden=["properties","settings"].includes(value);
  byId("filters").hidden=value==="settings";
+ byId("campaign").closest("label").hidden=isAdvancedWebsite();
  if(value==="settings")byId("settings-open").setAttribute("aria-current","page");else byId("settings-open").removeAttribute("aria-current");
  if(staffAccess!==null&&value==="settings"){renderSettings();}
  else if(staffAccess!==null){void refresh();}
