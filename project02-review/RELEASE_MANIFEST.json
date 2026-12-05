@@ -1,5 +1,5 @@
 {
-  "release": "259bbbed4eac2355a03fc6488c18fc986d8f1f857919c307fba87848af54f69e",
+  "release": "8b3df1153742eace0e73f13580a47680e5a55e7a96229f08249169d22360869b",
   "parent": "259bbbed4eac2355a03fc6488c18fc986d8f1f857919c307fba87848af54f69e",
   "environment": "supabase-staging",
   "files": [
@@ -940,8 +940,8 @@
     },
     {
       "file": "origin/properties/listings/public.js",
-      "bytes": 8872,
-      "sha256": "125795baa8129172f4e69f9b2e8c57b23cc55ea68d2bbbcb9340a964fd8a71c7"
+      "bytes": 10037,
+      "sha256": "b1af2bdc84796d5cefdb772a5c25538053f7184ed472eb8fa509124d06674ef7"
     },
     {
       "file": "origin/properties/mb-246/index.html",

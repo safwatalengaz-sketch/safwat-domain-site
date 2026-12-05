@@ -17,6 +17,18 @@ const selection = new URLSearchParams(location.search).get("property");
 let authorized = false;
 let signedOut = false;
 const content = get("content");
+const defaultPhone = "+966551204411";
+const companySettings = !adminPreview && SAFWAT_CONFIG.staging === true
+  ? fetch("/company-settings.json", {signal:AbortSignal.timeout(3000)})
+      .then(response => response.ok ? response.json() : {})
+      .catch(() => ({}))
+  : Promise.resolve({});
+
+function contactNumber(value) {
+  const clean = String(value ?? "").replace(/[\s()-]/g, "");
+  const canonical = /^05\d{8}$/.test(clean) ? "+966" + clean.slice(1) : "+" + clean.replace(/^\+/, "");
+  return /^\+[1-9]\d{7,14}$/.test(canonical) ? canonical : "";
+}
 
 function element(tag,text,className) {
   const node = document.createElement(tag);
@@ -61,7 +73,7 @@ function showCard(row) {
   card.append(body);
   content.append(card);
 }
-function showDetails(row) {
+function showDetails(row, company) {
   document.title = row.title + " | صفوة الإنجاز";
   get("title").textContent = row.title;
   if (adminPreview) {
@@ -95,7 +107,10 @@ function showDetails(row) {
   if (row.license) introBody.append(element("p","ترخيص الإعلان العقاري: " + row.license,"location"));
   if (!adminPreview) {
     const actions = element("div","","actions");
-    actions.append(link("اتصال","tel:+966551204411"),link("واتساب","https://wa.me/966551204411?text="+encodeURIComponent(row.inquiry || "السلام عليكم، أود الاستفسار عن " + row.title)));
+    const phone = contactNumber(row.details?.phone) || contactNumber(company.primary_phone) || defaultPhone;
+    const whatsapp = contactNumber(row.details?.whatsapp) || contactNumber(company.whatsapp) || defaultPhone;
+    const inquiry = row.inquiry?.trim() || company.whatsapp_message?.trim() || "السلام عليكم، أود الاستفسار عن " + row.title;
+    actions.append(link("اتصال","tel:" + phone),link("واتساب","https://wa.me/" + whatsapp.slice(1) + "?text=" + encodeURIComponent(inquiry)));
     if (/^https:\/\//i.test(row.map_url)) actions.append(link("الموقع على الخريطة",row.map_url));
     introBody.append(actions);
   }
@@ -138,6 +153,13 @@ async function renderPreview(row) {
 }
 
 async function init() {
+  if (!adminPreview) {
+    void companySettings.then(company => {
+      const header = document.querySelector(".header-call");
+      const phone = contactNumber(company.primary_phone);
+      if (header && phone) header.href = "tel:" + phone;
+    });
+  }
   if (adminPreview) {
     const {data:{session}} = await client.auth.getSession();
     if (!session) { get("status").textContent = "سجّل الدخول إلى لوحة التحكم لفتح المعاينة."; return; }
@@ -157,7 +179,7 @@ async function init() {
   if (!data.length) { get("status").textContent = selection ? "هذا العرض غير متاح." : "لا توجد عروض جديدة منشورة حاليًا."; return; }
   get("status").hidden = true;
   if (selection && adminPreview) await renderPreview(data[0]);
-  else if (selection) showDetails(data[0]);
+  else if (selection) showDetails(data[0], await companySettings);
   else {
     content.className = "list";
     const picker = get("public-transaction-filter");
