@@ -711,7 +711,7 @@ function advancedProvider(entries,rows,contact,scope){
 window.addEventListener("message",event=>{
  const frame=report.querySelector(".report-detail-frame");
  if(event.origin!==location.origin||event.source!==frame?.contentWindow)return;
- const height=event.data?.safwatMeasurementHeight;
+ const height=event.data?.safwatPropertyEditorHeight;
  if(Number.isSafeInteger(height)&&height>=200&&height<=25000)frame.style.height=height+"px";
 });
 function render(){

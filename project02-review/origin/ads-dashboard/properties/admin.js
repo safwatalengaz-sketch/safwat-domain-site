@@ -6,9 +6,12 @@ import {draftRecoveryIdentity,fingerprint,InvalidMediaCheckpoint,openMediaJourna
 if(window.parent!==window && new URLSearchParams(location.search).get("embed")==="1"){
  document.body.classList.add("review-embedded");
  const content=document.querySelector("main");
+ document.querySelector("body > header")?.remove();
+ content?.querySelector(":scope > h1")?.remove();
+ content?.querySelector(".dashboard-bottom-nav")?.remove();
  if(content)new ResizeObserver(()=>{
   const height=Math.ceil(content.getBoundingClientRect().height);
-  window.parent.postMessage({safwatMeasurementHeight:Math.max(240,height+16)},location.origin);
+  window.parent.postMessage({safwatPropertyEditorHeight:Math.max(240,height+16)},location.origin);
  }).observe(content);
 }
 

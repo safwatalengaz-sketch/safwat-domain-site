@@ -1,12 +1,12 @@
 {
-  "release": "e1012c6234c40b7ebffbcef4fb320fc8d6746f7dcf9c53a28f346c079c730880",
-  "parent": "dbfd0850c48000137bbb2da4295dc8bbc49b32d53e43e02e6f7cbcade8146629",
+  "release": "26822db9b0c2e540d983d1aaaa1a7737092de7fe717e4597744b211c29f316d5",
+  "parent": "e1012c6234c40b7ebffbcef4fb320fc8d6746f7dcf9c53a28f346c079c730880",
   "environment": "supabase-staging",
   "files": [
     {
       "file": "dashboard/dashboard.js",
-      "bytes": 88942,
-      "sha256": "aaa23d3978c3bd6fdfbd24b09d38547574448dc0f5e03adc8c5adc54b9bb5d68"
+      "bytes": 88945,
+      "sha256": "f37ca31ced251d131ef9053ae681515ad40948a4f4b2a348c29fa0265a09f4d5"
     },
     {
       "file": "dashboard/format.js",
@@ -130,13 +130,13 @@
     },
     {
       "file": "origin/ads-dashboard/properties/admin.css",
-      "bytes": 14692,
-      "sha256": "43faab5b64d4c11afdbe1b74e40af9269ed3445fc9c1148c4d28a356bbc02617"
+      "bytes": 14581,
+      "sha256": "13ae795c42afe1ff37905f905e890ef03259a4cd063bd12a75f61eaf81d92c93"
     },
     {
       "file": "origin/ads-dashboard/properties/admin.js",
-      "bytes": 49518,
-      "sha256": "ea8cc3d836c6e7da76df7758e6c4c6c03429a52187d05a0aa4cdc5ef83a8da24"
+      "bytes": 49683,
+      "sha256": "03f0e47c4db835b35710e08349383f7cd53d05f3f4fe58557ebe219aa0062bdf"
     },
     {
       "file": "origin/ads-dashboard/properties/index.html",

@@ -14,7 +14,6 @@ body > header { display:flex; align-items:center; gap:1rem; min-height:62px; bor
 body > main { padding-block:.5rem 1rem }
 main h1 { margin:0 0 .7rem; font-size:clamp(1.36rem,3vw,2rem) }
 body.review-embedded { padding:0; background:transparent }
-.review-embedded > header, .review-embedded main > h1, .review-embedded .dashboard-bottom-nav { display:none }
 body.review-embedded > main { width:auto; padding:1px 0 .75rem }
 h2,h3,p { margin:0 }
 h2,.editor-heading h2 { font-size:clamp(1.15rem,2.1vw,1.48rem); font-weight:700; line-height:1.2 }
