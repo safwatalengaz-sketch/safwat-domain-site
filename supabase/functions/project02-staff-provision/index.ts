@@ -1,12 +1,16 @@
 import { createClient } from "npm:@supabase/supabase-js@2.89.0";
 
-const origin = "https://safwat-project02-review.safwat-alengaz.workers.dev";
 const url = Deno.env.get("SUPABASE_URL");
+const origins = new Map([
+  ["https://ihxhdvyzyonphrrufhdw.supabase.co", "https://safwatalengaz.com"],
+  ["https://ajkxaivtcwsefazfyqfm.supabase.co", "https://safwat-project02-review.safwat-alengaz.workers.dev"],
+]);
+const origin = origins.get(url ?? "");
 const publicKey = Deno.env.get("SUPABASE_ANON_KEY");
 const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 
 const headers = {
-  "Access-Control-Allow-Origin": origin,
+  ...(origin && { "Access-Control-Allow-Origin": origin }),
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
   "Cache-Control": "no-store",
@@ -16,12 +20,11 @@ const response = (status: number, code: string) =>
   Response.json({ code }, { status, headers });
 
 Deno.serve(async (request) => {
+  if (!origin || !url || !publicKey || !serviceKey)
+    return response(503, "staging_not_configured");
   if (request.headers.get("Origin") !== origin) return response(403, "origin_denied");
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
   if (request.method !== "POST") return response(405, "method_denied");
-  if (url !== "https://ajkxaivtcwsefazfyqfm.supabase.co" || !publicKey || !serviceKey)
-    return response(503, "staging_not_configured");
-
   const authorization = request.headers.get("Authorization");
   if (!authorization?.startsWith("Bearer ")) return response(401, "sign_in_required");
   const caller = createClient(url, publicKey, {

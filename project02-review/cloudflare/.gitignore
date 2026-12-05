@@ -1,3 +1,5 @@
 .generated-assets/
+.production-assets/
 assets-manifest.json
+assets-manifest.production.json
 .wrangler/
