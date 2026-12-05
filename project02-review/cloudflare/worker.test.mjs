@@ -62,6 +62,9 @@ test("standalone property management returns to the shared administration shell"
  const direct=await dispatch("/ads-dashboard/properties/?embed=1",valid,{headers:{"sec-fetch-dest":"document"}});
  assert.equal(direct.headers.get("location"),"/ads-dashboard/?tab=properties");
  const frame={headers:{"sec-fetch-dest":"iframe"}};
+ const directIndex=await dispatch("/ads-dashboard/properties/index.html?embed=1&edit=sample",valid,frame);
+ assert.equal(directIndex.status,307);
+ assert.equal(directIndex.headers.get("location"),"/ads-dashboard/?tab=properties&edit=sample");
  assert.equal((await dispatch("/ads-dashboard/properties/?embed=1",valid,frame)).status,200);
  assert.equal((await dispatch("/ads-dashboard/properties/?embed=1","",frame)).status,403);
 });

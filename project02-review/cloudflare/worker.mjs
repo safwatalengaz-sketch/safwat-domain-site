@@ -38,8 +38,8 @@ export default {
    url.searchParams.delete("view");
    return protectedResponse(new Response(null,{status:307,headers:{location:"/ads-dashboard/"+url.search}}));
   }
-  if((request.method==="GET"||head)&&/^\/ads-dashboard\/properties\/?$/.test(url.pathname)&&
-   (url.searchParams.get("embed")!=="1"||request.headers.get("sec-fetch-dest")!=="iframe")){
+  if((request.method==="GET"||head)&&/^\/ads-dashboard\/properties(?:\/index\.html|\/)?$/.test(url.pathname)&&
+   (url.pathname.endsWith("/index.html")||url.searchParams.get("embed")!=="1"||request.headers.get("sec-fetch-dest")!=="iframe")){
    const query=new URLSearchParams({tab:"properties"});
    for(const field of ["edit","delete"]){
     const value=url.searchParams.get(field);
