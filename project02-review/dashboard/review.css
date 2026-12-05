@@ -203,3 +203,24 @@ body:has(#dashboard[hidden]) #settings-open{display:none}
  .website-measurement .website-filters{grid-template-columns:repeat(2,minmax(0,1fr));padding:8px}
  .website-measurement-summary .website-summary article{padding-inline-end:8px}
 }
+
+.report-toggle{display:flex;align-items:center;justify-content:space-between;gap:.65rem;width:100%;min-height:44px;padding:.25rem 0;border:0;background:transparent;color:inherit;text-align:start;font:inherit;cursor:pointer}
+.report-toggle svg{width:21px;height:21px;flex:none;color:var(--gold-light);transition:transform .22s ease}
+.report-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
+.report-collapse{display:grid;grid-template-rows:0fr;transition:grid-template-rows .24s ease}
+.report-collapse[data-open="true"]{grid-template-rows:1fr}
+.report-collapse-content{min-height:0;min-width:0;overflow:hidden}
+.responsive-report td:not(:first-child){white-space:nowrap;font-variant-numeric:tabular-nums}
+.responsive-report .campaign-name{max-width:100%;text-align:start;overflow-wrap:anywhere}
+@media(max-width:620px){
+ .responsive-report .report-table,.responsive-report .table table{display:block;min-width:0}
+ .responsive-report thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .responsive-report tbody{display:grid;gap:8px}
+ .responsive-report tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px;padding:8px;border:1px solid var(--border);border-radius:10px}
+ .responsive-report td{display:grid;grid-template-rows:auto auto;gap:2px;padding:3px 0;border:0;min-width:0}
+ .responsive-report td:not(:first-child)::before{content:attr(data-column);color:var(--muted);font-size:.74rem}
+ .responsive-report td:first-child{grid-column:1/-1}
+ .responsive-report .campaign-name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-overflow:ellipsis;white-space:normal}
+ .responsive-report .campaign-name[aria-expanded="true"]{display:block;overflow:visible}
+}
+@media(prefers-reduced-motion:reduce){.report-collapse,.report-toggle svg{transition:none}}
