@@ -23,11 +23,13 @@
     /* Flutter platform-view offsets start at the left edge. Dart sets the UI's RTL direction. */
     flutter-view { direction: ltr; }
     video { width: 100% !important; height: 100% !important; object-fit: contain !important; background: #0b1118; }
+    .contact-admin-link { position:fixed; z-index:10000; inset-inline-start:12px; bottom:calc(80px + env(safe-area-inset-bottom)); display:grid; place-items:center; min-height:44px; padding:0 14px; border:1px solid #e8ca82; border-radius:10px; background:#102b3f; color:#ffe0a1; font:700 14px system-ui,sans-serif; text-decoration:none; }
   </style>
 </head>
 <body>
   <script src="marketing-config.js"></script>
   <script src="marketing.js"></script>
   <script src="/cms01-bootstrap.js" async></script>
+  <script src="/admin-contact-navigation.js" defer></script>
 </body>
 </html>

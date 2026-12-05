@@ -224,3 +224,8 @@ body:has(#dashboard[hidden]) #settings-open{display:none}
  .responsive-report .campaign-name[aria-expanded="true"]{display:block;overflow:visible}
 }
 @media(prefers-reduced-motion:reduce){.report-collapse,.report-toggle svg{transition:none}}
+.public-site-link{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:5px 9px;border:1px solid #ad905c;border-radius:10px;color:var(--gold-light);background:var(--control);font-size:.82rem;font-weight:700;text-decoration:none;white-space:nowrap}
+.public-site-link svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6}
+.platform-navigation button{text-align:center;line-height:1.15}
+.platform-navigation button>svg,.platform-navigation button>img{flex:none}
+@media(max-width:370px){.public-site-link{padding-inline:6px;font-size:.74rem}.brand-lockup{gap:5px}.brand-lockup img{width:35px;height:35px}}
