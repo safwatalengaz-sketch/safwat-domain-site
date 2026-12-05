@@ -123,3 +123,16 @@ test("smaller video also supports a byte-range response",async ()=>{
  assert.equal(response.headers.get("content-type"),asset.type);
  assert.deepEqual(Buffer.from(await response.arrayBuffer()),original.subarray(10,20));
 });
+
+test("staging callback establishes the cookie without redirecting the browser fragment",async ()=>{
+  const request = post();
+  request.headers.set("X-Staging-Callback","1");
+  const result = await worker.fetch(request,env);
+  assert.equal(result.status,204);
+  assert.equal(result.headers.get("location"),null);
+  assert.match(result.headers.get("set-cookie"), /; Secure; HttpOnly; SameSite=Lax$/);
+  const loginPage = await worker.fetch(new Request(origin+"/__staging/login"),env);
+  const policy = loginPage.headers.get("content-security-policy");
+  const nonce = policy.match(/script-src 'nonce-([a-f0-9]+)'/)[1];
+  assert.ok((await loginPage.text()).includes('<script nonce="'+nonce+'">'));
+});

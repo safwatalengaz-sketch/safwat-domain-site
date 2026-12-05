@@ -17,8 +17,40 @@ function target(value) {
   return new URL(value,"https://staging.invalid").origin === "https://staging.invalid" ? value : "/";
 }
 function form(next, status=200) {
+  const nonce = hex(crypto.getRandomValues(new Uint8Array(16)));
+  const callback = `const fragment = location.hash;
+if (new URLSearchParams(fragment.slice(1)).has("access_token")) {
+  const form = document.querySelector("form");
+  const button = form.querySelector("button");
+  const status = document.querySelector("[role=status]");
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (button.disabled) return;
+    button.disabled = true;
+    status.textContent = "";
+    try {
+      const result = await fetch(form.action, {
+        method:"POST", body:new URLSearchParams(new FormData(form)),
+        headers:{"X-Staging-Callback":"1"},
+      });
+      if (result.status === 204) {
+        history.replaceState(null, "", location.pathname + location.search);
+        location.replace("/ads-dashboard/" + fragment);
+        return;
+      }
+      status.textContent = result.status === 429 ? "حاول مرة أخرى بعد دقيقة." : "تعذر فتح النسخة التجريبية.";
+    } catch {
+      status.textContent = "تعذر الاتصال. حاول مرة أخرى.";
+    } finally {
+      button.disabled = false;
+    }
+  });
+}`;
   const html = `<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>صفوة الإنجاز | نسخة الاختبار</title><main><h1>صفوة الإنجاز | نسخة الاختبار</h1><form method="post" action="${login}"><input type="hidden" name="next" value="${next.replace(/[&<>"']/g,char=>"&#"+char.charCodeAt(0)+";")}"><label>رمز دخول نسخة الاختبار <input name="code" type="password" autocomplete="current-password" maxlength="64" required></label> <button>دخول</button></form></main></html>`;
-  return reply(html,status,{"content-type":"text/html; charset=utf-8"});
+  return reply(html + `<p role="status"></p><script nonce="${nonce}">${callback}</script>`,status,{
+    "content-type":"text/html; charset=utf-8",
+    "content-security-policy":headers["content-security-policy"]+"; connect-src 'self'; script-src 'nonce-"+nonce+"'",
+  });
 }
 async function signingKey(value) {
   return crypto.subtle.importKey("raw",encode.encode(value),{name:"HMAC",hash:"SHA-256"},false,["sign","verify"]);
@@ -52,7 +84,9 @@ export async function sessionGate(request, env, url) {
     if (!await crypto.subtle.verify("HMAC",comparisonKey,expectedSignature,digest)) return form(next,401);
     const payload = String(now+ttl)+"."+hex(crypto.getRandomValues(new Uint8Array(16)));
     const signature = hex(await crypto.subtle.sign("HMAC",comparisonKey,encode.encode(url.origin+"|"+payload)));
-    return reply(null,303,{location:next,"set-cookie":`${cookie}=${payload}.${signature}; Path=/; Max-Age=${ttl}; Secure; HttpOnly; SameSite=Lax`});
+    const sessionCookie = `${cookie}=${payload}.${signature}; Path=/; Max-Age=${ttl}; Secure; HttpOnly; SameSite=Lax`;
+    if (request.headers.get("X-Staging-Callback") === "1") return reply(null,204,{"set-cookie":sessionCookie});
+    return reply(null,303,{location:next,"set-cookie":sessionCookie});
   }
   const value = request.headers.get("cookie")?.split(/;\s*/).find(part=>part.startsWith(cookie+"="))?.slice(cookie.length+1);
   const match = /^(\d{10})\.([a-f0-9]{32})\.([a-f0-9]{64})$/.exec(value ?? "");
