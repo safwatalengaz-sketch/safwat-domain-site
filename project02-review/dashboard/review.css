@@ -131,16 +131,16 @@ body:has(#dashboard[hidden]) #sign-out{display:none}
 .website-history>button{margin-block:5px 12px}
 #report>.panel:has(>.report-detail-frame[title="إدارة العقارات"]){border:0;background:none;box-shadow:none;padding:0}
 #report>.panel:has(>.report-detail-frame[title="إدارة العقارات"])>h2{color:var(--text)}
-.report-pair>.panel:has(.trend-chart){position:relative;padding-top:14px}
-.report-pair>.panel:has(.trend-chart)>label{display:flex;align-items:center;gap:7px;position:absolute;inset-inline-end:14px;top:7px;font-size:.8rem}
-.report-pair>.panel:has(.trend-chart)>.trend-chart{margin-top:19px}
+.report-pair>.panel:has(>label>.trend-style){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-content:start}
+.report-pair>.panel:has(>label>.trend-style)>:not(label){grid-column:1/-1}
+.report-pair>.panel:has(>label>.trend-style)>h2{margin-block-end:0}
+.report-pair>.panel:has(>label>.trend-style)>label{min-inline-size:0;font-size:.8rem}
+.report-pair>.panel:has(>label>.trend-style)>label>select{width:100%;min-inline-size:0}
 .trend-chart svg{max-height:205px}
 .filter-toolbar select{font-weight:700;color:var(--text)}
 .kpi-grid article .kpi-icon{width:42px;height:42px;left:9px;top:20px}
 .kpi-grid article b{font-size:clamp(1.05rem,2vw,1.7rem)}
 @media(max-width:700px){
- .report-pair>.panel:has(.trend-chart)>label{position:static;margin-block:0 4px}
- .report-pair>.panel:has(.trend-chart)>.trend-chart{margin-top:0}
  .kpi-grid article .kpi-icon{width:25px;height:25px}
 }
 
