@@ -1,12 +1,12 @@
 {
-  "release": "be8f3627f43bcf17b592b75bea2bb344a65d45163f62c3c2f03527f13c39ae56",
-  "parent": "79361dda21e94c90c1de3ee19418cfca12ba70ad6b383aeac70d9872af528cea",
+  "release": "dbfd0850c48000137bbb2da4295dc8bbc49b32d53e43e02e6f7cbcade8146629",
+  "parent": "be8f3627f43bcf17b592b75bea2bb344a65d45163f62c3c2f03527f13c39ae56",
   "environment": "supabase-staging",
   "files": [
     {
       "file": "dashboard/dashboard.js",
-      "bytes": 87183,
-      "sha256": "b7383b6044c60f375d339a4b89eecc4fe64e7f4735dc30326fb040fc41ac129f"
+      "bytes": 84510,
+      "sha256": "d169e092a76612c6c4c05df01e1ab9acc298fb889486599ec315f9653b6490d5"
     },
     {
       "file": "dashboard/format.js",
@@ -15,8 +15,8 @@
     },
     {
       "file": "dashboard/index.html",
-      "bytes": 4334,
-      "sha256": "da3412eae64e46555470654afafc93a526e575097de6e859b1738b5979f7825a"
+      "bytes": 4266,
+      "sha256": "c49b31dd121c535607353d2c49d7a2f8c71a0777ad60684675b993c438831925"
     },
     {
       "file": "dashboard/pagination.js",
@@ -25,8 +25,8 @@
     },
     {
       "file": "dashboard/review.css",
-      "bytes": 14909,
-      "sha256": "ab1b1c15e25756f88518deac974ac8d28eead18869617ce84ea0b1abaac425c8"
+      "bytes": 14709,
+      "sha256": "8ffde3b23a2cbff945e5390e3aa305490932886ee1efb351315b52c775032a73"
     },
     {
       "file": "origin/account/account.js",
@@ -130,8 +130,8 @@
     },
     {
       "file": "origin/ads-dashboard/properties/admin.css",
-      "bytes": 14383,
-      "sha256": "17a5ae5beb9cb3f8ed517de74c173cceb42868fe5af21a9d7d5638be672d9825"
+      "bytes": 14595,
+      "sha256": "724d3cef36a05c60aa35917f746ba5095795adcf94a6e3834100cef8084430a7"
     },
     {
       "file": "origin/ads-dashboard/properties/admin.js",

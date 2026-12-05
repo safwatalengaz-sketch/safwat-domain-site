@@ -198,61 +198,22 @@ export function nonoverlappingReceipts(rows,start,end){
   return {...selected,value:selected.rows.reduce((total,row)=>total+Number(row.received_count),0)};
  });
 }
-function scopes(entries,key,websiteRows,{start,end,scope}){
- const el=node("article");
- el.append(node("span",metrics[key]));
- const add=(label,value)=>{const line=node("div",null,"contact-source");line.append(node("b",contactCount(value)),node("small",label,"note"));el.append(line);};
- const reportingDays=1+(Date.parse(end)-Date.parse(start))/86400000;
- const only=entries.length===1?entries[0]:null;
- const primarySeries=only&&!scope?nonoverlappingReceipts(receiptWindows(only.pixel,key,start,end),start,end):[];
- if(primarySeries.length===1){
-  const [series]=primarySeries;
-  const coverage=series.days===reportingDays?"":" · تغطية "+num(series.days)+" من "+num(reportingDays)+" يومًا";
-  add("أحداث Pixel المؤكدة للفترة"+coverage,series.value);
- }else if(only&&primarySeries.length===0&&!measuredCoverage(entries,key)){
-  const attributed=sum(only.contact,key);
-  if(attributed!=null)add("التحويلات المنسوبة للحملات",attributed);
-  else el.append(node("small","لا يتوفر إجمالي موثوق للفترة","note"));
- }else{
-  el.append(node("small","لا يتوفر إجمالي موحّد موثوق للفترة","note"));
+function contactIndicators(entries, rows, site, {start,end,scope}){
+ const attributed={phone:sum(rows,"phone"),whatsapp:sum(rows,"whatsapp")};
+ if(active==="website"&&!scope){
+  return {phone:websiteValue(site,websiteFields.phone),whatsapp:websiteValue(site,websiteFields.whatsapp),label:"نقرات قياس الموقع"};
  }
- const partial=measuredCoverage(entries,key);
- if(partial)el.append(node("small",partial,"note"));
- for(const item of entries){
-  const series=nonoverlappingReceipts(receiptWindows(item.pixel,key,start,end),start,end);
-  const title=labels[item.source];
-  for(const item of series){
-   add(title+" · أحداث Pixel المستلمة · "+num(item.days)+" يومًا",item.value);
-   el.append(node("small",item.rows.map(r=>dayName(r.period_from,r.period_through)).join("، "),"note pixel-summary"));
-  }
-  add(title+" · تحويلات منسوبة",sum(item.contact,key));
-  if(!scope&&byId("preset").value==="all"){
-   const original=item.pixel.filter(row=>pixelFields[key].includes(row.event_name)&&
-    row.period_from&&row.period_through&&row.period_from<start&&row.period_through>=start&&numeric(row.received_count)!=null)
-    .sort((a,b)=>(Date.parse(b.period_through)-Date.parse(b.period_from))-(Date.parse(a.period_through)-Date.parse(a.period_from))||
-      String(b.captured_at).localeCompare(String(a.captured_at)))[0];
-   if(original){
-    add(title+" · لقطة Pixel تاريخية مستقلة",numeric(original.received_count));
-    el.append(node("small",dayName(original.period_from,original.period_through)+" · فترة أصلية أوسع من نطاق الحملات؛ لا تُجمع مع الفترة أعلاه.","note pixel-summary"));
-   }
-   for(const row of item.pixel.filter(row=>pixelFields[key].includes(row.event_name)&&!row.period_from&&!row.period_through)){
-    add(title+" · لقطة Pixel بلا تاريخ موثوق",numeric(row.received_count));
-   }
+ if(entries.length===1&&!scope){
+  const [item]=entries;
+  const [phone,whatsapp]=["phone","whatsapp"].map(key=>nonoverlappingReceipts(receiptWindows(item.pixel,key,start,end),start,end));
+  const periods=series=>series.rows.map(row=>[row.pixel_id,row.report_timezone,row.domain_scope??null,row.period_from,row.period_through]).sort();
+  if(phone.length===1&&whatsapp.length===1&&JSON.stringify(periods(phone[0]))===JSON.stringify(periods(whatsapp[0]))){
+   const total=1+(Date.parse(end)-Date.parse(start))/86400000;
+   const coverage=phone[0].days<total?" · "+num(phone[0].days)+" من "+num(total)+" يومًا":"";
+   return {phone:phone[0].value,whatsapp:whatsapp[0].value,label:"أحداث Pixel المستلمة"+coverage};
   }
  }
- if(!scope)add(websiteRows===undefined?"قياس الموقع · تعذّرت القراءة":"نقرات قياس الموقع",websiteValue(websiteRows,websiteFields[key]));
- const more=node("details");more.append(node("summary","تفاصيل المصادر"));
- for(const item of entries){
-  more.append(node("p",labels[item.source]+" · منسوب: "+contactCount(sum(item.contact,key))));
-  for(const pixel of receiptWindows(item.pixel,key,start,end)){
-   const dated=pixel.period_from&&pixel.period_through;
-   const period=dated?dayName(pixel.period_from,pixel.period_through):"لقطة بلا نطاق زمني";
-   const outside=dated&&(pixel.period_from<start||pixel.period_through>end);
-   more.append(node("p","Pixel · "+contactCount(pixel.received_count)+" · "+period+(outside?" · فترة أصلية تتجاوز الفلتر":"")+" · "+stamp(pixel.captured_at)));
-  }
- }
- el.append(more);
- return el;
+ return {...attributed,label:"التحويلات المنسوبة للحملات",attributed:true};
 }
 function websiteValue(rows,event){
  const raw=rows?.counts??rows?.event_counts??rows?.events_by_type??rows?.by_event??rows?.totals;
@@ -355,9 +316,9 @@ function dailyReport(buckets){
 }
 function contactDistribution(contacts){
  const panel=section("توزيع التواصل");
- const rawPhone=sum(contacts,"phone"), rawWhatsapp=sum(contacts,"whatsapp");
+ const {phone:rawPhone,whatsapp:rawWhatsapp,label}=contacts;
  if(rawPhone==null||rawWhatsapp==null){
-  panel.append(node("p","لا تتوفر القيمتان المنسوبتان للحملات لرسم التوزيع.","note"));return panel;
+  panel.append(node("p","لا تتوفر القيمتان لنفس المصدر والفترة.","note"));return panel;
  }
  const phone=Math.round(rawPhone), whatsapp=Math.round(rawWhatsapp);
  const total=phone+whatsapp;
@@ -366,7 +327,7 @@ function contactDistribution(contacts){
  donut.style.setProperty("--phone-share",(total>0?Math.round(phone/total*100):0)+"%");
  donut.dataset.empty=String(total===0);
  const donutText=node("div");
- donutText.append(node("b",contactCount(total)),node("small","إجمالي التحويلات المنسوبة"));
+ donutText.append(node("b",contactCount(total)),node("small","إجمالي التواصل"));
  donut.append(donutText);
  const totals=node("dl",null,"contact-legend");
  for(const [key,value] of [["phone",phone],["whatsapp",whatsapp]]){
@@ -374,7 +335,7 @@ function contactDistribution(contacts){
   const label=node("dt",metrics[key]);label.prepend(icon(key));
   item.append(label,node("dd",contactCount(value)+(total>0?" · "+Math.round(value/total*100)+"%":"")));totals.append(item);
  }
- composition.append(donut,totals);panel.append(composition,node("p","التوزيع حسب التحويلات المنسوبة للحملات؛ لا يشمل نقرات قياس الموقع أو أحداث Pixel.","note"));return panel;
+ composition.append(donut,totals);panel.append(composition,node("p",label,"note"));return panel;
 }
 function platformComparison(entries){
  const panel=section("مقارنة أداء المنصات"), chart=node("div",null,"platform-comparison");
@@ -506,7 +467,7 @@ const trafficNames={...labels,direct:"مباشر",other:"أخرى"};
 const websiteFilters={property:"",source:"",campaign:"",event:"",test:config?.staging?"yes":"no"};
 let websiteAutoRefresh;
 let websiteRequest, websiteHistoryExpanded=false;
-const isAdvancedWebsite=()=>active==="website"&&(staffAccess!==null||reviewDetail());
+const isAdvancedWebsite=()=>active==="website"&&(reviewDetail()||!staffCan("advertising.read"));
 function websiteDayData(site){
  const byDay=new Map();
  for(const row of site?.days??[]){
@@ -770,9 +731,14 @@ function render(){
  });
  const rows=entries.flatMap(entry=>entry.rows), contactRows=entries.flatMap(entry=>entry.contact);
  const heading=section((overview()?"النظرة العامة وقياس الموقع":labels[active])+" · "+dayName(start,end));
+ const site=scope?undefined:website[overview()?"all":active];
+ const contact=contactIndicators(entries,contactRows,site,{start,end,scope});
  const grid=node("div",null,"cards kpi-grid");
- for(const [field,value] of [[cost,spend(rows,overview())],["impressions",num(sum(rows,"impressions"))],["clicks",num(sum(rows,"clicks"))],["landing",num(sum(contactRows,"landing"))],["phone",contactCount(sum(contactRows,"phone"))],["whatsapp",contactCount(sum(contactRows,"whatsapp"))]]){
-  const item=card(metrics[field],value,field), partial=measuredCoverage(entries,field);
+ for(const [field,value] of [[cost,spend(rows,overview())],["impressions",num(sum(rows,"impressions"))],["clicks",num(sum(rows,"clicks"))],["landing",num(sum(contactRows,"landing"))],["phone",contactCount(contact.phone)],["whatsapp",contactCount(contact.whatsapp)]]){
+  const item=card(metrics[field],value,field);
+  const isContact=field==="phone"||field==="whatsapp";
+  if(isContact)item.append(node("small",contact.label,"note"));
+  const partial=!isContact||contact.attributed?measuredCoverage(entries,field):"";
   if(partial)item.append(node("small",partial,"note"));
   grid.append(item);
  }
@@ -794,14 +760,11 @@ function render(){
  }
  if(syncFailed)coverage.append(node("span","تعذرت قراءة حالة المزامنة."));
  heading.append(coverage);
- const site=scope?undefined:website[overview()?"all":active];
  if(scope)heading.append(node("p","يقتصر فلتر الحملة على تقارير الإعلانات. تفاصيل قياس الموقع لها فلاتر مستقلة.","note"));
  if(!rows.length&&!contactRows.length) heading.append(node("p","لا توجد بيانات إعلانية مؤكدة للفترة المختارة."));
- const contact=section("الهاتف وواتساب"), contactGrid=node("div",null,"cards contact");
- contactGrid.append(...["phone","whatsapp"].map(key=>scopes(entries,key,site,{start,end,scope})));contact.append(contactGrid);
  const days=dailyRows(rows,contactRows,start,end);
  const analysis=node("div",null,"report-pair");
- analysis.append(contactDistribution(contactRows),overview()?platformComparison(entries):chart(days,rows));
+ analysis.append(contactDistribution(contact),overview()?platformComparison(entries):chart(days,rows));
  const tables=node("div",null,"report-pair");
  tables.append(campaigns(entries),dailyReport(days));
  report.replaceChildren(heading,analysis);
@@ -812,7 +775,7 @@ function render(){
    report.append(breakdown,websiteDailyReport(site),websiteSummary(site,false));
    const properties=Array.isArray(site?.properties)?site.properties:[];
    if(properties.length)report.append(tablePanel("نشاط صفحات العقارات",["العقار","المشاهدات"],properties.map(row=>[row.label??row.property??row.property_id,num(numeric(row.n??row.count))])));
-   report.append(dailyReport(days),contact);
+   report.append(dailyReport(days));
    return;
   }else {
    const details=node("a","تفاصيل قياس الموقع","report-detail-link");
@@ -820,16 +783,16 @@ function render(){
    report.append(details);
   }
  }
- report.append(tables,contact);
+ report.append(tables);
  if(!overview()&&reviewDetail())report.append(advancedProvider(entries,rows,contactRows,scope));
 }
 async function refresh(){
  if(staffAccess!==null&&active==="all"){await staffOverview();return;}
- if(staffAccess!==null&&active==="website"){
+ if(staffAccess!==null&&isAdvancedWebsite()){
   try{const [start,end]=range();model={start,end};render();}catch(error){status.textContent=error.message;}
   return;
  }
- if(staffAccess!==null&&!providerOrder.includes(active))return;
+ if(staffAccess!==null&&active!=="website"&&!providerOrder.includes(active))return;
  let start,end;
  try{[start,end]=range();}catch(error){status.textContent=error.message;return;}
  const token=++generation;
@@ -859,14 +822,27 @@ const companyFields = [
  ["facebook","Facebook","url"],["youtube","YouTube","url"],["x","X","url"]
 ];
 let settingsTab="company", settingsGeneration=0;
+function sessionControls(){
+ const panel=section("الجلسة الحالية");
+ const leave=node("button","تسجيل الخروج");
+ leave.type="button";
+ leave.onclick=async()=>{if((await client.auth.signOut()).error)status.textContent="تعذّر تسجيل الخروج.";};
+ panel.append(leave);
+ return panel;
+}
 function renderSettings(){
+ if(!staffCan("settings.read")&&!staffCan("accounts.read")){
+  report.replaceChildren(sessionControls());return;
+ }
  const current=++settingsGeneration;
  if(settingsTab==="staff"&&!staffCan("accounts.read"))settingsTab="company";
+ if(settingsTab==="company"&&!staffCan("settings.read"))settingsTab="staff";
  const page=node("div",null,"settings-page");
  const title=node("h1","الإعدادات والصلاحيات");
  const navigation=node("nav",null,"settings-tabs");
  navigation.setAttribute("aria-label","أقسام الإعدادات");
  for(const [key,label] of [["company","بيانات الشركة والموقع"],["staff","الحسابات والصلاحيات"]]){
+  if(key==="company"&&!staffCan("settings.read"))continue;
   if(key==="staff"&&!staffCan("accounts.read"))continue;
   const button=node("button",label);
   button.type="button";
@@ -877,7 +853,7 @@ function renderSettings(){
  const contents=node("div",null,"settings-content");
  contents.setAttribute("aria-busy","true");
  contents.append(node("p","جارٍ تحميل الإعدادات…","note"));
- page.append(title,navigation,contents);
+ page.append(title,navigation,contents,sessionControls());
  report.replaceChildren(page);
  const valid=()=>active==="settings"&&current===settingsGeneration;
  const pending=settingsTab==="company"?loadCompany(contents,valid):loadStaff(contents,valid);
@@ -1288,15 +1264,10 @@ async function connect(){
  const {data}=await client.auth.getSession();
  if(!data.session){form.hidden=false;return;}
  const role=await rpc("safwat_v2_access_role");
- if(["DASHBOARD_VIEWER","EXISTING_ADMIN"].includes(role)){
-  form.hidden=true;
-  status.replaceChildren(node("span","تقارير الإدارة تتطلب حساب المالك. "));
-  const link=node("a","فتح لوحة المشاهدة المعتادة");link.href="/ads-dashboard/?tab=tiktok&view=legacy";status.append(link);return;
- }
  staffAccess=role==="OWNER_ADMIN"?null:((await rpc("safwat_staff_effective_permissions",{}))??[]);
  const supported=["properties.read","advertising.read","measurement.read","overview.read","settings.read"];
  if(staffAccess!==null&&!staffAccess.some(permission=>supported.includes(permission))){clearProtectedView("هذه اللوحة مخصصة للإدارة.");return;}
- byId("settings-open").hidden=!staffCan("settings.read");
+ byId("settings-open").hidden=false;
  for(const control of sections)control.hidden=staffAccess!==null&&
   (control.dataset.section==="overview"?!(staffCan("overview.read")||staffCan("measurement.read")):
   !staffCan({properties:"properties.read",reports:"advertising.read"}[control.dataset.section]));
@@ -1358,8 +1329,8 @@ function selectTab(value){
   refreshRequest?.abort();++generation;model=null;
   if(value==="all"&&!staffCan("overview.read")&&staffCan("measurement.read"))value="website";
   const need=value==="properties"?"properties.read":value==="website"?"measurement.read":
-   providerOrder.includes(value)?"advertising.read":value==="all"?"overview.read":value==="settings"?"settings.read":null;
-  if(!need||!staffCan(need)){
+   providerOrder.includes(value)?"advertising.read":value==="all"?"overview.read":null;
+  if(value!=="settings"&&(!need||!staffCan(need))){
    active=value;byId("filters").hidden=true;byId("admin-platforms").hidden=true;
    report.replaceChildren(node("p","هذا القسم غير متاح لحسابك.","panel"));return;
   }
@@ -1407,4 +1378,3 @@ byId("filters").onsubmit=event=>{
  refresh();
 };
 byId("refresh").onclick=refresh;
-byId("sign-out").onclick=async()=>{if((await client.auth.signOut()).error)status.textContent="تعذّر تسجيل الخروج."};

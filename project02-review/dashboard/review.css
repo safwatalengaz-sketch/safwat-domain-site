@@ -23,7 +23,6 @@ main{max-width:1536px;margin:auto;padding:15px clamp(10px,2.1vw,32px) calc(125px
 .brand-lockup span{font-size:clamp(.58rem,1.1vw,.86rem);margin-top:4px}
 .header-actions{display:flex;align-items:center;gap:10px}
 #environment{margin:0;max-width:12rem;font-size:.77rem;text-align:end}
-#sign-out{font-size:.8rem}
 #status:empty{display:none}
 #sign-in{margin:48px auto 0;max-width:440px;display:grid;gap:12px}
 #sign-in input{width:100%}
@@ -74,7 +73,7 @@ label{display:grid;gap:4px}
 .contact-donut b{font-size:clamp(1.3rem,2.7vw,2.2rem);line-height:1}
 .contact-donut small{font-size:.7rem}
 .contact-legend{direction:rtl;margin:0}
-.contact-legend>div,.contact-source{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;padding-block:5px}
+.contact-legend>div{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;padding-block:5px}
 .contact-legend dt{display:flex;align-items:center;gap:5px}
 .contact-legend dd{margin:0;font-variant-numeric:tabular-nums;font-weight:700}
 .platform-comparison{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:16px;padding:14px 12px 0;background:repeating-linear-gradient(to top,transparent 0 calc(25% - 1px),#7daecc30 calc(25% - 1px) 25%)}
@@ -95,7 +94,6 @@ tbody tr:hover{background:#234363}
 .campaign-day dt{color:var(--muted);font-size:.78rem}
 .campaign-day dd{margin:0}
 .campaign-pagination{display:flex;align-items:center;gap:8px;margin-top:8px}
-.contact{grid-template-columns:repeat(2,minmax(0,1fr))}
 .report-detail-link{display:inline-flex;align-items:center;color:var(--gold-light);margin-block:6px;text-underline-offset:4px}
 .report-detail-frame{display:block;border:0;width:100%;height:900px;background:transparent}
 #dashboard:has(.report-detail-frame)>#filters{display:none}
@@ -106,7 +104,6 @@ tbody tr:hover{background:#234363}
  .admin-brand-inner{min-height:56px}
  .brand-lockup img{width:35px;height:35px}
  #environment{max-width:85px;font-size:.61rem}
- #sign-out{font-size:.66rem;padding-inline:6px}
  .header-actions{gap:4px}
  .platform-navigation button{height:58px;flex-direction:column;gap:3px}
  .platform-mark,.platform-navigation svg{width:25px;height:25px}
@@ -123,7 +120,6 @@ tbody tr:hover{background:#234363}
  .dashboard-bottom-nav svg{width:23px;height:23px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
-body:has(#dashboard[hidden]) #sign-out{display:none}
 
 .website-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));align-items:end;gap:10px;margin:0 0 12px}
 .website-filters :is(input,select){width:100%;min-width:0}

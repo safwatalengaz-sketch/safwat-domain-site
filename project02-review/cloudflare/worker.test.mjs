@@ -65,6 +65,16 @@ test("standalone property management returns to the shared administration shell"
  assert.equal((await dispatch("/ads-dashboard/properties/?embed=1",valid,frame)).status,200);
  assert.equal((await dispatch("/ads-dashboard/properties/?embed=1","",frame)).status,403);
 });
+test("legacy dashboard bookmarks keep reporting filters in the unified shell",async ()=>{
+ const old=await dispatch("/ads-dashboard/?view=legacy&tab=snapchat", "");
+ assert.equal(old.status,307);
+ assert.equal(old.headers.get("location"),"/ads-dashboard/?tab=snapchat");
+ const direct=await dispatch("/ads-dashboard/index.html?tab=tiktok",valid);
+ assert.equal(direct.headers.get("location"),"/ads-dashboard/?tab=tiktok");
+ const dashboard=await dispatch("/ads-dashboard/?tab=snapchat",valid);
+ assert.equal(dashboard.status,200);
+ assert.match(await dashboard.text(),/data-tab="snapchat"/);
+});
 test("renders exact assets and controlled dashboard with immutable release identifier",async ()=>{
  const site=await dispatch("/works/");
  assert.equal(site.status,200);

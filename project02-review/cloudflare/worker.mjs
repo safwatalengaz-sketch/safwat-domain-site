@@ -33,6 +33,11 @@ export default {
  async fetch(request,env){
   const url=new URL(request.url),head=request.method==="HEAD";
   if(url.protocol!=="https:"||url.origin!==env.REVIEW_ORIGIN)return rejectBeforeAccess(421);
+  if((request.method==="GET"||head)&&["/ads-dashboard/","/ads-dashboard/index.html"].includes(url.pathname)&&
+   (url.pathname.endsWith("/index.html")||url.searchParams.get("view")==="legacy")){
+   url.searchParams.delete("view");
+   return protectedResponse(new Response(null,{status:307,headers:{location:"/ads-dashboard/"+url.search}}));
+  }
   if((request.method==="GET"||head)&&/^\/ads-dashboard\/properties\/?$/.test(url.pathname)&&
    (url.searchParams.get("embed")!=="1"||request.headers.get("sec-fetch-dest")!=="iframe")){
    const query=new URLSearchParams({tab:"properties"});
@@ -81,9 +86,8 @@ export default {
    const video=manifest.large[pathname];
    if(video)return served(assembledVideo(request,video,chunk=>asset(chunk,"GET",null)));
    const short=pathname.replace(/^\/ads-dashboard\//,"");
-   const legacy=url.searchParams.get("view")==="legacy";
    let target=spa.has(pathname.replace(/\/$/,"")||"/")?"index.html":pathname.slice(1)+(pathname.endsWith("/")?"index.html":"");
-   if(front.has(short)||pathname==="/ads-dashboard/"&&!legacy)target="_safwat/dashboard/"+(front.has(short)?short:"index.html");
+   if(front.has(short)||pathname==="/ads-dashboard/")target="_safwat/dashboard/"+(front.has(short)?short:"index.html");
    if(pathname.startsWith("/assets/"))target="cms012-flutter"+pathname;
    return served(await asset(target));
   }catch{return deny(503);}
