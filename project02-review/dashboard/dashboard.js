@@ -1108,6 +1108,83 @@ async function staffOverview(){
   if(token===generation)report.replaceChildren(node("p","تعذر تحميل النظرة العامة أو انتهت صلاحية الوصول.","panel"));
  }
 }
+function staffDraftMedia(row,permissions){
+ const panel=section("رفع وسائط المسودة"), editor=node("form",null,"company-form");
+ const kind=node("select"), file=node("input");
+ const kindLabel=node("label","نوع الوسائط"), fileLabel=node("label","ملف الوسائط");
+ for(const [value,label] of [["cover","صورة الغلاف"],["photo","صورة"],["video","فيديو"]]){
+  if(value==="cover"&&row.cover&&!permissions.includes("media.manage"))continue;
+  const option=node("option",label);option.value=value;kind.append(option);
+ }
+ kindLabel.append(kind);fileLabel.append(file);
+ file.type="file";file.required=true;
+ const accepted=()=>{file.accept=kind.value==="video"?"video/mp4,video/webm":"image/jpeg,image/png,image/webp";};
+ kind.onchange=accepted;accepted();
+ const upload=node("button","رفع الملف ومتابعة الاسترداد","primary-action");
+ const pause=node("button","إيقاف الرفع مؤقتًا"),back=node("button","العودة إلى المكتبة");
+ pause.type=back.type="button";pause.disabled=true;
+ const feedback=node("p",null,"note");feedback.setAttribute("role","status");
+ editor.append(kindLabel,fileLabel,upload,pause,back,feedback);panel.append(editor);report.replaceChildren(panel);
+ const controller=new AbortController();
+ back.onclick=()=>{controller.abort();void staffProperties();};
+ editor.onsubmit=async event=>{
+  event.preventDefault();
+  if(upload.disabled)return;
+  const selected=file.files[0],mediaKind=kind.value;
+  const suffix={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","video/mp4":"mp4","video/webm":"webm"}[selected?.type];
+  if(!suffix||selected.type.split("/")[0]!== (mediaKind==="video"?"video":"image")){
+   feedback.textContent="اختر ملفًا من الأنواع المحددة.";return;
+  }
+  upload.disabled=file.disabled=kind.disabled=true;
+  try{
+   const [resumable,recovery]=await Promise.all([
+    import("/ads-dashboard/properties/resumable.js"),import("/ads-dashboard/properties/media-journal.js"),
+   ]);
+   if(!selected.size||selected.size>resumable.MAX_MEDIA_BYTES)throw Error("حجم الملف خارج النطاق المسموح.");
+   const user=(await client.auth.getSession()).data.session?.user.id;
+   if(!user)throw Error("جلسة الموظف منتهية.");
+   const session=async()=>{
+    if(!panel.isConnected)controller.abort();
+    controller.signal.throwIfAborted();
+    const current=(await client.auth.getSession()).data.session;
+    if(current?.user.id!==user)throw Error("تغيّر حساب الموظف.");
+    return current.access_token;
+   };
+   const bucket="safwat-property-media";
+   const prefix=row.slug+"/staff-"+user+"-";
+   const journal=await recovery.openMediaJournal(recovery.recoveryScope(config.url,user,row.slug),mediaKind,selected);
+   await navigator.locks.request("staff-media-"+user+"-"+row.slug+"-"+journal.digest,{signal:controller.signal},async()=>{
+    await session();
+    const transfer=(await journal.read())??{path:prefix+crypto.randomUUID()+"."+suffix,offset:0};
+    if(!transfer.path.startsWith(prefix))throw Error("ملف الاسترداد لا يطابق نطاق الموظف.");
+    if(transfer.complete){
+     const {data,error}=await client.storage.from(bucket).download(transfer.path);
+     if(error||!data||data.size!==selected.size||await recovery.fingerprint(data)!==journal.digest)
+      throw Error("تعذر التحقق من الملف المكتمل.");
+    }else{
+     await resumable.sendMedia({file:selected,transfer,bucket,config,session,sessionSignal:controller.signal,
+      checkpoint:state=>journal.write(state),requestResume:({message})=>{throw Error(message);},
+      display:({offset,pause:stop,state})=>{
+       pause.disabled=state==="complete";pause.onclick=stop??null;
+       feedback.textContent="رفع الملف · "+num(Math.floor(offset*100/selected.size))+"%";
+      },
+     });
+    }
+    await session();
+    await rpc("safwat_staff_attach_draft_media",{
+     target_slug:row.slug,media_kind:mediaKind,media_path:transfer.path,expected_updated_at:row.updated_at,
+    },controller.signal);
+    journal.remove();
+   });
+   feedback.textContent="تم رفع الملف وربطه بالمسودة.";
+   upload.textContent="تم الرفع، ارجع إلى المكتبة";
+   return;
+  }catch(error){
+   if(!controller.signal.aborted)feedback.textContent=error.message+" اختر الملف نفسه لمتابعة الاسترداد.";
+   upload.disabled=file.disabled=kind.disabled=false;
+  }finally{pause.disabled=true;pause.onclick=null;}
+ };
+}
 function staffDraftEditor(row){
  const panel=section(row?"تعديل مسودة":"إنشاء مسودة"), editor=node("form",null,"company-form");
  const fields=[["title","العنوان"],["location","الموقع"],["description","الوصف"]];
@@ -1153,19 +1230,48 @@ async function staffProperties(){
   const permissions=await rpc("safwat_staff_effective_permissions",{});
   if(token!==generation)return;
   if(!permissions.includes("properties.read")){clearProtectedView("انتهت صلاحية عرض العقارات.");return;}
-  const {data,error}=await client.from("safwat_property_listings").select("title,slug,published,description,location,kind,updated_at").order("slug").limit(100);
+  const {data,error}=await client.from("safwat_property_listings").select("title,slug,published,description,location,kind,cover,updated_at").order("slug").limit(100);
   if(token!==generation)return;
   if(error)throw error;
   table.replaceChildren(tablePanel("مكتبة العقارات",["العقار","المرجع","الحالة"],data.map(row=>[row.title,row.slug,row.published?"منشور":"مسودة"])));
   if(permissions.includes("properties.create")){
    const create=node("button","إنشاء مسودة","primary-action");create.type="button";create.onclick=()=>staffDraftEditor(null);table.prepend(create);
   }
-  if(permissions.includes("properties.update")){
-   const rows=table.querySelectorAll("tbody tr");
-   for(const [index,item] of data.entries()){
-    if(item.published)continue;
+  const rows=table.querySelectorAll("tbody tr");
+  const feedback=node("p",null,"note");feedback.setAttribute("role","status");
+  table.append(feedback);
+  for(const [index,item] of data.entries()){
+   const controls=rows[index]?.lastElementChild;
+   if(!controls)continue;
+   if(!item.published&&permissions.includes("properties.update")){
     const edit=node("button","تعديل "+item.title);edit.type="button";edit.onclick=()=>staffDraftEditor(item);
-    rows[index]?.lastElementChild?.append(edit);
+    controls.append(edit);
+   }
+   if(!item.published&&permissions.includes("media.upload")){
+    const media=node("button","رفع وسائط "+item.title);media.type="button";
+    media.onclick=()=>staffDraftMedia(item,permissions);controls.append(media);
+   }
+   const actions=item.published
+    ? [["unpublish","إيقاف نشر"]]
+    : [["publish","نشر"],["delete","حذف"]];
+   for(const [action,text] of actions){
+    if(!permissions.includes("properties."+action))continue;
+    const button=node("button",text+" "+item.title);button.type="button";
+    button.onclick=async()=>{
+     if(button.disabled||!window.confirm(text+" "+item.title+"؟"))return;
+     button.disabled=true;
+     try{
+      await rpc("safwat_staff_change_property_state",{
+       target_slug:item.slug,action_name:action,expected_updated_at:item.updated_at,
+      });
+      if(token===generation)await staffProperties();
+     }catch(error){
+      if(token===generation)feedback.textContent=error.message.endsWith("(23514)")
+       ?"تحقق من حالة العقار والترخيص والوصف وصورة الغلاف."
+       :"تعذر تنفيذ الإجراء. تحقق من الصلاحية وحدّث المكتبة.";
+     }finally{button.disabled=false;}
+    };
+    controls.append(button);
    }
   }
  }catch{
