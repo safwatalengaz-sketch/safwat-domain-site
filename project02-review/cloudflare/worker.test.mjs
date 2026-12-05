@@ -55,6 +55,16 @@ test("staging login enforces origin, rate limit and secure cookie settings",asyn
  rateAllowed=false;
  try{assert.equal((await worker.fetch(post(),env)).status,429)}finally{rateAllowed=true}
 });
+test("standalone property management returns to the shared administration shell",async ()=>{
+ const old=await dispatch("/ads-dashboard/properties/?edit=sample", "", {headers:{"sec-fetch-dest":"document"}});
+ assert.equal(old.status,307);
+ assert.equal(old.headers.get("location"),"/ads-dashboard/?tab=properties&edit=sample");
+ const direct=await dispatch("/ads-dashboard/properties/?embed=1",valid,{headers:{"sec-fetch-dest":"document"}});
+ assert.equal(direct.headers.get("location"),"/ads-dashboard/?tab=properties");
+ const frame={headers:{"sec-fetch-dest":"iframe"}};
+ assert.equal((await dispatch("/ads-dashboard/properties/?embed=1",valid,frame)).status,200);
+ assert.equal((await dispatch("/ads-dashboard/properties/?embed=1","",frame)).status,403);
+});
 test("renders exact assets and controlled dashboard with immutable release identifier",async ()=>{
  const site=await dispatch("/works/");
  assert.equal(site.status,200);

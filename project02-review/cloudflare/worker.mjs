@@ -33,6 +33,15 @@ export default {
  async fetch(request,env){
   const url=new URL(request.url),head=request.method==="HEAD";
   if(url.protocol!=="https:"||url.origin!==env.REVIEW_ORIGIN)return rejectBeforeAccess(421);
+  if((request.method==="GET"||head)&&/^\/ads-dashboard\/properties\/?$/.test(url.pathname)&&
+   (url.searchParams.get("embed")!=="1"||request.headers.get("sec-fetch-dest")!=="iframe")){
+   const query=new URLSearchParams({tab:"properties"});
+   for(const field of ["edit","delete"]){
+    const value=url.searchParams.get(field);
+    if(value)query.set(field,value);
+   }
+   return protectedResponse(new Response(null,{status:307,headers:{location:"/ads-dashboard/?"+query}}));
+  }
   const gate=await sessionGate(request,env,url);
   if(gate)return gate;
   if(!["GET","HEAD"].includes(request.method))return deny(405);

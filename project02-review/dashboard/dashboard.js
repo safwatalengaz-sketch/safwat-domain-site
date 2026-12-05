@@ -747,7 +747,13 @@ function render(){
   const panel=section("إدارة العقارات");
   const frame=node("iframe",null,"report-detail-frame");
   frame.title="إدارة العقارات";
-  frame.src="/ads-dashboard/properties/?embed=1";
+  const embed=new URLSearchParams({embed:"1"});
+  const current=new URLSearchParams(location.search);
+  for(const field of ["edit","delete"]){
+   const value=current.get(field);
+   if(value)embed.set(field,value);
+  }
+  frame.src="/ads-dashboard/properties/?"+embed;
   panel.append(frame);
   report.replaceChildren(panel);
   return;
