@@ -708,28 +708,53 @@ function advancedProvider(entries,rows,contact,scope){
  if(active!=="google")panel.append(pixelDetails(entries[0],Boolean(scope)));
  return panel;
 }
-window.addEventListener("message",event=>{
- const frame=report.querySelector(".report-detail-frame");
- if(event.origin!==location.origin||event.source!==frame?.contentWindow)return;
- const height=event.data?.safwatPropertyEditorHeight;
- if(Number.isSafeInteger(height)&&height>=200&&height<=25000)frame.style.height=height+"px";
-});
+let ownerEditor;
+function releaseOwnerEditor(){
+ ownerEditor?.controller.abort();
+ ownerEditor=undefined;
+}
+async function renderOwnerProperties(){
+ if(ownerEditor?.panel.isConnected)return;
+ releaseOwnerEditor();
+ const panel=section("إدارة العقارات");
+ panel.classList.add("property-editor-panel");
+ const status=node("p","جارٍ تحميل إدارة العقارات…");
+ status.setAttribute("role","status");
+ const host=node("div");
+ const root=host.attachShadow({mode:"open"});
+ const controller=new AbortController();
+ const editor={controller,panel,url:location.href};
+ ownerEditor=editor;
+ panel.append(status,host);
+ report.replaceChildren(panel);
+ try{
+  const path="/ads-dashboard/properties/";
+  const [response,{mountPropertyEditor}]=await Promise.all([
+   fetch(path+"editor-template",{signal:controller.signal}),
+   import("/ads-dashboard/properties/admin.js")
+  ]);
+  if(!response.ok)throw Error("تعذّر تحميل محرر العقار.");
+  const markup=new DOMParser().parseFromString(await response.text(),"text/html").querySelector("main");
+  if(!markup||controller.signal.aborted)return;
+  markup.querySelector("h1")?.remove();
+  markup.querySelector(".dashboard-bottom-nav")?.remove();
+  const preview=markup.querySelector(".published-preview");
+  if(preview)preview.href=path+"preview/";
+  const style=node("link");
+  style.rel="stylesheet";
+  style.href=path+"admin.css";
+  root.append(style,markup);
+  editor.actions=mountPropertyEditor(root,client,{embedded:true,signal:controller.signal});
+  status.remove();
+ }catch{
+  if(!controller.signal.aborted)status.textContent="تعذّر تحميل محرر العقار. أعد تحميل الصفحة.";
+ }
+}
 function render(){
  if(active==="settings"){renderSettings();return;}
  const {start,end,runs,website,sources,syncFailed}=model;
  if(active==="properties"){
-  const panel=section("إدارة العقارات");
-  const frame=node("iframe",null,"report-detail-frame");
-  frame.title="إدارة العقارات";
-  const embed=new URLSearchParams({embed:"1"});
-  const current=new URLSearchParams(location.search);
-  for(const field of ["edit","delete"]){
-   const value=current.get(field);
-   if(value)embed.set(field,value);
-  }
-  frame.src="/ads-dashboard/properties/?"+embed;
-  panel.append(frame);
-  report.replaceChildren(panel);
+  void renderOwnerProperties();
   return;
  }
  if(isAdvancedWebsite()){
@@ -1374,6 +1399,7 @@ async function connect(){
  if(staffAccess===null)await refresh();
 }
 function clearProtectedView(message){
+ releaseOwnerEditor();
  staffAccess=null;
  ++generation;
  websiteRequest?.abort();websiteAutoRefresh=undefined;
@@ -1420,6 +1446,7 @@ function openReportLink(event){
  selectTab(tabFromUrl());
 }
 function selectTab(value){
+ if(value!=="properties")releaseOwnerEditor();
  if(staffAccess!==null){
   websiteRequest?.abort();websiteAutoRefresh=undefined;
   refreshRequest?.abort();++generation;model=null;
@@ -1457,6 +1484,7 @@ function selectTab(value){
  else if(model){setCampaignOptions();render();}
 }
 function navigate(value){
+ if(value!=="properties"&&ownerEditor?.actions?.hasChanges()&&!confirm("مغادرة محرر العقار؟ قد تُفقد التعديلات غير المحفوظة."))return;
  const url=new URL(location.href);
  url.searchParams.delete("detail");
  if(value==="all")url.searchParams.delete("tab");else url.searchParams.set("tab",value);
@@ -1466,7 +1494,14 @@ function navigate(value){
 tabs.forEach(tab=>tab.onclick=()=>navigate(tab.dataset.tab));
 sections.forEach(section=>section.onclick=()=>navigate(section.dataset.section==="reports"?lastProvider:section.dataset.section==="overview"?"all":"properties"));
 byId("settings-open").onclick=()=>navigate("settings");
-window.addEventListener("popstate",()=>selectTab(tabFromUrl()));
+window.addEventListener("popstate",()=>{
+ const tab=tabFromUrl();
+ if(tab!=="properties"&&ownerEditor?.actions?.hasChanges()&&!confirm("مغادرة محرر العقار؟ قد تُفقد التعديلات غير المحفوظة.")){
+  history.pushState(null,"",ownerEditor.url);
+  return;
+ }
+ selectTab(tab);
+});
 byId("preset").onchange=()=>{byId("custom").hidden=byId("preset").value!=="custom";};
 for(const key of ["start","end"])byId(key).oninput=event=>{event.target.value=latn(event.target.value);};
 byId("filters").onsubmit=event=>{

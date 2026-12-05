@@ -3,19 +3,8 @@ import {reserved as fixedSlugs} from "/cms01/render.mjs";
 import {MAX_MEDIA_BYTES,abandonMediaTransfer,sendMedia} from "./resumable.js";
 import {draftRecoveryIdentity,fingerprint,InvalidMediaCheckpoint,openMediaJournal,recoveryScope} from "./media-journal.js";
 
-if(window.parent!==window && new URLSearchParams(location.search).get("embed")==="1"){
- document.body.classList.add("review-embedded");
- const content=document.querySelector("main");
- document.querySelector("body > header")?.remove();
- content?.querySelector(":scope > h1")?.remove();
- content?.querySelector(".dashboard-bottom-nav")?.remove();
- if(content)new ResizeObserver(()=>{
-  const height=Math.ceil(content.getBoundingClientRect().height);
-  window.parent.postMessage({safwatPropertyEditorHeight:Math.max(240,height+16)},location.origin);
- }).observe(content);
-}
-
-const get = id => document.getElementById(id);
+export function mountPropertyEditor(root, sharedClient, {embedded = false, signal} = {}){
+const get = id => root.getElementById(id);
 const form = get("listing");
 const bucket = "safwat-property-media";
 const table = "safwat_property_listings";
@@ -31,7 +20,7 @@ const storage = {
   },
   removeItem(key) { sessionStorage.removeItem(key); localStorage.removeItem(key); }
 };
-const client = window.supabase.createClient(SAFWAT_CONFIG.url, SAFWAT_CONFIG.publishableKey, {auth:{storage}});
+const client = sharedClient ?? window.supabase.createClient(SAFWAT_CONFIG.url, SAFWAT_CONFIG.publishableKey, {auth:{storage}});
 const listings = new Map();
 const uploads = new WeakMap();
 const transfers = new WeakMap();
@@ -377,7 +366,7 @@ function renderListings() {
     remove.setAttribute("aria-label","حذف " + item.title);
     const preview = viewLink(item);
     preview.prepend(cmsIcon("eye"));
-    if (document.body.classList.contains("review-embedded")) {
+    if (embedded) {
       preview.addEventListener("click",event => {
         if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
@@ -925,7 +914,8 @@ function syncMapLink() {
 }
 form.elements.map_url.addEventListener("input",syncMapLink);
 form.addEventListener("input",event => { if (event.target.type !== "file") dirty = true; });
-window.addEventListener("beforeunload",event => { if (dirty || busy || pendingListingDeletes.size || hasPendingMedia()) { event.preventDefault(); event.returnValue = ""; } });
+const hasChanges = () => dirty || busy || pendingListingDeletes.size > 0 || hasPendingMedia();
+window.addEventListener("beforeunload",event => { if (hasChanges()) { event.preventDefault(); event.returnValue = ""; } },{signal});
 form.addEventListener("submit",event => { event.preventDefault(); void save(event.submitter?.value === "publish"); });
 get("hide").addEventListener("click",() => { if (current?.published && (!dirty || confirm("إخفاء العرض وتجاهل التعديلات غير المحفوظة؟"))) void save(false,true); });
 
@@ -975,14 +965,23 @@ async function checkOwnerRole() {
   if ((!error && data !== "OWNER_ADMIN") || error?.code === "PGRST301") endOwnerSession();
 }
 
-client.auth.onAuthStateChange((event,session) => {
+const {data:{subscription}}=client.auth.onAuthStateChange((event,session) => {
   if (event === "SIGNED_OUT" || (ownerAccount && session?.user?.id && session.user.id!==ownerAccount)) {
     endOwnerSession();
   }
 });
+function dispose() {
+  sessionEnded = true;
+  ownerSession.abort();
+  subscription.unsubscribe();
+  clearListingCovers();
+  clearPrivatePreviews();
+}
+signal?.addEventListener("abort",dispose,{once:true});
 if (SAFWAT_CONFIG.privateMediaPath) {
-  window.addEventListener("focus", () => void checkOwnerRole().catch(() => {}));
+  window.addEventListener("focus", () => void checkOwnerRole().catch(() => {}),{signal});
   const roleTimer = setInterval(() => void checkOwnerRole().catch(() => {}), 15000);
+  signal?.addEventListener("abort",()=>clearInterval(roleTimer),{once:true});
   window.addEventListener("pagehide", () => {
     clearInterval(roleTimer);
     clearListingCovers();
@@ -990,3 +989,6 @@ if (SAFWAT_CONFIG.privateMediaPath) {
   }, {once:true});
 }
 init().catch(() => show("تعذر التحقق من الجلسة."));
+return {hasChanges};
+}
+if(document.body.dataset.propertyEditor === "standalone") mountPropertyEditor(document);

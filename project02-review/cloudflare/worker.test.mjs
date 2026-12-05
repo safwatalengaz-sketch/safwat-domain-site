@@ -65,8 +65,11 @@ test("standalone property management returns to the shared administration shell"
  const directIndex=await dispatch("/ads-dashboard/properties/index.html?embed=1&edit=sample",valid,frame);
  assert.equal(directIndex.status,307);
  assert.equal(directIndex.headers.get("location"),"/ads-dashboard/?tab=properties&edit=sample");
- assert.equal((await dispatch("/ads-dashboard/properties/?embed=1",valid,frame)).status,200);
- assert.equal((await dispatch("/ads-dashboard/properties/?embed=1","",frame)).status,403);
+ assert.equal((await dispatch("/ads-dashboard/properties/?embed=1",valid,frame)).status,307);
+ const template=await dispatch("/ads-dashboard/properties/editor-template",valid);
+ assert.equal(template.status,200);
+ assert.match(template.headers.get("content-type"),/^text\/plain/);
+ assert.equal((await dispatch("/ads-dashboard/properties/editor-template","")).status,403);
 });
 test("legacy dashboard bookmarks keep reporting filters in the unified shell",async ()=>{
  const old=await dispatch("/ads-dashboard/?view=legacy&tab=snapchat", "");

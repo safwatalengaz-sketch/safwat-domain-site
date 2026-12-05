@@ -1,6 +1,6 @@
 @import url("/ads-dashboard/design-tokens.css");
 
-:root {
+:root, :host {
   color-scheme: dark;
   --control-fill: linear-gradient(175deg,#17425d 0%,#09283e 48%,#082136 100%);
   --glass-shadow: inset 0 1px 0 #b3d7f228, inset 0 7px 24px #6cbce81c, 0 7px 18px #0007;
@@ -13,8 +13,8 @@ body > header, body > main { width:min(96%,1440px); margin:auto }
 body > header { display:flex; align-items:center; gap:1rem; min-height:62px; border-bottom:1px solid var(--border); color:var(--gold-light); font-size:1.35rem }
 body > main { padding-block:.5rem 1rem }
 main h1 { margin:0 0 .7rem; font-size:clamp(1.36rem,3vw,2rem) }
-body.review-embedded { padding:0; background:transparent }
-body.review-embedded > main { width:auto; padding:1px 0 .75rem }
+:host { display:block; min-width:0; color:var(--text); font:400 1rem/1.45 Tajawal,system-ui,sans-serif }
+:host main { padding:1px 0 .75rem }
 h2,h3,p { margin:0 }
 h2,.editor-heading h2 { font-size:clamp(1.15rem,2.1vw,1.48rem); font-weight:700; line-height:1.2 }
 h3 { font-size:clamp(.98rem,1.53vw,1.3rem); line-height:1.25 }

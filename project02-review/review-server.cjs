@@ -42,6 +42,10 @@ const server=createServer(tls,async(req,res)=>{
   const local=new URL(req.url,origin),pathname=decodeURIComponent(local.pathname);
   if(!["GET","HEAD"].includes(req.method)||!pathname.startsWith("/")||pathname.includes("\\")||pathname.split("/").some(p=>p.startsWith(".")))return res.writeHead(400).end();
   if(pathname==="/__release.json")return res.writeHead(200,{"content-type":mime[".json"]}).end(JSON.stringify({release:manifest.release,environment:manifest.environment}));
+  if(pathname==="/ads-dashboard/properties/editor-template"){
+   const template=await readFile(resolve(root,"ads-dashboard/properties/index.html"));
+   return res.writeHead(200,{"content-type":"text/plain; charset=utf-8"}).end(req.method==="HEAD"?undefined:template);
+  }
   if(pathname==="/ads-dashboard/properties/private-media"){
    const request=new Request(local,{method:req.method,headers:req.headers});
    const response=await privateMedia(request,{url:staging,publishableKey});

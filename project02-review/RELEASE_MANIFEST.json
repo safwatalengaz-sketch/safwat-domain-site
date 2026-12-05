@@ -1,12 +1,12 @@
 {
-  "release": "26822db9b0c2e540d983d1aaaa1a7737092de7fe717e4597744b211c29f316d5",
-  "parent": "e1012c6234c40b7ebffbcef4fb320fc8d6746f7dcf9c53a28f346c079c730880",
+  "release": "9a7615f579f01a1b056f15979892dfe87e8d2a81136b3edd7a6befa2b43b92ba",
+  "parent": "26822db9b0c2e540d983d1aaaa1a7737092de7fe717e4597744b211c29f316d5",
   "environment": "supabase-staging",
   "files": [
     {
       "file": "dashboard/dashboard.js",
-      "bytes": 88945,
-      "sha256": "f37ca31ced251d131ef9053ae681515ad40948a4f4b2a348c29fa0265a09f4d5"
+      "bytes": 90371,
+      "sha256": "4ef9db0d3b3738714a91f1c1161dffe3f11dff59af74e131220c9419ecde458d"
     },
     {
       "file": "dashboard/format.js",
@@ -25,8 +25,8 @@
     },
     {
       "file": "dashboard/review.css",
-      "bytes": 16371,
-      "sha256": "d31f0cb81af6350f73e9392d043c1226ce0fe00d380850ef3a94e6650cbeb9a5"
+      "bytes": 16185,
+      "sha256": "1cfb8973edf2822ec6a93a0c85bdd6ef1fce5b6396b6bec0ca5fd7a551bcbb38"
     },
     {
       "file": "origin/account/account.js",
@@ -130,18 +130,18 @@
     },
     {
       "file": "origin/ads-dashboard/properties/admin.css",
-      "bytes": 14581,
-      "sha256": "13ae795c42afe1ff37905f905e890ef03259a4cd063bd12a75f61eaf81d92c93"
+      "bytes": 14605,
+      "sha256": "8f9b94e41f6475dc75fc935a961071313c281596e4a55c9c1737d7b91b4a5811"
     },
     {
       "file": "origin/ads-dashboard/properties/admin.js",
-      "bytes": 49683,
-      "sha256": "03f0e47c4db835b35710e08349383f7cd53d05f3f4fe58557ebe219aa0062bdf"
+      "bytes": 49654,
+      "sha256": "f3042a5b9a3c0f1b3540c3e7f7e5cd9a34fa0d086945c611f06757a190f36201"
     },
     {
       "file": "origin/ads-dashboard/properties/index.html",
-      "bytes": 16027,
-      "sha256": "cb6526a753090a15fcf10836ecc96d8207157c5e695c91bcb2ba4bf829502bf3"
+      "bytes": 16061,
+      "sha256": "107b24af79b6916932256ff5feb86a07a21093aa39e5decc789bb3870c948df7"
     },
     {
       "file": "origin/ads-dashboard/properties/media-journal.js",
@@ -975,8 +975,8 @@
     },
     {
       "file": "review-server.cjs",
-      "bytes": 7062,
-      "sha256": "600a2f70d08a689d2eaced834356f30e2402763b3bb2801c5d1360b3d4ee97aa"
+      "bytes": 7334,
+      "sha256": "a251b8c3914bbde56991b3805fdb31616fd65f2224556041f166f9ec3f424fc2"
     }
   ]
 }
