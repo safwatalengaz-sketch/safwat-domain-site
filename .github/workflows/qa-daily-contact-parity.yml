@@ -1,0 +1,18 @@
+name: QA dashboard daily contact parity
+on:
+  push:
+    branches: ['qa/tiktok-daily-landing-display-20261204']
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test scripts/test_daily_contact_parity.cjs

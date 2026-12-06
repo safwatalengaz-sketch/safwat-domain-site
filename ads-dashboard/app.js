@@ -240,9 +240,10 @@ async function selectTab(tab) {
     if (generation === version) el("report-read").textContent = "";
     return;
   }
-  const current = role === "OWNER_ADMIN" ? renderCurrentReport(tab, version, filters) : null;
+  const contactRead = role === "OWNER_ADMIN" ? readContactHistory(tab,filters).catch(()=>({error:true})) : null;
+  const current = role === "OWNER_ADMIN" ? renderCurrentReport(tab, version, filters, contactRead) : null;
   const reads = role === "OWNER_ADMIN" ? [
-    refreshPlatformSite(filters),renderContactHistory(tab,version,filters),
+    refreshPlatformSite(filters),renderContactHistory(tab,version,filters,contactRead),
     ...(tab === "tiktok" || tab === "snapchat" ? [renderPixelReceipts(tab,version)] : [])
   ] : [];
   stopRealtime();
@@ -340,7 +341,49 @@ function normalizeVisualReport(platform, run, records) {
   return {reportCurrency:currency,periods:{[platform]:periods},unifiedFilters:true,daily:{[platform]:daily(rows)},campaigns};
 }
 
-async function renderContactHistory(source, version, filters) {
+async function readContactHistory(source, filters) {
+  const [start,end] = reportDays(filters.mode === "all" ? {mode:"range",start:riyadhDay.format(new Date(Date.now()-366*86400000)),end:riyadhDay.format(new Date())} : filters);
+  const days = (Date.parse(end)-Date.parse(start))/86400000;
+  const result = days <= 366 ? await client.rpc("safwat_v2_contact_history",{
+    source_name:source,start_day:start,end_day:end,selected_campaign:filters.campaign
+  }) : null;
+  return result;
+}
+function dailyContactKey(source, account, day, campaign) {
+  return [source,account,day,campaign].every(v=>typeof v==="string" && v.length>0)
+    ? JSON.stringify([source,account,day,campaign]) : null;
+}
+function indexDailyContacts(source, rows) {
+  const index = new Map();
+  for (const row of Array.isArray(rows) ? rows : []) {
+    if (!row || row.source !== source) continue;
+    const key = dailyContactKey(row.source,row.account_id,row.day,row.campaign_id);
+    if (key) index.set(key,index.has(key)?null:row);
+  }
+  return index;
+}
+function dailyAttributedMetrics(source, entry, index) {
+  const payload = entry.payload ?? {};
+  const key = dailyContactKey(source,payload.account_id,entry.day,entry.campaign_id);
+  const contact = key ? index.get(key) : null;
+  const valid = value=>Number.isFinite(value) && value>=0;
+  return [
+    ["مشاهدات الهبوط المنسوبة للإعلان","platform_landing_page_views"],
+    ["واتساب منسوب للإعلان","platform_whatsapp_conversions"],
+    ["هاتف منسوب للإعلان","platform_phone_conversions"]
+  ].map(([label,field])=>{
+    if (valid(contact?.[field])) {
+      const mode = contact.import_mode==="AUTOMATIC" ? "تلقائي" :
+        contact.import_mode==="MANUAL_IMPORT" ? "يدوي" : "طريقة غير مؤكدة";
+      return [label+" · سجل التحويلات ("+mode+")",contact[field]];
+    }
+    if (valid(payload[field])) return [label+" · تقرير الحملة",payload[field]];
+    if (source==="tiktok" && field==="platform_landing_page_views" && valid(payload.landing_page_views))
+      return ["مشاهدات الهبوط · تقرير TikTok",payload.landing_page_views];
+    return [label,null];
+  });
+}
+async function renderContactHistory(source, version, filters, contactRead) {
   const panel = el("contact-history");
   const heading = document.createElement("h2");
   heading.textContent = "تحويلات منسوبة للإعلانات";
@@ -350,11 +393,7 @@ async function renderContactHistory(source, version, filters) {
   status.textContent = "جارٍ التحميل…";
   panel.replaceChildren(heading,cards,status);
   panel.hidden = false;
-  const [start,end] = reportDays(filters.mode === "all" ? {mode:"range",start:riyadhDay.format(new Date(Date.now()-366*86400000)),end:riyadhDay.format(new Date())} : filters);
-  const days = (Date.parse(end)-Date.parse(start))/86400000;
-  const result = days <= 366 ? await client.rpc("safwat_v2_contact_history",{
-    source_name:source,start_day:start,end_day:end,selected_campaign:filters.campaign
-  }) : null;
+  const result = await contactRead;
   if (generation !== version || activeTab !== source) return;
   const rows = result?.error ? null : result?.data;
   const attribution = {};
@@ -419,7 +458,7 @@ async function renderPixelReceipts(source, version) {
       icon:metricIcons[icons[row.event_name] || "website_page_view"]}))
   }));
 }
-async function renderCurrentReport(tab, version, filters) {
+async function renderCurrentReport(tab, version, filters, contactRead) {
   const runs = await client.rpc("safwat_v2_sync_status");
   if (generation !== version || activeTab !== tab || !Array.isArray(runs.data)) return;
   const matching = runs.data.filter(run => run.source === tab);
@@ -449,6 +488,9 @@ async function renderCurrentReport(tab, version, filters) {
   const coverage = {coverage_from:result.data[0].day, coverage_through:result.data.at(-1).day};
   const reportModel = normalizeVisualReport(tab, coverage, result.data);
   if (!reportModel) { el("source").textContent = "بيانات التقرير غير متجانسة ⸱ الأرشيف التاريخي أدناه"; return; }
+  const contactResult = await contactRead;
+  if (generation !== version || activeTab !== tab) return;
+  const contactIndex = indexDailyContacts(tab, contactResult?.error ? null : contactResult?.data);
   const panel = el("current-report");
   const details = document.createElement("details");
   const summary = document.createElement("summary");
@@ -472,11 +514,7 @@ async function renderCurrentReport(tab, version, filters) {
       const stats = document.createElement("dl");
       const metrics = [["الإنفاق", payload.spend], ["الظهور", payload.impressions],
         ["النقرات", payload.clicks], ["السحب لأعلى", payload.swipe_ups], ["التحويلات", payload.conversions]];
-      const attributed = [
-        ["مشاهدات الهبوط المنسوبة للإعلان", payload.platform_landing_page_views],
-        ["واتساب منسوب للإعلان", payload.platform_whatsapp_conversions],
-        ["هاتف منسوب للإعلان", payload.platform_phone_conversions],
-      ];
+      const attributed = dailyAttributedMetrics(tab, entry, contactIndex);
       for (const [name, value] of [...metrics, ...attributed]) {
         if (value == null && metrics.some(([label]) => label === name)) continue;
         const label = document.createElement("dt");
