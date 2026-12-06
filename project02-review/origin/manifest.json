@@ -1,16 +1,40 @@
 {
-  "name": "صفوة الإنجاز العقارية",
+  "id": "/",
+  "name": "صفوة الإنجاز",
   "short_name": "صفوة الإنجاز",
-  "start_url": ".",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#F6F7F9",
+  "background_color": "#102B3F",
   "theme_color": "#102B3F",
-  "description": "تطبيق صفوة الإنجاز للخدمات العقارية في المدينة المنورة.",
+  "description": "صفوة الإنجاز للخدمات العقارية في المدينة المنورة.",
   "lang": "ar",
   "dir": "rtl",
-  "orientation": "portrait-primary",
   "prefer_related_applications": false,
   "icons": [
-    { "src": "safwat-logo.jpeg", "sizes": "any", "type": "image/jpeg" }
+    {
+      "src": "/brand/pwa-61/apple-touch.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/brand/pwa-61/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/brand/pwa-61/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/brand/pwa-61/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

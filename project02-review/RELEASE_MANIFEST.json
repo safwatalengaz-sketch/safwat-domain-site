@@ -1,6 +1,6 @@
 {
-  "release": "49af161b790f702372f396bbdf97861e02e3adc34d116cf97fc9357cf909cbc4",
-  "parent": "5a888fc4581680f90bd62d5088264cc511699fb76f3b7769826a18c3125bf4c5",
+  "release": "c16198ad9f01e246a5c16ca74fecf99ed07e0f24efc22f64b2ab4e9c9f21811a",
+  "parent": "49af161b790f702372f396bbdf97861e02e3adc34d116cf97fc9357cf909cbc4",
   "environment": "supabase-staging",
   "files": [
     {
@@ -174,6 +174,36 @@
       "sha256": "426f4134110eb89ce79bff0518866abfd3ea26ebffe2a1ce33b5c9dc1aac6ab2"
     },
     {
+      "file": "origin/brand/pwa-61/apple-touch.png",
+      "bytes": 19477,
+      "sha256": "13cc12bf768aa1849dd1accec3fd81e8f69d9ecaafa23f4db91e2db2b22bac01"
+    },
+    {
+      "file": "origin/brand/pwa-61/favicon.png",
+      "bytes": 2446,
+      "sha256": "908363c9915f2b531baddeaae902e14bfa992eac8eb75243591935da66f4a441"
+    },
+    {
+      "file": "origin/brand/pwa-61/icon-192.png",
+      "bytes": 21586,
+      "sha256": "3524059213fb9198d91249b900ea254f344b5b516f65163ef3014fdedda0439c"
+    },
+    {
+      "file": "origin/brand/pwa-61/icon-512.png",
+      "bytes": 151732,
+      "sha256": "7e6c337ca45bd715240736effd5723b9e5d4c78b231fb6720e7965fc1f38caeb"
+    },
+    {
+      "file": "origin/brand/pwa-61/maskable-512.png",
+      "bytes": 57070,
+      "sha256": "dd5b12ea25eba9b09eb4ea3786acf9cf5d8abdc8592782090de5218189c25db6"
+    },
+    {
+      "file": "origin/brand/pwa-61/share.png",
+      "bytes": 199070,
+      "sha256": "d23c97216c2b8500f9ceb6ed82d79fef3c302554eb635f94a223d72e20499c2f"
+    },
+    {
       "file": "origin/cms01-bootstrap.js",
       "bytes": 14115,
       "sha256": "ad4dc4059ab48dc5cd8a4a7357bc80e0d098e9a1bc759d253a068e600717e342"
@@ -190,8 +220,8 @@
     },
     {
       "file": "origin/cms01/render.mjs",
-      "bytes": 5344,
-      "sha256": "dca5848b13a7237d0da3811979b3a91f625e9d2bbdeea23b85cc328874f2f1c9"
+      "bytes": 5733,
+      "sha256": "d75d911921ca26c058a91773339092edf3a61f899cd4021f8084267bc28f89fc"
     },
     {
       "file": "origin/cms011/edge-router.mjs",
@@ -910,13 +940,13 @@
     },
     {
       "file": "origin/index.html",
-      "bytes": 2201,
-      "sha256": "3426ecc92b1fa47884c2db41fd2f6e2303155b7b76409fe8ae812b2a2a39c9b8"
+      "bytes": 4686,
+      "sha256": "16286d332753ceaa770559a7e4ecaea2cf3a031c8f0d9182e81616b2f71ac145"
     },
     {
       "file": "origin/manifest.json",
-      "bytes": 546,
-      "sha256": "6f424ad8ac9fa6111bc0e11ef84f831e0a63dab5320fcaf640402b90378dda75"
+      "bytes": 962,
+      "sha256": "f10e3015ade41e0c8fa04621186ef612bc9443662cc34e6d48e3b25ffd0f763d"
     },
     {
       "file": "origin/marketing-config.js",
@@ -957,6 +987,16 @@
       "file": "origin/properties/mb-254/index.html",
       "bytes": 2475,
       "sha256": "c89bd06a004252e27c80f4072baa94505e6d054bea85ea58a2dfed9619049f56"
+    },
+    {
+      "file": "origin/pwa-install.js",
+      "bytes": 1840,
+      "sha256": "eca40dc8fcb4e259daf9ac347b914c3713d20547e32a9d5f5abc48dc92b4c17d"
+    },
+    {
+      "file": "origin/pwa-worker.js",
+      "bytes": 1550,
+      "sha256": "b003993456b60a4f7582efaac01a1602aed94ae9afef2f741241c37b37d8cf4f"
     },
     {
       "file": "origin/safwat-logo.jpeg",

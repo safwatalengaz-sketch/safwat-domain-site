@@ -6,30 +6,55 @@
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#102B3F">
-  <meta name="description" content="تطبيق صفوة الإنجاز العقارية — استعرض العقار والصور ومقاطع الفيديو وتواصل معنا مباشرة.">
-  <meta property="og:title" content="صفوة الإنجاز العقارية">
-  <meta property="og:description" content="عقارات مميزة في المدينة المنورة. شاهد الصور والفيديو وتواصل مباشرة.">
-  <meta property="og:image" content="safwat-share.png">
+  <meta name="description" content="صفوة الإنجاز للخدمات العقارية في المدينة المنورة. استعرض العقارات المتاحة وصورها وفيديوهاتها وتواصل معنا.">
+  <link rel="canonical" href="https://safwatalengaz.com/">
+  <meta property="og:url" content="https://safwatalengaz.com/">
+  <meta property="og:title" content="صفوة الإنجاز">
+  <meta property="og:description" content="صفوة الإنجاز للخدمات العقارية في المدينة المنورة. استعرض العقارات المتاحة وصورها وفيديوهاتها وتواصل معنا.">
+  <meta property="og:site_name" content="صفوة الإنجاز">
+  <meta property="og:locale" content="ar_SA">
+  <meta property="og:image" content="https://safwatalengaz.com/brand/pwa-61/share.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="شعار صفوة الإنجاز">
   <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="صفوة الإنجاز">
+  <meta name="twitter:description" content="صفوة الإنجاز للخدمات العقارية في المدينة المنورة. استعرض العقارات المتاحة وصورها وفيديوهاتها وتواصل معنا.">
+  <meta name="twitter:image" content="https://safwatalengaz.com/brand/pwa-61/share.png">
+  <meta name="twitter:image:alt" content="شعار صفوة الإنجاز">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="صفوة الإنجاز">
-  <link rel="apple-touch-icon" href="safwat-logo.jpeg">
-  <link rel="icon" type="image/jpeg" href="safwat-logo.jpeg">
+  <link rel="apple-touch-icon" sizes="180x180" href="https://safwatalengaz.com/brand/pwa-61/apple-touch.png">
+  <link rel="icon" type="image/png" sizes="48x48" href="https://safwatalengaz.com/brand/pwa-61/favicon.png">
   <title>صفوة الإنجاز العقارية</title>
-  <link rel="manifest" href="manifest.json">
+  <link rel="manifest" href="/manifest.json">
   <style>
     /* Flutter platform-view offsets start at the left edge. Dart sets the UI's RTL direction. */
     flutter-view { direction: ltr; }
     video { width: 100% !important; height: 100% !important; object-fit: contain !important; background: #0b1118; }
     .contact-admin-link { position:fixed; z-index:10000; inset-inline-start:12px; bottom:calc(80px + env(safe-area-inset-bottom)); display:grid; place-items:center; min-height:44px; padding:0 14px; border:1px solid #e8ca82; border-radius:10px; background:#102b3f; color:#ffe0a1; font:700 14px system-ui,sans-serif; text-decoration:none; }
+
+    #install-safwat[hidden] { display:none; }
+    #install-safwat { position:fixed; z-index:10000; inset-block-start:calc(64px + env(safe-area-inset-top)); inset-inline-end:12px; min-height:44px; padding:5px 12px; color:#ffe0a1; background:#102b3f; border:1px solid #b99556; border-radius:10px; font:700 14px system-ui,sans-serif; }
+    #install-safwat-help { z-index:10001; max-width:min(360px, calc(100% - 32px)); padding:20px; border:1px solid #b99556; border-radius:14px; color:#fff; background:#102b3f; font:16px/1.6 system-ui,sans-serif; }
+    #install-safwat-help::backdrop { background:#061422a0; }
   </style>
 </head>
 <body>
+  <button type="button" id="install-safwat" hidden>تثبيت الموقع</button>
+  <dialog id="install-safwat-help" aria-labelledby="install-safwat-title">
+    <h2 id="install-safwat-title">إضافة صفوة الإنجاز إلى الشاشة الرئيسية</h2>
+    <ol><li>في Safari، افتح قائمة المشاركة.</li><li>اختر «إضافة إلى الشاشة الرئيسية».</li><li>فعّل «فتح كتطبيق ويب» إذا ظهر، ثم اضغط «إضافة».</li></ol>
+    <form method="dialog"><button>إغلاق</button></form>
+  </dialog>
   <script src="marketing-config.js"></script>
   <script src="marketing.js"></script>
   <script src="/cms01-bootstrap.js" async></script>
   <script src="/admin-contact-navigation.js" defer></script>
+  <script src="/pwa-install.js" defer></script>
 </body>
 </html>

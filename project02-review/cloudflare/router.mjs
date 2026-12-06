@@ -6,6 +6,8 @@ const privateMediaPath="/ads-dashboard/properties/private-media";
 const front=new Set(["dashboard.js","review.css","format.js","pagination.js"]);
 const spa=new Set(["/","/works","/apartments","/buildings","/properties","/tours","/about","/contact","/privacy"]);
 const frozen=new Set(["/properties/listings","/properties/mb-254","/properties/mb-246","/properties/king-fahd-building","/villas/ranouna-200"]);
+const brandFiles=new Set(["apple-touch","icon-192","icon-512","maskable-512","favicon","share"].map(name=>"/brand/pwa-61/"+name+".png"));
+const officialOrigin="https://safwatalengaz.com";
 const apiJs="text/javascript; charset=utf-8";
 export function createRouter({manifest, supabaseUrl, siteOrigin, publishableKey, guard, production=false}){
 const candidateHeaders={
@@ -51,8 +53,10 @@ return {
   if(!["GET","HEAD"].includes(request.method))return deny(405);
   const key=publishableKey(env);
   if(!key||!env.ASSETS)return deny(503);
-  function served(response){
-   return protectedResponse(response,head,/^\/(?:ads-dashboard|account)(?:\/|$)/.test(url.pathname));
+  function served(response,publicBrand=false){
+   const result=protectedResponse(response,head,/^\/(?:ads-dashboard|account)(?:\/|$)/.test(url.pathname));
+   if(production&&publicBrand&&result.status===200)result.headers.set("cache-control","public, max-age=31536000, immutable");
+   return result;
   }
   function asset(path,method=request.method,range=request.headers.get("range")){
    const target=new URL("/"+path,url.origin);
@@ -94,7 +98,18 @@ return {
    let target=spa.has(pathname.replace(/\/$/,"")||"/")?"index.html":pathname.slice(1)+(pathname.endsWith("/")?"index.html":"");
    if(front.has(short)||pathname==="/ads-dashboard/")target="_safwat/dashboard/"+(front.has(short)?short:"index.html");
    if(pathname.startsWith("/assets/"))target="cms012-flutter"+pathname;
-   return served(await asset(target));
+   const response=await asset(target);
+   if(target==="index.html"&&response.ok&&!head){
+    const canonical=officialOrigin+(pathname.replace(/\/$/,"")||"/");
+    const html=(await response.text()).replace(
+      /(<link rel="canonical" href="|<meta property="og:url" content=")https:\/\/safwatalengaz\.com\//g,
+      (_,prefix)=>prefix+canonical
+    );
+    return served(new Response(html,{headers:{"content-type":"text/html; charset=utf-8"}}));
+   }
+   if(pathname==="/manifest.json"&&response.ok)return served(new Response(response.body,{headers:{"content-type":"application/manifest+json; charset=utf-8"}}));
+   if(pathname==="/pwa-worker.js"&&response.ok)return served(new Response(response.body,{headers:{"content-type":apiJs}}));
+   return served(response,brandFiles.has(pathname)&&!url.search&&response.headers.get("content-type")==="image/png");
   }catch{return deny(503);}
  },
 };
