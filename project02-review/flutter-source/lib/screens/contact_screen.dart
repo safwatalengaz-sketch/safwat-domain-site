@@ -106,7 +106,7 @@ class ContactScreen extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             _ContactTile(
-              icon: const FaIcon(FontAwesomeIcons.whatsapp),
+              icon: const WhatsAppMark(size: 24),
               color: const Color(0xFF25D366),
               title: 'واتساب',
               subtitle: 'راسل صفوة الإنجاز',
@@ -139,49 +139,18 @@ class ContactScreen extends StatelessWidget {
               ),
             ],
             const SizedBox(height: 22),
-            const SectionTitle('تابعونا'),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: _SocialSquare(
-                    icon: const FaIcon(
-                      FontAwesomeIcons.snapchat,
-                      color: Colors.black,
-                      size: 24,
-                    ),
-                    color: const Color(0xFFFFFC00),
-                    foreground: Colors.black,
-                    label: 'سناب شات',
-                    onTap: () => _launch(
-                      context,
-                      CompanyConfig.current.url(
-                        'snapchat',
-                        PropertyData.snapchat,
-                      )!,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _SocialSquare(
-                    icon: const FaIcon(
-                      FontAwesomeIcons.tiktok,
-                      color: Colors.white,
-                      size: 24,
-                    ),
-                    color: Colors.black,
-                    foreground: Colors.white,
-                    label: 'تيك توك',
-                    onTap: () => _launch(
-                      context,
-                      CompanyConfig.current.url('tiktok', PropertyData.tiktok)!,
-                    ),
-                  ),
-                ),
-              ],
-            ),
+            if (CompanyConfig.current.socialKeys.any(
+              (key) => CompanyConfig.current.socialUrl(key) != null,
+            ))
+              const SectionTitle('تابعونا'),
             for (final (key, label, icon, color) in [
+              (
+                'snapchat',
+                'Snapchat',
+                FontAwesomeIcons.snapchat,
+                const Color(0xFFFFFC00),
+              ),
+              ('tiktok', 'TikTok', FontAwesomeIcons.tiktok, Colors.black),
               (
                 'instagram',
                 'إنستغرام',
@@ -202,7 +171,7 @@ class ContactScreen extends StatelessWidget {
               ),
               ('x', 'إكس', FontAwesomeIcons.xTwitter, Colors.black),
             ])
-              if (CompanyConfig.current.url(key) case final Uri uri) ...[
+              if (CompanyConfig.current.socialUrl(key) case final Uri uri) ...[
                 const SizedBox(height: 10),
                 _ContactTile(
                   icon: FaIcon(icon),
@@ -368,47 +337,14 @@ class _ContactTile extends StatelessWidget {
   );
 }
 
-class _SocialSquare extends StatelessWidget {
-  const _SocialSquare({
-    required this.icon,
-    required this.color,
-    required this.foreground,
-    required this.label,
-    required this.onTap,
-  });
-  final Widget icon;
-  final Color color;
-  final Color foreground;
-  final String label;
-  final VoidCallback onTap;
+class WhatsAppMark extends StatelessWidget {
+  const WhatsAppMark({super.key, required this.size});
+  final double size;
   @override
-  Widget build(BuildContext context) => AppCard(
-    onTap: onTap,
-    padding: const EdgeInsets.symmetric(vertical: 17, horizontal: 12),
-    child: Column(
-      children: [
-        Container(
-          width: 48,
-          height: 48,
-          decoration: BoxDecoration(
-            color: color,
-            shape: BoxShape.circle,
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x12102B3F),
-                blurRadius: 10,
-                offset: Offset(0, 3),
-              ),
-            ],
-          ),
-          child: Center(child: icon),
-        ),
-        const SizedBox(height: 9),
-        Text(
-          label,
-          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12),
-        ),
-      ],
-    ),
+  Widget build(BuildContext context) => Image.asset(
+    'assets/logo/whatsapp.png',
+    width: size,
+    height: size,
+    excludeFromSemantics: true,
   );
 }

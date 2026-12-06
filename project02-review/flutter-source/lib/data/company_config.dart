@@ -45,6 +45,27 @@ class CompanyConfig {
         : null;
   }
 
+  static const _socialHosts = {
+    'snapchat': ['snapchat.com'],
+    'tiktok': ['tiktok.com'],
+    'instagram': ['instagram.com'],
+    'facebook': ['facebook.com', 'fb.com', 'fb.me'],
+    'youtube': ['youtube.com', 'youtu.be'],
+    'x': ['x.com', 'twitter.com'],
+  };
+
+  Iterable<String> get socialKeys => _socialHosts.keys;
+  Uri? socialUrl(String key) {
+    final candidate = url(key);
+    final domains = _socialHosts[key];
+    if (candidate == null || domains == null || candidate.port != 443)
+      return null;
+    final host = candidate.host.toLowerCase();
+    return domains.any((domain) => host == domain || host.endsWith('.$domain'))
+        ? candidate
+        : null;
+  }
+
   static Future<void> load() async {
     try {
       final response = await fetchCmsFeed(Uri(path: '/company-settings.json'))

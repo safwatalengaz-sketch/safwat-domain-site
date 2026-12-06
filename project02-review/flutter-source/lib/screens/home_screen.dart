@@ -55,7 +55,7 @@ class HomeScreen extends StatelessWidget {
                   const AziziyahHouseCard(),
                   const RanounaVillaCard(),
                   const KingFahdBuildingCard(),
-                  const SalamOfferCard(showContact: true),
+                  const SalamOfferCard(),
                 ],
               ),
               const SizedBox(height: 12),

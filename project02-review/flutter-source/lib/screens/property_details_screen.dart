@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:video_player/video_player.dart';
@@ -13,7 +12,6 @@ import '../data/ranouna_villa.dart';
 import '../data/salam_offer.dart';
 import '../widgets/common.dart';
 import 'app_shell.dart';
-import 'contact_screen.dart';
 import 'privacy_screen.dart';
 import 'works_screen.dart';
 
@@ -84,52 +82,7 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
     return Scaffold(
       bottomNavigationBar: Column(
         mainAxisSize: MainAxisSize.min,
-        children: [
-          if (!widget.preview)
-            SafeArea(
-              top: false,
-              bottom: wide,
-              minimum: const EdgeInsets.fromLTRB(12, 4, 12, 4),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  IconButton.filled(
-                    tooltip: 'تواصل عبر واتساب',
-                    style: IconButton.styleFrom(
-                      backgroundColor: const Color(0xFF087648),
-                      foregroundColor: Colors.white,
-                    ),
-                    onPressed: () => ContactScreen.whatsapp(
-                      context,
-                      message:
-                          widget.cms?.inquiry ??
-                          (widget.isRanounaVilla
-                              ? RanounaVilla.inquiry
-                              : widget.isAziziyahHouse
-                              ? AziziyahHouse.inquiry
-                              : widget.isBuilding
-                              ? PropertyData.buildingInquiry
-                              : widget.isSalamOffer
-                              ? 'السلام عليكم، أود الاستفسار عن العرض ${SalamOffer.reference}.'
-                              : null),
-                    ),
-                    icon: const FaIcon(FontAwesomeIcons.whatsapp, size: 24),
-                  ),
-                  const SizedBox(width: 8),
-                  IconButton.filled(
-                    tooltip: 'اتصل بنا',
-                    style: IconButton.styleFrom(
-                      backgroundColor: AppColors.navy,
-                      foregroundColor: Colors.white,
-                    ),
-                    onPressed: () => ContactScreen.call(context),
-                    icon: const Icon(Icons.call_rounded),
-                  ),
-                ],
-              ),
-            ),
-          if (!wide) SafwatFloatingNav(index: 1, onSelect: select),
-        ],
+        children: [if (!wide) SafwatFloatingNav(index: 1, onSelect: select)],
       ),
       appBar: AppBar(
         title: const Text(
@@ -482,36 +435,6 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
           ),
         ],
       ],
-      const SizedBox(height: 18),
-      Row(
-        children: [
-          Expanded(
-            child: AppActionButton(
-              label: 'اتصال',
-              icon: Icons.call_rounded,
-              onPressed: () => ContactScreen.call(context),
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: AppActionButton(
-              label: 'احجز موعد المعاينة',
-              icon: Icons.chat_bubble_outline_rounded,
-              onPressed: () => ContactScreen.whatsapp(
-                context,
-                message: widget.isRanounaVilla
-                    ? RanounaVilla.inquiry
-                    : widget.isSalamOffer
-                    ? 'السلام عليكم، أود الاستفسار عن العرض ${SalamOffer.reference}.'
-                    : widget.isBuilding
-                    ? PropertyData.buildingInquiry
-                    : null,
-              ),
-              gold: true,
-            ),
-          ),
-        ],
-      ),
       if (widget.isSalamOffer || widget.isRanounaVilla) ...[
         const SizedBox(height: 16),
         Text(
@@ -722,31 +645,6 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
             ? () => launchUrl(Uri.parse(p.text('map_url')))
             : null,
       ),
-      if (!widget.preview)
-        Row(
-          children: [
-            Expanded(
-              child: FilledButton(
-                onPressed: () => ContactScreen.call(
-                  context,
-                  number: p.details['phone']?.toString(),
-                ),
-                child: const Text('اتصال'),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: FilledButton(
-                onPressed: () => ContactScreen.whatsapp(
-                  context,
-                  message: p.text('inquiry'),
-                  number: p.details['whatsapp']?.toString(),
-                ),
-                child: const Text('واتساب'),
-              ),
-            ),
-          ],
-        ),
       if (!widget.preview) const PrivacyLink(),
     ],
   );

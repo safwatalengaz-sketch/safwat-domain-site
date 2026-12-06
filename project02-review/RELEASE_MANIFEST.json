@@ -1,12 +1,12 @@
 {
-  "release": "c16198ad9f01e246a5c16ca74fecf99ed07e0f24efc22f64b2ab4e9c9f21811a",
-  "parent": "49af161b790f702372f396bbdf97861e02e3adc34d116cf97fc9357cf909cbc4",
+  "release": "12a862bab543b932f0cbf53a3fb3619476901bf0caca91c1f1f7c3ae87360836",
+  "parent": "c16198ad9f01e246a5c16ca74fecf99ed07e0f24efc22f64b2ab4e9c9f21811a",
   "environment": "supabase-staging",
   "files": [
     {
       "file": "dashboard/dashboard.js",
-      "bytes": 92248,
-      "sha256": "b5b8791d2d5e38df0ab64d5ce96d1bea4c5f8dce497f88e7665165af1a9b9b3a"
+      "bytes": 93011,
+      "sha256": "417ba9afb8d4e16d7942b17917139805490a4a5110d4eccde4e6b6ffee143791"
     },
     {
       "file": "dashboard/format.js",
@@ -204,6 +204,16 @@
       "sha256": "d23c97216c2b8500f9ceb6ed82d79fef3c302554eb635f94a223d72e20499c2f"
     },
     {
+      "file": "origin/brand/whatsapp.png",
+      "bytes": 4835,
+      "sha256": "25e759ecd312b3fc3d6c437ee0522096f923b5473c27ece891cb5d806c4cefbb"
+    },
+    {
+      "file": "origin/brand/whatsapp.svg",
+      "bytes": 1133,
+      "sha256": "1ab6db0cc2eb55d911f151b0aa339c55b6b225efcceddb8ff2050cab1410e347"
+    },
+    {
       "file": "origin/cms01-bootstrap.js",
       "bytes": 14115,
       "sha256": "ad4dc4059ab48dc5cd8a4a7357bc80e0d098e9a1bc759d253a068e600717e342"
@@ -230,13 +240,13 @@
     },
     {
       "file": "origin/cms012-flutter/assets/AssetManifest.bin",
-      "bytes": 11166,
-      "sha256": "dee4e684baf925504876d6399c40dfb5fa71e3a2ccb5cab7c97118e8a7afa898"
+      "bytes": 11229,
+      "sha256": "deb1842fcf6df51b29a818aeb0f66d30ba308a6087cb817ee9d3ba505e8fb068"
     },
     {
       "file": "origin/cms012-flutter/assets/AssetManifest.bin.json",
-      "bytes": 14890,
-      "sha256": "eb1a10d41974f7efe1d99df6e8ad9daec72e205343e72ea416ea2dc125a07b03"
+      "bytes": 14974,
+      "sha256": "2b45d7e36a96cb02185a376668bf788487d23f23efdabd556d9c4a3e0a4067a7"
     },
     {
       "file": "origin/cms012-flutter/assets/FontManifest.json",
@@ -759,6 +769,11 @@
       "sha256": "66082a52f62cb3fd6f2f4e11bc4074f447640f67da5ebfd961c3393584312a24"
     },
     {
+      "file": "origin/cms012-flutter/assets/assets/logo/whatsapp.png",
+      "bytes": 4835,
+      "sha256": "25e759ecd312b3fc3d6c437ee0522096f923b5473c27ece891cb5d806c4cefbb"
+    },
+    {
       "file": "origin/cms012-flutter/assets/assets/videos/mb-246-tour.mp4",
       "bytes": 11020039,
       "sha256": "a98bad804e223d8c69d8a719252a7ed68863b2e1795a643103c9ae7dc9d51386"
@@ -790,8 +805,8 @@
     },
     {
       "file": "origin/cms012-flutter/assets/fonts/MaterialIcons-Regular.otf",
-      "bytes": 7076,
-      "sha256": "4832bd7615cc0c5e81d44493c8b42c20bbf7cb18498a072ab8fdce794d7d6402"
+      "bytes": 6916,
+      "sha256": "340e82a0f7455eeef4a40ba8a7120e0318908291399703edaddfff3db7a7f479"
     },
     {
       "file": "origin/cms012-flutter/assets/fonts/fallback/Roboto-Regular.ttf",
@@ -810,8 +825,8 @@
     },
     {
       "file": "origin/cms012-flutter/assets/packages/font_awesome_flutter/lib/fonts/Font-Awesome-7-Brands-Regular-400.otf",
-      "bytes": 3156,
-      "sha256": "ac03a7a2d6b1d47ffd47b378681876511ec56130c9cfd9c3f771ff9605becb84"
+      "bytes": 2880,
+      "sha256": "26e4d8c4001f4fb5e7cb2a24e49efc079185923f104d836494b3e96ed2ccdee6"
     },
     {
       "file": "origin/cms012-flutter/assets/packages/font_awesome_flutter/lib/fonts/Font-Awesome-7-Free-Regular-400.otf",
@@ -930,8 +945,8 @@
     },
     {
       "file": "origin/cms012-flutter/main.dart.js",
-      "bytes": 3086904,
-      "sha256": "cc69ce7db2e2cf27da1bb7c839543cbec9765b65484a036b5ecd7552b667345c"
+      "bytes": 3082418,
+      "sha256": "e84ea1abe68dacf51ac2577c41ffc3adc5fb945a852b429a5179e4f689b92382"
     },
     {
       "file": "origin/favicon.png",
@@ -965,18 +980,18 @@
     },
     {
       "file": "origin/properties/listings/index.html",
-      "bytes": 2398,
-      "sha256": "effd7d30023454788254a4a6cf6b17f095b3d7bc60c3c792d3343152359c102c"
+      "bytes": 2353,
+      "sha256": "7cd21f1d83a2ea52d35e9bcf13b8afc29b3761128bd34db6ced7c52eb02daace"
     },
     {
       "file": "origin/properties/listings/listings.css",
-      "bytes": 4378,
-      "sha256": "11deaa8fa80f77d1f3359cf8357ab56e094f8f38c89b37f9ecff803028ee6911"
+      "bytes": 5290,
+      "sha256": "342c378263c5c21d15faf35ad758bde997be0c29fcc844882365b5f272566b29"
     },
     {
       "file": "origin/properties/listings/public.js",
-      "bytes": 10037,
-      "sha256": "b1af2bdc84796d5cefdb772a5c25538053f7184ed472eb8fa509124d06674ef7"
+      "bytes": 10603,
+      "sha256": "caa3cd8bee2169fee327f844b05352294b84666840ae90baa92bf4e5222cbf2f"
     },
     {
       "file": "origin/properties/mb-246/index.html",

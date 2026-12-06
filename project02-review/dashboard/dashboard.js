@@ -145,7 +145,6 @@ const glyphs={
  clicks:'M5 3l14 9-6 .8-3 6L5 3Zm8 10 4 6',
  landing:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM2 12h20M12 2c3 3 4 6 4 10s-1 7-4 10c-3-3-4-6-4-10s1-7 4-10Z',
  phone:'M5 3h3l2 5-2 2c1 3 3 5 6 6l2-2 5 2v3c0 1-1 2-2 2C10 21 3 14 3 5c0-1 1-2 2-2Z',
- whatsapp:'M20 11a8 8 0 0 1-12 7l-4 1 1-4a8 8 0 1 1 15-4ZM8 8l2 3-1 1c1 1 2 2 3 2l1-1 3 1',
 };
 function svgNode(name,attrs){
  const element=document.createElementNS("http://www.w3.org/2000/svg",name);
@@ -153,6 +152,11 @@ function svgNode(name,attrs){
  return element;
 }
 function icon(key){
+ if(key==="whatsapp"){
+  const mark=node("img",null,"kpi-icon");
+  mark.src="/brand/whatsapp.svg";mark.alt="";
+  return mark;
+ }
  const svg=svgNode("svg",{viewBox:"0 0 24 24","aria-hidden":"true",class:"kpi-icon",fill:"none",stroke:"currentColor","stroke-width":"1.7","stroke-linecap":"round","stroke-linejoin":"round"});
  svg.append(svgNode("path",{d:glyphs[key]}));return svg;
 }
@@ -948,9 +952,22 @@ async function loadCompany(contents,valid){
   event.preventDefault();if(!staffCan("settings.update"))return;save.disabled=true;status.textContent="جارٍ الحفظ…";
   const values=Object.fromEntries([...new FormData(form)].map(([key,value])=>[key,String(value).trim()]));
   try{
+   const socialDomains={tiktok:["tiktok.com"],snapchat:["snapchat.com"],instagram:["instagram.com"],facebook:["facebook.com","fb.com","fb.me"],youtube:["youtube.com","youtu.be"],x:["x.com","twitter.com"]};
+   for(const [key,domains] of Object.entries(socialDomains)){
+    if(!values[key])continue;
+    let link;
+    try{link=new URL(values[key]);}catch{}
+    if(!link||link.protocol!=="https:"||link.username||link.password||link.port||
+      !domains.some(domain=>link.hostname===domain||link.hostname.endsWith("."+domain))){
+     const input=form.elements.namedItem(key);
+     input.focus();
+     status.textContent="أدخل رابط HTTPS على نطاق "+input.parentElement.firstChild.textContent+".";
+     return;
+    }
+   }
    const result=await client.rpc("safwat_save_company_settings",{data:values,expected_updated_at:version});
    if(result.error)throw result.error;
-   version=result.data;status.textContent="تم حفظ البيانات في بيئة الاختبار.";
+   version=result.data;status.textContent="تم حفظ بيانات الشركة والموقع.";
   }catch(error){
    status.textContent=error?.code==="22023"?"راجع البريد والأرقام الدولية وروابط HTTPS.":error?.code==="40001"?"تغيرت البيانات في جلسة أخرى. افتح القسم من جديد قبل الحفظ.":"تعذر حفظ البيانات.";
   }finally{save.disabled=false;}

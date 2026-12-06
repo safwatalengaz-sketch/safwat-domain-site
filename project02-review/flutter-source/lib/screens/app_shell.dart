@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:go_router/go_router.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 import '../data/company_config.dart';
 import '../app.dart';
@@ -245,24 +244,6 @@ class AppShell extends StatelessWidget {
             ),
           ],
         ),
-        actions: [
-          if (section != AppSection.contact) ...[
-            IconButton(
-              tooltip: 'تواصل عبر واتساب',
-              onPressed: () => ContactScreen.whatsapp(context),
-              icon: const FaIcon(
-                FontAwesomeIcons.whatsapp,
-                color: AppColors.gold,
-              ),
-            ),
-            IconButton(
-              tooltip: 'اتصل بنا',
-              onPressed: () => ContactScreen.call(context),
-              icon: const Icon(Icons.call_outlined, color: AppColors.gold),
-            ),
-            const SizedBox(width: 8),
-          ],
-        ],
       ),
       body: LayoutBuilder(
         builder: (context, constraints) {

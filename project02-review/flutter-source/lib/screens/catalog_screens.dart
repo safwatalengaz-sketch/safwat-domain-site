@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import '../app.dart';
 import '../data/cms_property.dart';
 import '../data/property_data.dart';
-import 'contact_screen.dart';
 import 'property_details_screen.dart';
 import 'works_screen.dart';
 
@@ -26,7 +25,7 @@ class ApartmentsScreen extends StatelessWidget {
         'شقة أرضية بمساحة ١٨٥ م²، ثلاث غرف نوم منها غرفة ماستر، '
         'مدخلان مستقلان، موقف خاص وتشطيب سوبر لوكس.',
       ),
-      const _PropertyActions(detailsLabel: 'تفاصيل الشقة والصور'),
+      const _PropertyActions(),
     ],
   );
 }
@@ -52,10 +51,7 @@ class BuildingsScreen extends StatelessWidget {
         'ويوجد مصعد وموقف خاص لكل شقة.',
       ),
       const Text('تواصل معنا لمعرفة السعر والتوفر وترتيب المعاينة.'),
-      const _PropertyActions(
-        detailsLabel: 'اطّلع على تفاصيل العمارة',
-        detailsPath: PropertyData.buildingPath,
-      ),
+      const _PropertyActions(detailsPath: PropertyData.buildingPath),
     ],
   );
 }
@@ -70,7 +66,7 @@ class ToursScreen extends StatelessWidget {
       Text('شاهد جولات العقار في حي الملك فهد بالمدينة المنورة.'),
       SizedBox(height: 16),
       PropertyVideo(),
-      _PropertyActions(detailsLabel: 'تفاصيل العقار والصور'),
+      _PropertyActions(),
     ],
   );
 }
@@ -126,33 +122,17 @@ class _CatalogPage extends StatelessWidget {
 }
 
 class _PropertyActions extends StatelessWidget {
-  const _PropertyActions({
-    required this.detailsLabel,
-    this.detailsPath = '/properties',
-  });
-  final String detailsLabel;
+  const _PropertyActions({this.detailsPath = '/properties'});
   final String detailsPath;
 
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(top: 12),
-    child: Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: [
-        FilledButton(
-          onPressed: () => context.go(detailsPath),
-          child: Text(detailsLabel),
-        ),
-        OutlinedButton(
-          onPressed: () => ContactScreen.whatsapp(context),
-          child: const Text('واتساب'),
-        ),
-        OutlinedButton(
-          onPressed: () => ContactScreen.call(context),
-          child: const Text('اتصل الآن'),
-        ),
-      ],
+    child: PropertyCardActions(
+      onTap: () => context.go(detailsPath),
+      contactMessage: detailsPath == PropertyData.buildingPath
+          ? PropertyData.buildingInquiry
+          : null,
     ),
   );
 }

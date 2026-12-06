@@ -171,11 +171,10 @@ class AboutScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 20),
-            AppActionButton(
-              label: 'تواصل مع صفوة الإنجاز',
-              icon: Icons.chat_rounded,
+            FilledButton.icon(
+              label: const Text('تواصل مع صفوة الإنجاز'),
+              icon: const WhatsAppMark(size: 22),
               onPressed: () => ContactScreen.whatsapp(context),
-              gold: true,
             ),
             const SizedBox(height: 14),
             Text(

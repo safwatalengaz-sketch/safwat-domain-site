@@ -48,3 +48,13 @@ h2{color:var(--navy);font-size:19px;margin:0 0 8px}
 @media (max-width: 480px) {
   .transaction-filter:not([hidden]) { max-width: none; }
 }
+.listing-actions{display:grid;gap:8px;margin-top:12px}
+.listing-contact{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.listing-actions .action,.fixed-public-contacts .action{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:6px;border-radius:10px;background:#102b3f;color:#fff;text-decoration:none;white-space:nowrap}
+.listing-actions .whatsapp-action{background:#137b49}
+.whatsapp-action img{height:20px;width:20px}
+.fixed-public-contacts[hidden]{display:none}
+.fixed-public-contacts{position:fixed;right:max(8px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);z-index:12;display:grid;gap:8px}
+.fixed-public-contacts .action{width:56px;font-size:.78rem;border:1px solid #c5a15d;box-shadow:0 3px 10px #102b3f44}
+.fixed-public-contacts .whatsapp-action{font-size:0}
+.fixed-public-contacts .whatsapp-action img{width:25px;height:25px}

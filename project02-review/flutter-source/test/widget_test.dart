@@ -8,10 +8,14 @@ import 'package:safwat_property_app/screens/privacy_screen.dart';
 import 'package:safwat_property_app/screens/works_screen.dart';
 
 void main() {
-  testWidgets('property filters match canonical marketing references', (tester) async {
-    await tester.pumpWidget(MaterialApp(
-      home: Scaffold(body: WorksScreen(onOpenProperty: () {})),
-    ));
+  testWidgets('property filters match canonical marketing references', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: WorksScreen(onOpenProperty: () {})),
+      ),
+    );
     final search = find.byType(TextField);
     await tester.enterText(search, 'MB-254');
     await tester.pump();
@@ -26,7 +30,6 @@ void main() {
     expect(find.byType(SalamOfferCard), findsOneWidget);
     expect(find.byType(AziziyahHouseCard), findsNothing);
   });
-
 
   testWidgets('home shows matching property cards with contact and details', (
     tester,
@@ -103,12 +106,12 @@ void main() {
         ),
       ),
     );
-    expect(
-      find.text('اختر إعدادات القياس قبل المتابعة'),
-      findsOneWidget,
-    );
+    expect(find.text('اختر إعدادات القياس قبل المتابعة'), findsOneWidget);
     expect(find.byType(OutlinedButton), findsNWidgets(2));
-    final accept = find.widgetWithText(OutlinedButton, 'السماح بالقياس والمتابعة');
+    final accept = find.widgetWithText(
+      OutlinedButton,
+      'السماح بالقياس والمتابعة',
+    );
     final reject = find.widgetWithText(OutlinedButton, 'متابعة دون قياس');
     expect(tester.getSize(accept), tester.getSize(reject));
     expect(find.textContaining('إذا وافقت'), findsOneWidget);
@@ -148,7 +151,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('الشقق المعروضة للبيع'), findsOneWidget);
-    expect(find.text('تفاصيل الشقة والصور'), findsOneWidget);
+    expect(find.text('استعراض العقار'), findsWidgets);
     expect(find.text('فتح نسخة الموقع'), findsNothing);
 
     await tester.tap(find.text('الرئيسية').hitTestable());
@@ -259,14 +262,19 @@ void main() {
     final phone = find.byTooltip('اتصل بنا');
     final whatsappCenter = tester.getCenter(whatsapp);
     final phoneCenter = tester.getCenter(phone);
-    expect((phoneCenter.dx + whatsappCenter.dx) / 2, 195);
-    expect(phoneCenter.dy, whatsappCenter.dy);
+    expect(whatsapp, findsOneWidget);
+    expect(phone, findsOneWidget);
+    expect(phoneCenter.dx, whatsappCenter.dx);
+    expect(phoneCenter.dx, greaterThan(340));
+    expect(phoneCenter.dy, greaterThan(whatsappCenter.dy));
     final scaffold = tester.widget<Scaffold>(find.byType(Scaffold).first);
     final dock = find.byWidget(scaffold.bottomNavigationBar!);
-    expect(tester.getRect(dock).contains(whatsappCenter), isTrue);
-    expect(tester.getRect(dock).contains(phoneCenter), isTrue);
-    expect(tester.getBottomLeft(find.byType(ListView).first).dy,
-        lessThanOrEqualTo(tester.getTopLeft(dock).dy));
+    expect(tester.getRect(dock).contains(whatsappCenter), isFalse);
+    expect(tester.getRect(dock).contains(phoneCenter), isFalse);
+    expect(
+      tester.getBottomLeft(find.byType(ListView).first).dy,
+      lessThanOrEqualTo(tester.getTopLeft(dock).dy),
+    );
     final details = find
         .descendant(
           of: find.byType(ListView).first,
@@ -288,5 +296,3 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 }
-
-

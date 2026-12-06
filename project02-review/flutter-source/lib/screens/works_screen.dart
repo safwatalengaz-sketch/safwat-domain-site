@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'published_listings_link.dart';
 
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 
 import '../app.dart';
@@ -269,9 +268,7 @@ class KingFahdBuildingCard extends StatelessWidget {
 }
 
 class SalamOfferCard extends StatelessWidget {
-  const SalamOfferCard({super.key, this.showContact = false});
-
-  final bool showContact;
+  const SalamOfferCard({super.key});
 
   @override
   Widget build(BuildContext context) => _ListingCard(
@@ -282,9 +279,8 @@ class SalamOfferCard extends StatelessWidget {
     ),
     facts: const [SalamOffer.area, 'كل شقة دور كامل', 'مصعد'],
     onTap: () => context.go(SalamOffer.path),
-    contactMessage: showContact
-        ? 'السلام عليكم، أود الاستفسار عن العرض ${SalamOffer.reference}.'
-        : null,
+    contactMessage:
+        'السلام عليكم، أود الاستفسار عن العرض ${SalamOffer.reference}.',
   );
 }
 
@@ -310,6 +306,8 @@ class CmsListingCard extends StatelessWidget {
     facts: property.facts,
     onTap: () => context.go(property.path),
     contactMessage: property.inquiry,
+    phoneNumber: property.details['phone']?.toString(),
+    whatsappNumber: property.details['whatsapp']?.toString(),
   );
 }
 
@@ -321,6 +319,8 @@ class _ListingCard extends StatelessWidget {
     required this.facts,
     required this.onTap,
     this.contactMessage,
+    this.phoneNumber,
+    this.whatsappNumber,
   });
 
   final Widget cover;
@@ -329,6 +329,8 @@ class _ListingCard extends StatelessWidget {
   final List<String> facts;
   final VoidCallback onTap;
   final String? contactMessage;
+  final String? phoneNumber;
+  final String? whatsappNumber;
 
   @override
   Widget build(BuildContext context) => AppCard(
@@ -361,71 +363,81 @@ class _ListingCard extends StatelessWidget {
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  for (final fact in facts)
-                    _Chip(fact, prominent: contactMessage != null),
+                  for (final fact in facts) _Chip(fact, prominent: true),
                 ],
               ),
               const SizedBox(height: 13),
-              if (contactMessage == null)
-                const Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        'عرض الصور والتفاصيل',
-                        style: TextStyle(
-                          color: AppColors.gold,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 13,
-                        ),
-                      ),
-                    ),
-                    Icon(Icons.chevron_left_rounded, color: AppColors.gold),
-                  ],
-                ),
-              if (contactMessage case final message?) ...[
-                Row(
-                  children: [
-                    Expanded(
-                      child: FilledButton.icon(
-                        onPressed: () => ContactScreen.call(context),
-                        icon: const Icon(Icons.call_outlined, size: 18),
-                        label: const Text('اتصال'),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: FilledButton.icon(
-                        onPressed: () =>
-                            ContactScreen.whatsapp(context, message: message),
-                        icon: const FaIcon(FontAwesomeIcons.whatsapp, size: 18),
-                        label: const Text('واتساب'),
-                        style: FilledButton.styleFrom(
-                          backgroundColor: const Color(0xFF137B49),
-                          foregroundColor: Colors.white,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton.icon(
-                    onPressed: onTap,
-                    icon: const Icon(Icons.chevron_left_rounded, size: 18),
-                    label: const Text('استعراض العقار'),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.navy,
-                      foregroundColor: Colors.white,
-                    ),
-                  ),
-                ),
-              ],
+              PropertyCardActions(
+                onTap: onTap,
+                contactMessage: contactMessage,
+                phoneNumber: phoneNumber,
+                whatsappNumber: whatsappNumber,
+              ),
             ],
           ),
         ),
       ],
     ),
+  );
+}
+
+class PropertyCardActions extends StatelessWidget {
+  const PropertyCardActions({
+    super.key,
+    required this.onTap,
+    this.contactMessage,
+    this.phoneNumber,
+    this.whatsappNumber,
+  });
+  final VoidCallback onTap;
+  final String? contactMessage;
+  final String? phoneNumber;
+  final String? whatsappNumber;
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Row(
+        children: [
+          Expanded(
+            child: FilledButton.icon(
+              onPressed: () => ContactScreen.call(context, number: phoneNumber),
+              icon: const Icon(Icons.call_outlined, size: 18),
+              label: const Text('اتصال'),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: FilledButton.icon(
+              onPressed: () => ContactScreen.whatsapp(
+                context,
+                message: contactMessage,
+                number: whatsappNumber,
+              ),
+              icon: const WhatsAppMark(size: 18),
+              label: const Text('واتساب'),
+              style: FilledButton.styleFrom(
+                backgroundColor: const Color(0xFF137B49),
+                foregroundColor: Colors.white,
+              ),
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: 8),
+      SizedBox(
+        width: double.infinity,
+        child: FilledButton.icon(
+          onPressed: onTap,
+          icon: const Icon(Icons.chevron_left_rounded, size: 18),
+          label: const Text('استعراض العقار'),
+          style: FilledButton.styleFrom(
+            backgroundColor: AppColors.navy,
+            foregroundColor: Colors.white,
+          ),
+        ),
+      ),
+    ],
   );
 }
 

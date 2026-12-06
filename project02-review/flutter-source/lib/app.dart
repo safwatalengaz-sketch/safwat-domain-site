@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 
 import 'analytics/marketing.dart';
@@ -99,6 +98,7 @@ class _SafwatAppState extends State<SafwatApp> {
               path: PropertyData.buildingPath,
               builder: (context, state) => const _MeasuredScreen(
                 path: PropertyData.buildingPath,
+                whatsappMessage: PropertyData.buildingInquiry,
                 child: PropertyDetailsScreen(isBuilding: true),
               ),
             ),
@@ -106,6 +106,8 @@ class _SafwatAppState extends State<SafwatApp> {
               path: SalamOffer.path,
               builder: (context, state) => const _MeasuredScreen(
                 path: SalamOffer.path,
+                whatsappMessage:
+                    'السلام عليكم، أود الاستفسار عن العرض ${SalamOffer.reference}.',
                 child: PropertyDetailsScreen(isSalamOffer: true),
               ),
             ),
@@ -387,9 +389,7 @@ class _MeasuredScreenState extends State<_MeasuredScreen> {
     fit: StackFit.expand,
     children: [
       widget.child,
-      if (!widget.preview &&
-          widget.child is! PropertyDetailsScreen &&
-          !AppSection.values.any((section) => section.path == widget.path))
+      if (!widget.preview)
         SafeArea(
           minimum: const EdgeInsets.only(right: 8),
           child: Align(
@@ -401,19 +401,17 @@ class _MeasuredScreenState extends State<_MeasuredScreen> {
                   tooltip: 'تواصل عبر واتساب',
                   style: IconButton.styleFrom(
                     minimumSize: const Size.square(48),
-                    backgroundColor: const Color(0xFF087648),
+                    backgroundColor: AppColors.navy,
                     foregroundColor: Colors.white,
                     disabledBackgroundColor: const Color(0xFF087648),
                     disabledForegroundColor: Colors.white,
                   ),
-                  onPressed: widget.preview
-                      ? null
-                      : () => ContactScreen.whatsapp(
-                          context,
-                          message: widget.whatsappMessage,
-                          number: widget.whatsappNumber,
-                        ),
-                  icon: const FaIcon(FontAwesomeIcons.whatsapp, size: 24),
+                  onPressed: () => ContactScreen.whatsapp(
+                    context,
+                    message: widget.whatsappMessage,
+                    number: widget.whatsappNumber,
+                  ),
+                  icon: const WhatsAppMark(size: 24),
                 ),
                 const SizedBox(height: 8),
                 IconButton.filled(
@@ -425,12 +423,8 @@ class _MeasuredScreenState extends State<_MeasuredScreen> {
                     disabledBackgroundColor: AppColors.navy,
                     disabledForegroundColor: Colors.white,
                   ),
-                  onPressed: widget.preview
-                      ? null
-                      : () => ContactScreen.call(
-                          context,
-                          number: widget.phoneNumber,
-                        ),
+                  onPressed: () =>
+                      ContactScreen.call(context, number: widget.phoneNumber),
                   icon: const Icon(Icons.call_rounded, size: 23),
                 ),
               ],

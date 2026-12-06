@@ -18,7 +18,7 @@ let authorized = false;
 let signedOut = false;
 const content = get("content");
 const defaultPhone = "+966551204411";
-const companySettings = !adminPreview && SAFWAT_CONFIG.staging === true
+const companySettings = !adminPreview
   ? fetch("/company-settings.json", {signal:AbortSignal.timeout(3000)})
       .then(response => response.ok ? response.json() : {})
       .catch(() => ({}))
@@ -62,14 +62,38 @@ function cover(row) {
   image.className = "cover";
   return image;
 }
-function showCard(row) {
+function contactActions(company,row) {
+  const phone=contactNumber(row?.details?.phone)||contactNumber(company?.primary_phone)||defaultPhone;
+  const whatsapp=contactNumber(row?.details?.whatsapp)||contactNumber(company?.whatsapp)||defaultPhone;
+  const message=row?.inquiry?.trim()||company?.whatsapp_message?.trim()||
+    (row ? "السلام عليكم، أود الاستفسار عن " + row.title : "");
+  const call=link("اتصال","tel:"+phone);
+  const chat=link("واتساب","https://wa.me/"+whatsapp.slice(1)+(message?"?text="+encodeURIComponent(message):""));
+  chat.classList.add("whatsapp-action");
+  const logo=element("img");
+  logo.src="/brand/whatsapp.svg";
+  logo.alt="";
+  chat.prepend(logo);
+  call.addEventListener("click",()=>window.safwatMarketing?.contact("phone"));
+  chat.addEventListener("click",()=>window.safwatMarketing?.contact("whatsapp"));
+  return [call,chat];
+}
+function setFixedContacts(company,row) {
+  const rail=get("fixed-public-contacts");
+  if (!rail) return;
+  rail.replaceChildren(...contactActions(company,row));
+  rail.hidden=false;
+}
+function showCard(row,company) {
   const card = element("article","","card");
   const url = "/properties/" + encodeURIComponent(row.slug) + "/";
   if (row.cover) card.append(cover(row));
   const body = element("div","","card-body");
-  const details = element("a","عرض الصور والتفاصيل","card-link");
-  details.href = url;
-  body.append(element("p",row.location,"location"),element("h2",row.title),chips(row),details);
+  const actions = element("div","","listing-actions");
+  const cluster = element("div","","listing-contact");
+  cluster.append(...contactActions(company,row));
+  actions.append(cluster,link("استعراض العقار",url));
+  body.append(element("p",row.location,"location"),element("h2",row.title),chips(row),actions);
   card.append(body);
   content.append(card);
 }
@@ -106,13 +130,8 @@ function showDetails(row, company) {
   if (row.reference) introBody.append(element("p","مرجع العرض: " + row.reference,"location"));
   if (row.license) introBody.append(element("p","ترخيص الإعلان العقاري: " + row.license,"location"));
   if (!adminPreview) {
-    const actions = element("div","","actions");
-    const phone = contactNumber(row.details?.phone) || contactNumber(company.primary_phone) || defaultPhone;
-    const whatsapp = contactNumber(row.details?.whatsapp) || contactNumber(company.whatsapp) || defaultPhone;
-    const inquiry = row.inquiry?.trim() || company.whatsapp_message?.trim() || "السلام عليكم، أود الاستفسار عن " + row.title;
-    actions.append(link("اتصال","tel:" + phone),link("واتساب","https://wa.me/" + whatsapp.slice(1) + "?text=" + encodeURIComponent(inquiry)));
-    if (/^https:\/\//i.test(row.map_url)) actions.append(link("الموقع على الخريطة",row.map_url));
-    introBody.append(actions);
+    setFixedContacts(company,row);
+    if (/^https:\/\//i.test(row.map_url)) introBody.append(link("الموقع على الخريطة",row.map_url));
   }
   intro.append(introBody);
   content.append(intro);
@@ -153,13 +172,7 @@ async function renderPreview(row) {
 }
 
 async function init() {
-  if (!adminPreview) {
-    void companySettings.then(company => {
-      const header = document.querySelector(".header-call");
-      const phone = contactNumber(company.primary_phone);
-      if (header && phone) header.href = "tel:" + phone;
-    });
-  }
+  if (!adminPreview && !selection) void companySettings.then(company=>setFixedContacts(company));
   if (adminPreview) {
     const {data:{session}} = await client.auth.getSession();
     if (!session) { get("status").textContent = "سجّل الدخول إلى لوحة التحكم لفتح المعاينة."; return; }
@@ -181,16 +194,17 @@ async function init() {
   if (selection && adminPreview) await renderPreview(data[0]);
   else if (selection) showDetails(data[0], await companySettings);
   else {
+    const company=await companySettings;
     content.className = "list";
     const picker = get("public-transaction-filter");
-    if (!picker) { data.forEach(showCard); return; }
+    if (!picker) { data.forEach(row=>showCard(row,company)); return; }
     picker.parentElement.hidden = false;
     const render = () => {
       const matches = data.filter(row => !picker.value || picker.value === row.transaction_type);
       content.replaceChildren();
       get("status").hidden = Boolean(matches.length);
       get("status").textContent = matches.length ? "" : "لا توجد عروض مطابقة.";
-      matches.forEach(showCard);
+      matches.forEach(row=>showCard(row,company));
     };
     picker.onchange = render;
     render();
