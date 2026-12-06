@@ -1,12 +1,12 @@
 {
-  "release": "a7e89738484ab7528aea04935a672d6f58ed593abf06614b4fe30ea9020adaea",
-  "parent": "12a862bab543b932f0cbf53a3fb3619476901bf0caca91c1f1f7c3ae87360836",
+  "release": "39179ce203f5ab21684054a380f24dc15ca73cc405b7b732a0d1aed1646d39dd",
+  "parent": "a7e89738484ab7528aea04935a672d6f58ed593abf06614b4fe30ea9020adaea",
   "environment": "supabase-staging",
   "files": [
     {
       "file": "dashboard/dashboard.js",
-      "bytes": 94182,
-      "sha256": "e4347095e589e9c7a9ff88dd1f842870a5681d6b9916506dc6e243fcd1eeb5e1"
+      "bytes": 95555,
+      "sha256": "f61bdcbfc7dc808dbc55909f2a218cfcb1c36dcdc3c5a4d4937f64a1b2fbe93e"
     },
     {
       "file": "dashboard/format.js",
@@ -25,8 +25,8 @@
     },
     {
       "file": "dashboard/review.css",
-      "bytes": 16888,
-      "sha256": "4119287099b69a114650568ce61714cf8c7b3fa0d2a9c1201964ed8dfd4f6668"
+      "bytes": 17353,
+      "sha256": "9b2b98365947e27c63d35ddd65c430cb7f6bafde285531ba4a440a05ce0e5feb"
     },
     {
       "file": "origin/account/account.js",

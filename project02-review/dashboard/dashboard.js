@@ -226,11 +226,9 @@ export function nonoverlappingReceipts(rows,start,end){
   return {...selected,value:selected.rows.reduce((total,row)=>total+Number(row.received_count),0)};
  });
 }
-function contactIndicators(entries, rows, site, {start,end,scope}){
+function contactIndicators(entries, rows, {start,end,scope}){
  const attributed={phone:sum(rows,"phone"),whatsapp:sum(rows,"whatsapp")};
- if(overview()){
-  return {phone:websiteValue(site,websiteFields.phone),whatsapp:websiteValue(site,websiteFields.whatsapp),label:"نقرات الموقع الموثّقة"};
- }
+
  if(entries.length===1&&!scope){
   const [item]=entries;
   const [phone,whatsapp]=["phone","whatsapp"].map(key=>nonoverlappingReceipts(receiptWindows(item.pixel,key,start,end),start,end));
@@ -243,12 +241,33 @@ function contactIndicators(entries, rows, site, {start,end,scope}){
  }
  return {...attributed,label:"التحويلات المنسوبة للحملات",attributed:true};
 }
+function overviewMetrics(entries){
+ return entries.map(entry=>({
+  source:entry.source,
+  ...Object.fromEntries(Object.keys(contacts).map(field=>[field,sum(entry.contact,field)])),
+ }));
+}
+function overviewMetricSources(values,field){
+ const list=node("dl",null,"overview-kpi-sources");
+ for(const item of values){
+  const line=node("div");
+  line.append(node("dt",labels[item.source]),node("dd",displayMetric(field,item[field])));
+  list.append(line);
+ }
+ return list;
+}
 function overviewContactEvidence(entries,site,start,end){
  const rows=[];
  for(const item of entries){
   const pixels=["phone","whatsapp"].map(key=>nonoverlappingReceipts(receiptWindows(item.pixel,key,start,end),start,end));
   const values=pixels.map(series=>series.length===1?contactCount(series[0].value):"غير متاح");
-  if(pixels.some(series=>series.length))rows.push([labels[item.source],"أحداث Pixel",...values]);
+  if(pixels.some(series=>series.length))rows.push([labels[item.source],"أحداث Pixel ضمن الفترة",...values]);
+  const partial=item.pixel.filter(row=>row.period_from&&row.period_through&&row.period_from<=end&&row.period_through>=start&&(row.period_from<start||row.period_through>end));
+  for(const row of partial){
+   const field=Object.keys(pixelFields).find(key=>pixelFields[key].includes(row.event_name));
+   if(!field||numeric(row.received_count)===null)continue;
+   rows.push([labels[item.source],"Pixel · "+dayName(row.period_from,row.period_through),field==="phone"?contactCount(numeric(row.received_count)):"—",field==="whatsapp"?contactCount(numeric(row.received_count)):"—"]);
+  }
   const undated=item.pixel.filter(row=>!row.period_from||!row.period_through);
   for(const row of undated){
    const field=Object.keys(pixelFields).find(key=>pixelFields[key].includes(row.event_name));
@@ -368,6 +387,12 @@ function dailyReport(buckets){
 }
 function contactDistribution(contacts){
  const panel=section("توزيع التواصل");
+ if(contacts.platformTotals){
+  const rows=contacts.platformTotals.map(row=>[labels[row.source],contactCount(row.phone),contactCount(row.whatsapp)]);
+  const distribution=tablePanel("توزيع التواصل",["المنصة","الهاتف","واتساب"],rows);
+  distribution.append(node("p","تحويلات منسوبة حسب المنصة. لا يتوفر إجمالي فريد عبر المنصات.","note"));
+  return distribution;
+ }
  const {phone:rawPhone,whatsapp:rawWhatsapp,label}=contacts;
  if(rawPhone==null||rawWhatsapp==null){
   panel.append(node("p","لا تتوفر القيمتان لنفس المصدر والفترة.","note"));return panel;
@@ -821,11 +846,13 @@ function render(){
  const rows=entries.flatMap(entry=>entry.rows), contactRows=entries.flatMap(entry=>entry.contact);
  const heading=section((overview()?"النظرة العامة":labels[active])+" · "+dayName(start,end));
  const site=website.all;
- const contact=contactIndicators(entries,contactRows,site,{start,end,scope});
+ const platformTotals=overview()?overviewMetrics(entries):null;
+ const contact=platformTotals?{platformTotals}:contactIndicators(entries,contactRows,{start,end,scope});
  const grid=node("div",null,"cards kpi-grid");
- for(const [field,value] of [[cost,spend(rows,overview())],["impressions",num(sum(rows,"impressions"))],["clicks",num(sum(rows,"clicks"))],["landing",num(overview()?websiteValue(site,"landing_page_view"):sum(contactRows,"landing"))],["phone",contactCount(contact.phone)],["whatsapp",contactCount(contact.whatsapp)]]){
-  const name=overview()?({phone:"نقرات هاتف الموقع",whatsapp:"نقرات واتساب الموقع",landing:"مشاهدات هبوط الموقع"}[field]??metrics[field]):metrics[field];
-  const item=card(name,value,field);
+ for(const [field,value] of [[cost,spend(rows,overview())],["impressions",num(sum(rows,"impressions"))],["clicks",num(sum(rows,"clicks"))],["landing",num(platformTotals?null:sum(contactRows,"landing"))],["phone",contactCount(contact.phone)],["whatsapp",contactCount(contact.whatsapp)]]){
+  const split=platformTotals&&Object.hasOwn(contacts,field);
+  const item=card(metrics[field],split?"إجمالي غير متاح":value,field);
+  if(split)item.append(overviewMetricSources(platformTotals,field));
   grid.append(item);
  }
  heading.append(grid);
