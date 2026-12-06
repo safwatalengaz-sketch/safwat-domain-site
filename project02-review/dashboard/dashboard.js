@@ -168,18 +168,21 @@ function card(title,value,key){
 function section(title){
  const el=node("section",null,"panel");el.append(node("h2",title));return el;
 }
-function collapsibleReport(panel,key){
+function collapsibleReport(panel,key,{pinned=[]}={}){
  const heading=panel.firstElementChild, button=node("button",null,"report-toggle");
  button.type="button";
  const arrow=svgNode("svg",{viewBox:"0 0 24 24","aria-hidden":"true",fill:"none",stroke:"currentColor","stroke-width":"2.5"});
  arrow.append(svgNode("path",{d:"m6 9 6 6 6-6","stroke-linecap":"round","stroke-linejoin":"round"}));
- button.append(node("span",heading.textContent),arrow);heading.replaceChildren(button);
+ const title=node("span");title.append(...heading.childNodes);arrow.classList.add("report-chevron");button.append(title,arrow);heading.replaceChildren(button);
  const frame=node("div",null,"report-collapse"), content=node("div",null,"report-collapse-content");
- content.append(...[...panel.children].slice(1));frame.append(content);panel.append(frame);
+ content.append(...[...panel.children].slice(1).filter(element=>!pinned.includes(element)));frame.append(content);panel.append(frame);
  panel.classList.add("responsive-report");
  const id="report-content-"+active+"-"+key;frame.id=id;button.setAttribute("aria-controls",id);
- const columns=[...content.querySelectorAll("th")].map(cell=>cell.textContent);
- for(const row of content.querySelectorAll("tbody tr"))[...row.cells].forEach((cell,index)=>{cell.dataset.column=columns[index]??"";});
+ content.tabIndex=0;content.setAttribute("role","region");content.setAttribute("aria-label",button.textContent);
+ for(const table of content.querySelectorAll("table")){
+  const columns=[...table.querySelectorAll("thead th")].map(cell=>cell.textContent);
+  for(const row of table.querySelectorAll("tbody tr"))[...row.cells].forEach((cell,index)=>{cell.dataset.column=columns[index]??"";});
+ }
  const stateKey=active+":"+key;
  function set(open){button.setAttribute("aria-expanded",String(open));frame.dataset.open=String(open);content.inert=!open;}
  set(!collapsedReports.get(stateKey));
@@ -351,7 +354,11 @@ function tablePanel(title,headers,records){
  wrap.tabIndex=0;wrap.setAttribute("aria-label",title);
  for(const name of headers){const heading=node("th",name);heading.scope="col";row.append(heading);}
  head.append(row);
- for(const record of records){const line=node("tr");for(const value of record)line.append(node("td",value));body.append(line);}
+ for(const record of records){
+  const line=node("tr");
+  record.forEach((value,index)=>{const cell=node("td",value);if(/التاريخ|آخر مزامنة|وقت الالتقاط/.test(headers[index]))cell.classList.add("report-date");line.append(cell);});
+  body.append(line);
+ }
  table.append(head,body);wrap.append(table);panel.append(wrap);return panel;
 }
 function dailyReport(buckets){
@@ -413,7 +420,7 @@ function websiteSummary(site, includeDetails=true){
  const properties=Array.isArray(site?.properties)?site.properties:[];
  if(properties.length) {
   const data=properties.map(row=>[row.label??row.property??row.property_id,num(numeric(row.n??row.count))]).filter(([label])=>label);
-  panel.append(tablePanel("نشاط صفحات العقارات",["العقار","المشاهدات"],data));
+  panel.append(collapsibleReport(tablePanel("نشاط صفحات العقارات",["العقار","المشاهدات"],data),"property-activity"));
  }
  panel.append(websiteDailyReport(site));
  return panel;
@@ -526,7 +533,7 @@ function websiteDayData(site){
   [date(day),...["landing_page_view","website_page_view","phone_button_click","whatsapp_button_click"].map(key=>num(counts[key]??0))]);
 }
 function websiteDailyReport(site){
- return tablePanel("التقارير اليومية للموقع",["التاريخ","مشاهدات الهبوط","مشاهدات الموقع","النقر على الهاتف","النقر على واتساب"],websiteDayData(site));
+ return collapsibleReport(tablePanel("التقارير اليومية للموقع",["التاريخ","مشاهدات الهبوط","مشاهدات الموقع","النقر على الهاتف","النقر على واتساب"],websiteDayData(site)),"website-daily");
 }
 function websiteBounds(start,end){
  const from=Date.parse(start+"T00:00:00+03:00");
@@ -595,7 +602,7 @@ function updateWebsiteOptions(select,values){
  select.value=current;
 }
 function websiteBreakdown(title,label,rows){
- return tablePanel(title,[label,"المشاهدات"],rows.map(([name,value])=>[name,num(numeric(value))]));
+ return collapsibleReport(tablePanel(title,[label,"المشاهدات"],rows.map(([name,value])=>[name,num(numeric(value))])),"website-"+title.replace(/\s+/g,"-"));
 }
 function websiteLandingPages(stream){
  const pages=Map.groupBy(stream.filter(row=>row.landing_path||row.event_type==="landing_page_view"&&row.page_path),row=>(row.landing_path??row.page_path).split(/[?#]/)[0]);
@@ -608,23 +615,24 @@ function websiteLandingPages(stream){
   panel.append(detail);
  }
  if(!pages.size)panel.append(node("p","لا توجد صفحات هبوط في السجل المعروض.","note"));
- return panel;
+ return collapsibleReport(panel,"landing-pages");
 }
 function websiteStream(stream){
  const grid=node("div",null,"website-history"), toggle=node("button");
  toggle.type="button";
  function update(){
   const count=websiteHistoryExpanded?25:5;
-  grid.replaceChildren(tablePanel("آخر الأحداث",["الصفحة","نوع الحدث","المصدر","التاريخ والوقت"],stream.slice(0,count).map(row=>[
+  const panel=tablePanel("آخر الأحداث",["الصفحة","نوع الحدث","المصدر","التاريخ والوقت"],stream.slice(0,count).map(row=>[
    String(row.page_path??row.landing_path??"غير محددة").split(/[?#]/)[0],
    websiteEvents[row.event_type]?.[0]??"حدث موقع",
    trafficNames[row.campaign_source]??row.campaign_source??"غير محدد",stamp(row.event_timestamp)
-  ])));
+  ]));
   if(stream.length>5){
    toggle.textContent=websiteHistoryExpanded?"عرض أحداث أقل":"عرض المزيد من الأحداث";
    toggle.setAttribute("aria-expanded",String(websiteHistoryExpanded));
-   grid.append(toggle);
+   panel.append(toggle);
   }
+  grid.replaceChildren(collapsibleReport(panel,"website-events"));
  }
  toggle.onclick=()=>{websiteHistoryExpanded=!websiteHistoryExpanded;update();toggle.focus();};
  update();
@@ -660,12 +668,12 @@ function advancedWebsite(){
    state.textContent=dayName(start,end)+(filters.test==="yes"?" · تشمل الاختبار":"")+(data.limited?" · بعض الفلاتر جزئية":"");
    const cards=node("div",null,"cards kpi-grid website-summary");
    for(const [event,[title,key]] of Object.entries(websiteEvents)) cards.append(card(title,displayMetric(key,websiteValue(data,event)),key));
-   const analysis=node("div",null,"report-pair website-analysis");
-   analysis.append(websiteDailyReport(data),contactDistribution({
+   const analysis=node("div",null,"website-analysis");
+   analysis.append(contactDistribution({
     phone:websiteValue(data,"phone_button_click"),
     whatsapp:websiteValue(data,"whatsapp_button_click"),
     label:"نقرات قياس الموقع"
-   }));
+   }),websiteDailyReport(data));
    const breakdown=node("div",null,"report-pair website-breakdown");
    breakdown.append(
     websiteBreakdown("أوقات مشاهدة الموقع","ساعة الرياض",(data.hours??[]).map(row=>[String(row.hour).padStart(2,"0")+":00",row.n])),
@@ -744,7 +752,7 @@ function advancedProvider(entries,rows,contact,scope){
   const share=currency&&nativeSpend>0&&total!=null?percent(total/nativeSpend):"غير متاح";
   return [items.at(-1)?.name??id,spend(items,false),share];
  });
- panel.append(tablePanel("توزيع الإنفاق حسب الحملة",["الحملة","الإنفاق","النسبة"],spendRows));
+ panel.append(collapsibleReport(tablePanel("توزيع الإنفاق حسب الحملة",["الحملة","الإنفاق","النسبة"],spendRows),"campaign-spend"));
  if(active!=="google")panel.append(pixelDetails(entries[0],Boolean(scope)));
  return panel;
 }
@@ -783,7 +791,10 @@ async function renderOwnerProperties(){
   const style=node("link");
   style.rel="stylesheet";
   style.href=path+"admin.css";
-  root.append(style,markup);
+  const disclosure=node("link");disclosure.rel="stylesheet";disclosure.href="/report-disclosure.css";
+  const library=markup.querySelector("#listing-library");
+  if(library)collapsibleReport(library,"owner-property-library");
+  root.append(style,disclosure,markup);
   editor.actions=mountPropertyEditor(root,client,{embedded:true,signal:controller.signal});
   status.remove();
  }catch{
@@ -838,7 +849,7 @@ function render(){
    breakdown.append(campaigns(entries),platformDetails(entries,runs,website));
    report.append(breakdown,websiteDailyReport(site),websiteSummary(site,false));
    const properties=Array.isArray(site?.properties)?site.properties:[];
-   if(properties.length)report.append(tablePanel("نشاط صفحات العقارات",["العقار","المشاهدات"],properties.map(row=>[row.label??row.property??row.property_id,num(numeric(row.n??row.count))])));
+   if(properties.length)report.append(collapsibleReport(tablePanel("نشاط صفحات العقارات",["العقار","المشاهدات"],properties.map(row=>[row.label??row.property??row.property_id,num(numeric(row.n??row.count))])),"overview-property-activity"));
    report.append(dailyReport(days));
    return;
   }else {
@@ -983,6 +994,7 @@ async function loadCompany(contents,valid){
  if(history.error)audit.append(node("p","تعذرت قراءة سجل التغييرات.","note"));
  else if(!history.data.length)audit.append(node("p","لا توجد تغييرات مسجلة.","note"));
  else for(const row of history.data)audit.append(node("p",stamp(row.changed_at)+" · "+row.changed_keys.map(key=>companyFields.find(field=>field[0]===key)?.[1]??key).join("، ")));
+ collapsibleReport(audit,"company-audit");
 }
 const staffPermissionGroups=[
  ["النظرة العامة",[["overview.read","عرض"]]],
@@ -1145,7 +1157,7 @@ async function loadStaff(contents,valid){
  }
  const management=staffProvisionForm(reload);
  const layout=node("div",null,"staff-layout"), directory=node("div");
- directory.append(counters,list);layout.append(directory,management);
+ directory.append(counters,collapsibleReport(list,"account-directory",{pinned:[field]}));layout.append(directory,management);
  contents.removeAttribute("aria-busy");contents.replaceChildren(layout);
 }
 
@@ -1374,7 +1386,8 @@ async function staffProperties(){
   const {data,error}=await client.from("safwat_property_listings").select("title,slug,published,description,location,kind,cover,photos,videos,posters,updated_at").order("slug").limit(100);
   if(token!==generation)return;
   if(error)throw error;
-  table.replaceChildren(tablePanel("مكتبة العقارات",["العقار","المرجع","الحالة"],data.map(row=>[row.title,row.slug,row.published?"منشور":"مسودة"])));
+  const library=tablePanel("مكتبة العقارات",["العقار","المرجع","الحالة"],data.map(row=>[row.title,row.slug,row.published?"منشور":"مسودة"]));
+  table.replaceChildren(library);
   if(permissions.includes("properties.create")){
    const create=node("button","إنشاء مسودة","primary-action");create.type="button";create.onclick=()=>staffDraftEditor(null);table.prepend(create);
   }
@@ -1419,6 +1432,7 @@ async function staffProperties(){
     controls.append(button);
    }
   }
+  collapsibleReport(library,"staff-property-library");
  }catch{
   if(token===generation) table.replaceChildren(node("p","تعذر تحميل العقارات.","note"));
  }
