@@ -91,3 +91,20 @@ test('QA fixture only records explicitly marked and consented events', () => {
   f.marketing.page('/properties');
   assert.ok(f.batches.flat().every(e => e.test_event_flag === true && e.consent_state === 'allow'));
 });
+
+
+test('all generated public marketing routes reference the exact collector content hash', () => {
+  const hash = require('node:crypto').createHash('sha256')
+    .update(readFileSync(join(__dirname, '..', 'marketing.js'))).digest('hex').slice(0, 12);
+  const routes = [
+    'index.html', 'about/index.html', 'apartments/index.html', 'buildings/index.html',
+    'contact/index.html', 'privacy/index.html', 'properties/index.html',
+    'properties/king-fahd-building/index.html', 'properties/mb-246/index.html',
+    'properties/mb-254/index.html', 'tours/index.html', 'villas/ranouna-200/index.html',
+    'works/index.html'
+  ];
+  for (const route of routes) {
+    const html = readFileSync(join(__dirname, '..', route), 'utf8');
+    assert.deepEqual([...html.matchAll(/src="marketing\.js\?v=([^"]+)"/g)].map(m => m[1]), [hash], route);
+  }
+});
