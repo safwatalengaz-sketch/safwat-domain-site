@@ -25,3 +25,26 @@ test('TikTok report LPV fallback is separate and cannot infer contacts',()=>{con
 test('Google generic LPV not relabeled as attributed',()=>assert.deepEqual(vals(result([],{...entry,payload:{...entry.payload,landing_page_views:8}},'google')),[null,null,null]));
 test('campaign fallback labeled separately; contact takes precedence',()=>{const e={...entry,payload:{...entry.payload,platform_phone_conversions:3,platform_landing_page_views:8}};const x=result([base],e);assert.deepEqual(vals(x),[0,2,3]);assert.match(x[2][0],/تقرير الحملة/);});
 test('failed contact read does not invent values',()=>assert.deepEqual(vals(result(null)),[null,null,null]));
+
+const freshStart=source.indexOf('function automaticReportFreshness(');
+const freshEnd=source.indexOf('async function renderCurrentReport(',freshStart);
+assert.ok(freshStart>=0&&freshEnd>freshStart);
+vm.runInContext(source.slice(freshStart,freshEnd),ctx);
+const now=Date.parse('2026-12-08T21:54:10Z'); // Dec 9, 00:54 Riyadh
+const autoRun={source:'google',mode:'AUTOMATIC',state:'OK',synced_at:'2026-12-08T05:18:25Z',coverage_through:'2026-12-07'};
+const staleRun={...autoRun,synced_at:'2026-12-06T10:40:00Z',coverage_through:'2026-12-05'};
+const fresh=(rows,t=now)=>ctx.automaticReportFreshness(rows,t);
+test('fresh daily run before next morning schedule is not falsely stale',()=>assert.equal(fresh([autoRun]).warning,''));
+test('missing or stale automation never hidden by manual success',()=>{
+ const manual={...autoRun,mode:'MANUAL_IMPORT'};
+ assert.match(fresh([manual]).warning,/لا يوجد/);
+ assert.match(fresh([staleRun,manual]).warning,/متأخر/);
+});
+test('recent OK with old coverage is stale',()=>assert.match(fresh([{...autoRun,coverage_through:'2026-12-05'}]).warning,/متأخر/));
+test('old successful run is stale even with recent coverage',()=>assert.match(fresh([{...staleRun,coverage_through:'2026-12-07'}]).warning,/متأخر/));
+test('failed or skipped run is not successful evidence',()=>assert.match(fresh([{...autoRun,state:'FAILED'}]).warning,/لا يوجد/));
+test('invalid, future or normalized coverage does not certify freshness',()=>{
+ for(const coverage_through of [null,'2026-02-30','2026-12-10'])assert.match(fresh([{...autoRun,coverage_through}]).warning,/تعذّر/);
+ assert.match(fresh([{...autoRun,synced_at:'2026-12-10T00:00:00Z'}]).warning,/تعذّر/);
+});
+test('latest automatic success selected independently of run order',()=>assert.equal(fresh([staleRun,autoRun]).latest.synced_at,autoRun.synced_at));

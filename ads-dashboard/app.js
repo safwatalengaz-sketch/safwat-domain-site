@@ -458,10 +458,32 @@ async function renderPixelReceipts(source, version) {
       icon:metricIcons[icons[row.event_name] || "website_page_view"]}))
   }));
 }
+// Daily schedule: allow 12 hours of operational grace. A stale warning is not a failure receipt.
+function automaticReportFreshness(matching, now = Date.now()) {
+  const successful = matching.filter(run => run.mode === "AUTOMATIC" && run.state === "OK" &&
+    Number.isFinite(Date.parse(run.synced_at))).sort((a,b) => Date.parse(b.synced_at)-Date.parse(a.synced_at));
+  const latest = successful[0];
+  if (!latest) return {latest:null, warning:"لا يوجد تحديث تلقائي ناجح موثّق"};
+  const age = now - Date.parse(latest.synced_at);
+  const coverage = latest.coverage_through;
+  const coverageMs = typeof coverage === "string" && /^\d{4}-\d{2}-\d{2}$/.test(coverage) ? Date.parse(coverage) : NaN;
+  if (!Number.isFinite(age) || age < -300000 || !Number.isFinite(coverageMs) ||
+      new Date(coverageMs).toISOString().slice(0,10) !== coverage)
+    return {latest, warning:"تعذّر التحقق من حداثة التقرير التلقائي"};
+  // Compare against the operational Riyadh calendar, not the unknown source timezone.
+  const parts = Object.fromEntries(new Intl.DateTimeFormat("en",{timeZone:"Asia/Riyadh",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date(now)).map(p=>[p.type,p.value]));
+  const today = Date.UTC(+parts.year,+parts.month-1,+parts.day);
+  if (coverageMs > today) return {latest,warning:"تعذّر التحقق من حداثة التقرير التلقائي"};
+  if (age > 36*3600000 || today-coverageMs > 2*86400000)
+    return {latest, warning:"التحديث التلقائي متأخر · آخر تغطية "+coverage};
+  return {latest, warning:""};
+}
 async function renderCurrentReport(tab, version, filters, contactRead) {
   const runs = await client.rpc("safwat_v2_sync_status");
-  if (generation !== version || activeTab !== tab || !Array.isArray(runs.data)) return;
+  if (generation !== version || activeTab !== tab) return;
+  if (runs.error || !Array.isArray(runs.data)) { el("source").textContent = "تعذّر التحقق من حالة التحديث"; return; }
   const matching = runs.data.filter(run => run.source === tab);
+  const automatic = automaticReportFreshness(matching);
   const latest = matching.filter(run => run.state === "OK").sort((a,b) => Date.parse(b.synced_at)-Date.parse(a.synced_at))[0];
   const [start,end] = reportDays(filters);
   const [result,inventory] = await Promise.all([
@@ -482,7 +504,7 @@ async function renderCurrentReport(tab, version, filters, contactRead) {
   }
   el("report-read").textContent = "آخر قراءة من Supabase " + date.format(new Date());
   if (!result.data.length) {
-    el("source").textContent = "لا توجد تقارير إعلانية للفترة المختارة. قد يكون تقرير اليوم غير مكتمل.";
+    el("source").textContent = ["لا توجد تقارير إعلانية للفترة المختارة. قد يكون تقرير اليوم غير مكتمل.", automatic.warning].filter(Boolean).join(" · ");
     return;
   }
   const coverage = {coverage_from:result.data[0].day, coverage_through:result.data.at(-1).day};
@@ -557,11 +579,12 @@ async function renderCurrentReport(tab, version, filters, contactRead) {
   const providerNote = providers.length ? "المصدر: " + providers.join(" / ") + " ⸱ " : "";
   const sourceNote = providerNote + (previewLimited ? "التغطية حسب الصفوف المتاحة ⸱ لم تُطابق الأرقام مع منصة الإعلانات بعد ⸱ " :
     reconciled ? "" : "تغطية حسب بيانات المصدر المتاحة ⸱ المطابقة مع منصة الإعلانات غير مؤكدة ⸱ ");
-  el("source").textContent = failure ? "تعذر آخر تحديث · يعرض آخر تقرير متاح" : "";
+  el("source").textContent = [failure ? "تعذر آخر تحديث · يعرض آخر تقرير متاح" : "", automatic.warning].filter(Boolean).join(" · ");
   el("report-meta").hidden = false;
   el("report-meta-text").textContent = sourceNote + (new Set(result.data.map(row => row.mode)).size > 1 ? "سجل يدوي وتلقائي بدون تكرار" : "استيراد تقارير") +
     " ⸱ " + coverage.coverage_from + " – " + coverage.coverage_through +
     (latest ? " ⸱ آخر استيراد ناجح " + date.format(new Date(latest.synced_at)) : "") +
+    (automatic.latest ? " ⸱ آخر تحديث تلقائي ناجح " + date.format(new Date(automatic.latest.synced_at)) + " ⸱ تغطية تلقائية حتى " + (automatic.latest.coverage_through || "غير متاح") : "") +
     (failure ? " ⸱ تعذر التحديث الأخير في " + date.format(new Date(failure.synced_at)) : "") + zoneNote + " ⸱ المقاييس بعملة المصدر";
   return reportModel;
 }
