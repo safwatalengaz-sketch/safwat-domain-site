@@ -377,6 +377,27 @@ addEventListener("message", event => {
   if (activeTab === "snapchat" && frame?.pixelKeys && event.source === frame.contentWindow &&
       frame.pixelKeys.includes(event.data?.snapPixelKey)) snapchatPixelKey = event.data.snapPixelKey;
 });
+function nativePixelSnapshots(rows,source){
+  const expected=source==="snapchat"?["CUSTOM_EVENT_1","CUSTOM_EVENT_2"]:["PhoneClick","WhatsAppClick"];
+  const groups=new Map();
+  for(const row of rows){
+    if(!row.pixel_id||!row.period_from||!row.period_through||!row.report_timezone||!row.event_name) continue;
+    if(source==="tiktok"&&row.report_timezone!=="UTC+00:00") continue;
+    if(source==="snapchat"&&!["GMT+03:00","Asia/Riyadh","UTC+03:00"].includes(row.report_timezone)) continue;
+    const key=[row.pixel_id,row.period_from,row.period_through,row.report_timezone].join("|");
+    if(!groups.has(key)) groups.set(key,{key,period_from:row.period_from,period_through:row.period_through,report_timezone:row.report_timezone,events:new Map()});
+    const group=groups.get(key),timestamp=Date.parse(row.captured_at);
+    const value=typeof row.received_count==="number"?row.received_count:typeof row.received_count==="string"&&/^\d+$/.test(row.received_count)?Number(row.received_count):NaN;
+    if(!Number.isSafeInteger(value)||value<0||!Number.isFinite(timestamp)) continue;
+    const prev=group.events.get(row.event_name);
+    if(!prev||timestamp>prev.timestamp) group.events.set(row.event_name,{...row,received_count:value,timestamp});
+    else if(timestamp===prev.timestamp&&prev.received_count!==value) group.events.set(row.event_name,{...prev,received_count:null});
+  }
+  return [...groups.values()].sort((a,b)=>b.period_through.localeCompare(a.period_through)||b.period_from.localeCompare(a.period_from)||a.key.localeCompare(b.key)).map(g=>({
+    key:g.key,period_from:g.period_from,period_through:g.period_through,report_timezone:g.report_timezone,
+    rows:[...expected,...[...g.events.keys()].filter(k=>!expected.includes(k)).sort()].map(event_name=>g.events.get(event_name)||{event_name,received_count:null,captured_at:null})
+  }));
+}
 async function renderPixelReceipts(source, version) {
   const panel = el("pixel-receipts");
   const heading = document.createElement("h2");
@@ -396,26 +417,30 @@ async function renderPixelReceipts(source, version) {
     note.textContent = result.error ? "تعذّر قراءة البيكسل." : "لا توجد لقطات متحققة.";
     return;
   }
-  const snapshots = Object.groupBy(result.data,row=>[row.pixel_id,row.period_from,row.period_through,row.report_timezone].join("|"));
+  const snapshots = nativePixelSnapshots(result.data,source);
   const names = {Pageview:"مشاهدات الصفحة", PAGE_VIEW:"مشاهدات الصفحة", Contact:"تواصل", PhoneClick:"هاتف", WhatsAppClick:"واتساب",
     CUSTOM_EVENT_1:"هاتف",CUSTOM_EVENT_2:"واتساب"};
   const icons = {PhoneClick:"phone_button_click",WhatsAppClick:"whatsapp_button_click",CUSTOM_EVENT_1:"phone_button_click",CUSTOM_EVENT_2:"whatsapp_button_click"};
-  for (const [key,rows] of Object.entries(snapshots)) {
-    const {period_from,period_through}=rows[0];
-    picker.add(new Option(period_from+" – "+period_through,key));
+  const label = row => (names[row.event_name] || row.event_name) + (row.received_count != null && row.captured_at ? " · رصد " + date.format(new Date(row.captured_at)) : "");
+  const periodLabel = snapshot => snapshot.period_from+" – "+snapshot.period_through+" · "+snapshot.report_timezone;
+  if (!snapshots.length) {
+    note.textContent = "لا توجد لقطات متحققة بالتوقيت الأصلي.";
+    return [];
   }
+  for (const snapshot of snapshots) picker.add(new Option(periodLabel(snapshot),snapshot.key));
   picker.hidden = false;
   picker.onchange = () => {
-    const rows = snapshots[picker.value];
-    cards.replaceChildren(...rows.map(row=>measurementCard(icons[row.event_name] || "website_page_view",
-      names[row.event_name] || row.event_name,row.received_count)));
-    note.textContent = "لقطة المصدر · " + rows[0].report_timezone + " · " + date.format(new Date(rows[0].captured_at));
+    const snapshot = snapshots.find(item => item.key === picker.value);
+    if (!snapshot) return;
+    cards.replaceChildren(...snapshot.rows.map(row=>measurementCard(icons[row.event_name] || "website_page_view",
+      label(row),row.received_count)));
+    note.textContent = "أحدث رصد مستقل لكل حدث · لا يعني اكتمال تغطية اليوم.";
   };
   picker.onchange();
-  return Object.entries(snapshots).map(([key,rows])=>({
-    key,
-    label:rows[0].period_from+" – "+rows[0].period_through,
-    cards:rows.map(row=>({label:names[row.event_name]||row.event_name,value:number.format(row.received_count),
+  return snapshots.map(snapshot=>({
+    key:snapshot.key,
+    label:periodLabel(snapshot),
+    cards:snapshot.rows.map(row=>({label:label(row),value:row.received_count == null ? "غير متاح" : number.format(row.received_count),
       icon:metricIcons[icons[row.event_name] || "website_page_view"]}))
   }));
 }
