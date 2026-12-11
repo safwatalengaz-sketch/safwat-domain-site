@@ -243,7 +243,7 @@ async function selectTab(tab) {
   const current = role === "OWNER_ADMIN" ? renderCurrentReport(tab, version, filters) : null;
   const reads = role === "OWNER_ADMIN" ? [
     refreshPlatformSite(filters),renderContactHistory(tab,version,filters),
-    ...(tab === "tiktok" || tab === "snapchat" ? [renderPixelReceipts(tab,version)] : [])
+    ...(tab === "google" ? [renderGoogleNativeContacts(version,filters)] : tab === "tiktok" || tab === "snapchat" ? [renderPixelReceipts(tab,version)] : [])
   ] : [];
   stopRealtime();
   try {
@@ -397,6 +397,62 @@ function nativePixelSnapshots(rows,source){
     key:g.key,period_from:g.period_from,period_through:g.period_through,report_timezone:g.report_timezone,
     rows:[...expected,...[...g.events.keys()].filter(k=>!expected.includes(k)).sort()].map(event_name=>g.events.get(event_name)||{event_name,received_count:null,captured_at:null})
   }));
+}
+// WEB-99: original Google Ads named actions, not GA4 or campaign attribution.
+function googleNativeDay(rows, day) {
+  const matches = Array.isArray(rows) ? rows.filter(row => row.report_day === day) : [];
+  const row = matches.length === 1 ? matches[0] : {};
+  return ["phone","whatsapp"].map(key => {
+    const raw = row[key];
+    const value = typeof raw === "number" ? raw : typeof raw === "string" && /^\d+(\.\d+)?$/.test(raw) ? Number(raw) : NaN;
+    const observed = row[key+"_observed_at"];
+    return {key, value:Number.isFinite(value) && value >= 0 && observed && Number.isFinite(Date.parse(observed)) ? value : null, observed};
+  });
+}
+async function renderGoogleNativeContacts(version, filters) {
+  const panel = el("pixel-receipts");
+  const heading = document.createElement("h2");
+  heading.textContent = "Google Ads · جميع التحويلات للإجراءين";
+  const picker = document.createElement("select");
+  picker.setAttribute("aria-label","تاريخ إجراءات Google Ads");
+  const cards = document.createElement("div");
+  cards.className = "cards";
+  const note = document.createElement("small");
+  note.textContent = "جارٍ التحميل…";
+  panel.replaceChildren(heading,picker,cards,note);
+  panel.hidden = false;
+  picker.hidden = true;
+  const today = riyadhDay.format(new Date());
+  const [selectedFrom, selectedThrough] = filters.mode === "all" ? ["2026-11-22",today] : reportDays(filters);
+  const from = selectedFrom < "2026-11-22" ? "2026-11-22" : selectedFrom;
+  const through = selectedThrough;
+  const dayCount = (Date.parse(through)-Date.parse(from))/86400000;
+  let result = null;
+  if (Number.isInteger(dayCount) && dayCount >= 0 && dayCount <= 366 && through <= today) {
+    result = await client.rpc("safwat_google_zernio_contact_days",{p_from:from,p_through:through});
+  }
+  if (generation !== version || activeTab !== "google") return;
+  const valid = result && !result.error && Array.isArray(result.data);
+  const rows = valid ? result.data : [];
+  const show = day => {
+    cards.replaceChildren(...googleNativeDay(rows,day).map(item => {
+      const isPhone = item.key === "phone";
+      const label = (isPhone ? "هاتف" : "واتساب") + (item.value !== null ? " · رصد " + date.format(new Date(item.observed)) : "");
+      return measurementCard(isPhone ? "phone_button_click" : "whatsapp_button_click",label,item.value);
+    }));
+    note.textContent = "Zernio · Google Ads All conversions · 7911294143 / 7911401215 · تاريخ المصدر " + (day || "غير محدد") +
+      " · محدد التاريخ UTC؛ لم تثبت مطابقة توقيت التقرير أو اكتمال اليوم." +
+      (!result ? " النطاق غير مدعوم." : !valid ? " تعذرت القراءة." : "");
+  };
+  if (result && Number.isInteger(dayCount) && dayCount >= 0 && dayCount <= 366) {
+    for (let i=dayCount;i>=0;i--) {
+      const day = new Date(Date.parse(from)+i*86400000).toISOString().slice(0,10);
+      picker.add(new Option(day,day));
+    }
+    picker.hidden = false;
+    picker.onchange = () => show(picker.value);
+    picker.onchange();
+  } else show(through);
 }
 async function renderPixelReceipts(source, version) {
   const panel = el("pixel-receipts");
