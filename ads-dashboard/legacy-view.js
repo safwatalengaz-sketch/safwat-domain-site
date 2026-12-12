@@ -191,12 +191,13 @@ function snapGroup(title, group) {
 function snapPixelMarkup() {
  const {pixels}=d.snap;
  const index=Math.max(0,pixels.findIndex(row=>row.key===d.snap.pixelKey));
+ const picked=pixels[index];
  const dates=pixels.length?'<select id="snap-pixel-period" aria-label="فترة البيكسل الأصلية">'+pixels.map((row,i)=>
   '<option value="'+esc(row.key)+'" '+(i===index?'selected':'')+'>'+esc(row.label)+'</option>').join('')+'</select>':'';
  const unavailable=[{label:"هاتف",value:"غير متاح",icon:""},{label:"واتساب",value:"غير متاح",icon:""}];
  return '<section class="pane snap-group snap-pixel"><h2>أحداث البيكسل</h2>'+dates+
-  (pixels.length?snapCards(pixels[index].cards):snapCards(unavailable))+
-  '<small>'+(pixels.length?'أحدث رصد مستقل لكل حدث · لا يعني اكتمال تغطية اليوم.':'لا توجد لقطة متاحة.')+
+  (picked && !picked.missing?snapCards(picked.cards):snapCards(unavailable))+
+  '<small>'+(picked?.missing?'الفترة المحددة غير متاحة في أحدث قراءة.':picked?'أحدث رصد مستقل لكل حدث · لا يعني اكتمال تغطية اليوم.':'لا توجد لقطة متاحة.')+
   (d.snap.pixelStale?' · تعذّر تحديث البيكسل؛ القيم المعروضة من الرصد السابق.':'')+'</small></section>';
 }
 function bindSnapPixelPicker() {
@@ -224,8 +225,13 @@ addEventListener("message",event=>{
  if(Array.isArray(event.data?.snapPixels)) {
   const section=root.querySelector(".snap-pixel");
   const focused=document.activeElement?.id==="snap-pixel-period";
-  d.snap.pixels=event.data.snapPixels;
+  const prior=d.snap.pixels.find(row=>row.key===d.snap.pixelKey);
+  d.snap.pixels=[...event.data.snapPixels];
   d.snap.pixelStale=false;
+  // Keep the user's actual selection as unavailable, even on an empty success.
+  if (prior && !d.snap.pixels.some(row=>row.key===prior.key)) {
+   d.snap.pixels.push({key:prior.key,label:prior.label,missing:true});
+  }
   if(!d.snap.pixels.some(row=>row.key===d.snap.pixelKey)) d.snap.pixelKey=d.snap.pixels[0]?.key??null;
   if(section) {
    section.outerHTML=snapPixelMarkup();

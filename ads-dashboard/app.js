@@ -249,7 +249,7 @@ async function selectTab(tab) {
   try {
     assets ??= Promise.all([
       asset("legacy-view.css?v=snap-review-02", "text"),
-      asset("legacy-view.js?v=web99-native-stale-20261212", "text"),
+      asset("legacy-view.js?v=web99-native-missing-period-20261212", "text"),
       asset("brand.jpeg", "blob").then((blob) => new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(String(reader.result).split(",")[1]);
@@ -494,7 +494,9 @@ async function renderPixelReceipts(source, version, refresh = false) {
   const result = await client.rpc("safwat_v2_pixel_receipts",{source_name:source});
   if (generation !== version || activeTab !== source) return;
   // Read the current selection only after the response, not before awaiting it.
-  const selectedKey = refresh ? panel.querySelector("select")?.value : null;
+  const selectedPicker = refresh ? panel.querySelector("select") : null;
+  const selectedKey = selectedPicker?.value;
+  const selectedOption = selectedPicker?.selectedOptions?.[0];
   if (result.error || !Array.isArray(result.data)) {
     if (refresh) return null;
     note.textContent = "تعذّر قراءة البيكسل.";
@@ -505,9 +507,15 @@ async function renderPixelReceipts(source, version, refresh = false) {
     CUSTOM_EVENT_1:"هاتف",CUSTOM_EVENT_2:"واتساب"};
   const icons = {PhoneClick:"phone_button_click",WhatsAppClick:"whatsapp_button_click",CUSTOM_EVENT_1:"phone_button_click",CUSTOM_EVENT_2:"whatsapp_button_click"};
   const label = row => (names[row.event_name] || row.event_name) + (row.received_count != null && row.captured_at ? " · رصد " + date.format(new Date(row.captured_at)) : "");
-  const periodLabel = snapshot => snapshot.period_from+" – "+snapshot.period_through+" · "+snapshot.report_timezone;
+  const expected=source==="snapchat"?["CUSTOM_EVENT_1","CUSTOM_EVENT_2"]:["PhoneClick","WhatsAppClick"];
+  const missingPeriod="الفترة المحددة غير متاحة في أحدث قراءة.";
+  const periodLabel = snapshot => snapshot.retainedLabel ?? (snapshot.period_from+" – "+snapshot.period_through+" · "+snapshot.report_timezone);
+  // A successful but sparse response is not permission to change days.
+  if (source==="tiktok" && selectedKey && selectedOption && !snapshots.some(item=>item.key===selectedKey)) {
+    snapshots.push({key:selectedKey,retainedLabel:selectedOption.textContent,missing:true,
+      rows:expected.map(event_name=>({event_name,received_count:null,captured_at:null}))});
+  }
   if (!snapshots.length) {
-    const expected=source==="snapchat"?["CUSTOM_EVENT_1","CUSTOM_EVENT_2"]:["PhoneClick","WhatsAppClick"];
     cards.replaceChildren(...expected.map(event=>measurementCard(icons[event],names[event],null)));
     note.textContent = "لا توجد لقطات متحققة بالتوقيت الأصلي.";
     if (refresh && source !== "snapchat") panel.replaceChildren(heading,picker,cards,note);
@@ -521,7 +529,7 @@ async function renderPixelReceipts(source, version, refresh = false) {
     if (!snapshot) return;
     cards.replaceChildren(...snapshot.rows.map(row=>measurementCard(icons[row.event_name] || "website_page_view",
       label(row),row.received_count)));
-    nativeNoteText(note, "أحدث رصد مستقل لكل حدث · لا يعني اكتمال تغطية اليوم.");
+    nativeNoteText(note, snapshot.missing ? missingPeriod : "أحدث رصد مستقل لكل حدث · لا يعني اكتمال تغطية اليوم.");
   };
   picker.onchange();
   if (refresh && source !== "snapchat") panel.replaceChildren(heading,picker,cards,note);
@@ -1067,8 +1075,9 @@ async function refreshNativeCounters() {
         frame.contentWindow.postMessage({snapPixelError:true},"*");
         return;
       }
+      const retainedKey=frame.pixelKeys.includes(snapchatPixelKey)?snapchatPixelKey:null;
       frame.pixelKeys=snapshots.map(snapshot=>snapshot.key);
-      if (!frame.pixelKeys.includes(snapchatPixelKey)) snapchatPixelKey=null;
+      if (retainedKey && !frame.pixelKeys.includes(retainedKey)) frame.pixelKeys.push(retainedKey);
       frame.contentWindow.postMessage({snapPixels:snapshots},"*");
     } else if (!Array.isArray(snapshots)) {
       const note=panel.querySelector("small");
