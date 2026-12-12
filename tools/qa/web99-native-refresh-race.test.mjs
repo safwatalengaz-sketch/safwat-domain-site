@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 const source = readFileSync(new URL("../../ads-dashboard/app.js", import.meta.url), "utf8");
-const start = source.indexOf("function nativePixelSnapshots(");
+const start = source.indexOf("function nativeNoteText(");
 const end = source.indexOf("async function renderCurrentReport(", start);
 assert.ok(start >= 0 && end > start);
 const snippet = source.slice(start, end);
