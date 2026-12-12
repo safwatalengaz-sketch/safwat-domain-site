@@ -409,8 +409,9 @@ function googleNativeDay(rows, day) {
     return {key, value:Number.isFinite(value) && value >= 0 && observed && Number.isFinite(Date.parse(observed)) ? value : null, observed};
   });
 }
-async function renderGoogleNativeContacts(version, filters) {
+async function renderGoogleNativeContacts(version, filters, refresh = false) {
   const panel = el("pixel-receipts");
+  const selectedDay = refresh ? panel.querySelector("select")?.value : null;
   const heading = document.createElement("h2");
   heading.textContent = "Google Ads · جميع التحويلات للإجراءين";
   const picker = document.createElement("select");
@@ -419,8 +420,10 @@ async function renderGoogleNativeContacts(version, filters) {
   cards.className = "cards";
   const note = document.createElement("small");
   note.textContent = "جارٍ التحميل…";
-  panel.replaceChildren(heading,picker,cards,note);
-  panel.hidden = false;
+  if (!refresh) {
+    panel.replaceChildren(heading,picker,cards,note);
+    panel.hidden = false;
+  }
   picker.hidden = true;
   const today = riyadhDay.format(new Date());
   const [selectedFrom, selectedThrough] = filters.mode === "all" ? ["2026-11-22",today] : reportDays(filters);
@@ -433,6 +436,11 @@ async function renderGoogleNativeContacts(version, filters) {
   }
   if (generation !== version || activeTab !== "google") return;
   const valid = result && !result.error && Array.isArray(result.data);
+  if (refresh && !valid) {
+    const oldNote = panel.querySelector("small");
+    if (oldNote) oldNote.textContent = "تعذّر تحديث قراءة Google Ads؛ القيم المعروضة من الرصد السابق.";
+    return;
+  }
   const rows = valid ? result.data : [];
   const show = day => {
     cards.replaceChildren(...googleNativeDay(rows,day).map(item => {
@@ -450,11 +458,13 @@ async function renderGoogleNativeContacts(version, filters) {
       picker.add(new Option(day,day));
     }
     picker.hidden = false;
+    if (selectedDay && [...picker.options].some(option=>option.value===selectedDay)) picker.value=selectedDay;
     picker.onchange = () => show(picker.value);
     picker.onchange();
   } else show(through);
+  if (refresh) panel.replaceChildren(heading,picker,cards,note);
 }
-async function renderPixelReceipts(source, version) {
+async function renderPixelReceipts(source, version, refresh = false) {
   const panel = el("pixel-receipts");
   const heading = document.createElement("h2");
   heading.textContent = "أحداث البيكسل";
@@ -464,13 +474,17 @@ async function renderPixelReceipts(source, version) {
   cards.className = "cards";
   const note = document.createElement("small");
   note.textContent = "جارٍ التحميل…";
-  panel.replaceChildren(heading,picker,cards,note);
+  const selectedKey = refresh ? panel.querySelector("select")?.value : null;
+  if (!refresh) {
+    panel.replaceChildren(heading,picker,cards,note);
+    panel.hidden = false;
+  }
   picker.hidden = true;
-  panel.hidden = false;
   const result = await client.rpc("safwat_v2_pixel_receipts",{source_name:source});
   if (generation !== version || activeTab !== source) return;
-  if (result.error || !Array.isArray(result.data) || !result.data.length) {
-    note.textContent = result.error ? "تعذّر قراءة البيكسل." : "لا توجد لقطات متحققة.";
+  if (result.error || !Array.isArray(result.data)) {
+    if (refresh) return null;
+    note.textContent = "تعذّر قراءة البيكسل.";
     return;
   }
   const snapshots = nativePixelSnapshots(result.data,source);
@@ -480,10 +494,14 @@ async function renderPixelReceipts(source, version) {
   const label = row => (names[row.event_name] || row.event_name) + (row.received_count != null && row.captured_at ? " · رصد " + date.format(new Date(row.captured_at)) : "");
   const periodLabel = snapshot => snapshot.period_from+" – "+snapshot.period_through+" · "+snapshot.report_timezone;
   if (!snapshots.length) {
+    const expected=source==="snapchat"?["CUSTOM_EVENT_1","CUSTOM_EVENT_2"]:["PhoneClick","WhatsAppClick"];
+    cards.replaceChildren(...expected.map(event=>measurementCard(icons[event],names[event],null)));
     note.textContent = "لا توجد لقطات متحققة بالتوقيت الأصلي.";
+    if (refresh && source !== "snapchat") panel.replaceChildren(heading,picker,cards,note);
     return [];
   }
   for (const snapshot of snapshots) picker.add(new Option(periodLabel(snapshot),snapshot.key));
+  if (selectedKey && snapshots.some(snapshot=>snapshot.key===selectedKey)) picker.value=selectedKey;
   picker.hidden = false;
   picker.onchange = () => {
     const snapshot = snapshots.find(item => item.key === picker.value);
@@ -493,6 +511,7 @@ async function renderPixelReceipts(source, version) {
     note.textContent = "أحدث رصد مستقل لكل حدث · لا يعني اكتمال تغطية اليوم.";
   };
   picker.onchange();
+  if (refresh && source !== "snapchat") panel.replaceChildren(heading,picker,cards,note);
   return snapshots.map(snapshot=>({
     key:snapshot.key,
     label:periodLabel(snapshot),
@@ -1012,11 +1031,55 @@ el("report-campaign").onchange = () => {
   el("filters").requestSubmit();
 };
 for (const id of ["property","traffic","testing"]) el(id).onchange = () => el("filters").requestSubmit();
+// Native source readings are independent of first-party measurement. Do not reload
+// charts or reset the selected native period when refreshing their counters.
+let nativeRefreshVersion = null;
+async function refreshNativeCounters() {
+  const tab=activeTab, version=generation;
+  if (role!=="OWNER_ADMIN" || !["google","snapchat","tiktok"].includes(tab) || nativeRefreshVersion===version) return;
+  const panel=el("pixel-receipts");
+  const frame=tab==="snapchat"?el("report").querySelector("iframe[data-integrated-snap]"):null;
+  if (tab==="snapchat" ? !frame : panel.hidden || !panel.querySelector("small")) return;
+  nativeRefreshVersion=version;
+  try {
+    if (tab==="google") {
+      await renderGoogleNativeContacts(version,{...reportFilters,campaign:campaignSelections[tab]},true);
+      return;
+    }
+    const snapshots=await renderPixelReceipts(tab,version,true);
+    if (generation!==version || activeTab!==tab || role!=="OWNER_ADMIN") return;
+    if (tab==="snapchat") {
+      if (frame!==el("report").querySelector("iframe[data-integrated-snap]")) return;
+      if (!Array.isArray(snapshots)) {
+        frame.contentWindow.postMessage({snapPixelError:true},"*");
+        return;
+      }
+      frame.pixelKeys=snapshots.map(snapshot=>snapshot.key);
+      if (!frame.pixelKeys.includes(snapchatPixelKey)) snapchatPixelKey=null;
+      frame.contentWindow.postMessage({snapPixels:snapshots},"*");
+    } else if (!Array.isArray(snapshots)) {
+      const note=panel.querySelector("small");
+      if (note) note.textContent="تعذّر تحديث البيكسل؛ القيم المعروضة من الرصد السابق.";
+    }
+  } catch {
+    if (generation!==version || activeTab!==tab || role!=="OWNER_ADMIN") return;
+    if (frame && frame===el("report").querySelector("iframe[data-integrated-snap]")) frame.contentWindow.postMessage({snapPixelError:true},"*");
+    else {
+      const note=panel.querySelector("small");
+      if (note) note.textContent="تعذّر التحديث؛ القيم المعروضة من الرصد السابق.";
+    }
+  } finally {
+    if (nativeRefreshVersion===version) nativeRefreshVersion=null;
+  }
+}
 // A newly received event can enter the time window after its Realtime notification.
 setInterval(() => {
   if (document.hidden) return;
   if (activeTab === "website") void refreshLive();
-  else void refreshPlatformSite({...reportFilters,campaign:campaignSelections[activeTab]});
+  else {
+    void refreshPlatformSite({...reportFilters,campaign:campaignSelections[activeTab]});
+    void refreshNativeCounters();
+  }
 }, 30000);
 
 

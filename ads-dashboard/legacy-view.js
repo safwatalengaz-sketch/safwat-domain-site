@@ -188,21 +188,51 @@ function snapGroup(title, group) {
  return '<section class="pane snap-group"><h2>'+title+'</h2>'+snapCards(group.cards)+
   (group.status?'<small>'+esc(group.status)+'</small>':'')+'</section>';
 }
-function snapchatMeasurements() {
- const {site,contact,pixels}=d.snap;
+function snapPixelMarkup() {
+ const {pixels}=d.snap;
  const index=Math.max(0,pixels.findIndex(row=>row.key===d.snap.pixelKey));
  const dates=pixels.length?'<select id="snap-pixel-period" aria-label="فترة البيكسل الأصلية">'+pixels.map((row,i)=>
   '<option value="'+esc(row.key)+'" '+(i===index?'selected':'')+'>'+esc(row.label)+'</option>').join('')+'</select>':'';
- const pixel='<section class="pane snap-group snap-pixel"><h2>أحداث البيكسل</h2>'+dates+
-  (pixels.length?snapCards(pixels[index].cards)+'<small>الفترة الأصلية للبيكسل</small>':'<small>لا توجد لقطة متاحة.</small>')+'</section>';
+ const unavailable=[{label:"هاتف",value:"غير متاح",icon:""},{label:"واتساب",value:"غير متاح",icon:""}];
+ return '<section class="pane snap-group snap-pixel"><h2>أحداث البيكسل</h2>'+dates+
+  (pixels.length?snapCards(pixels[index].cards)+'<small>أحدث رصد مستقل لكل حدث · لا يعني اكتمال تغطية اليوم.</small>':snapCards(unavailable)+'<small>لا توجد لقطة متاحة.</small>')+'</section>';
+}
+function bindSnapPixelPicker() {
+ root.querySelector("#snap-pixel-period")?.addEventListener("change",event=>{
+  d.snap.pixelKey=event.target.value;
+  parent.postMessage({snapPixelKey:d.snap.pixelKey},"*");
+  const section=root.querySelector(".snap-pixel");
+  if(section) section.outerHTML=snapPixelMarkup();
+  bindSnapPixelPicker();
+  root.querySelector("#snap-pixel-period")?.focus();
+ });
+}
+function snapchatMeasurements() {
+ const {site,contact}=d.snap;
  return '<div class="snap-measurements"><div id="snap-site">'+snapGroup("قياس الموقع",site)+'</div>'+
-  snapGroup("تحويلات منسوبة للإعلانات",contact)+pixel+'</div>';
+  snapGroup("تحويلات منسوبة للإعلانات",contact)+snapPixelMarkup()+'</div>';
 }
 addEventListener("message",event=>{
- if(event.source!==parent || !d.snap || !Array.isArray(event.data?.snapSite?.cards)) return;
- d.snap.site=event.data.snapSite;
- const section=root.querySelector("#snap-site");
- if(section) section.innerHTML=snapGroup("قياس الموقع",d.snap.site);
+ if(event.source!==parent || !d.snap) return;
+ if(Array.isArray(event.data?.snapSite?.cards)) {
+  d.snap.site=event.data.snapSite;
+  const section=root.querySelector("#snap-site");
+  if(section) section.innerHTML=snapGroup("قياس الموقع",d.snap.site);
+ }
+ if(Array.isArray(event.data?.snapPixels)) {
+  const section=root.querySelector(".snap-pixel");
+  const focused=document.activeElement?.id==="snap-pixel-period";
+  d.snap.pixels=event.data.snapPixels;
+  if(!d.snap.pixels.some(row=>row.key===d.snap.pixelKey)) d.snap.pixelKey=d.snap.pixels[0]?.key??null;
+  if(section) {
+   section.outerHTML=snapPixelMarkup();
+   bindSnapPixelPicker();
+   if(focused) root.querySelector("#snap-pixel-period")?.focus();
+  }
+ } else if(event.data?.snapPixelError===true) {
+  const note=root.querySelector(".snap-pixel small");
+  if(note) note.textContent="تعذّر تحديث البيكسل؛ القيم المعروضة من الرصد السابق.";
+ }
 });
 function render(){
  const hash=document.body.dataset.platform;
@@ -263,7 +293,7 @@ function render(){
  (p==="snapchat"&&d.snap?snapchatMeasurements():"")+'<div class="desk">'+chartMarkup(series,chosen,effective,daily.some(r=>r.clicks!=null))+'<aside class="panelside">'+indicators(p,s)+eventSection(p,s)+'</aside></div><div class="lower">'+campaignShares(p,selected?[selected]:rows,s)+flow(p,s)+'</div>'+
  '<div class="source data-note">'+names[p]+' Ads · <bdi>'+label(period)+'</bdi>'+currencyNote(p)+(p==="google"&&!d.reportCurrency?" · البلاغ 9-1824000042303":"")+'</div>';
  topbar.querySelectorAll("[data-platform]").forEach(b=>b.addEventListener("click",()=>{document.body.dataset.platform=b.dataset.platform;render();}));
- root.querySelector("#snap-pixel-period")?.addEventListener("change",event=>{d.snap.pixelKey=event.target.value;parent.postMessage({snapPixelKey:d.snap.pixelKey},"*");render();root.querySelector("#snap-pixel-period")?.focus();});
+ bindSnapPixelPicker();
  root.querySelector("#custom-range")?.addEventListener("submit",event=>{
    event.preventDefault();
    const {from,to}=event.currentTarget.elements;
