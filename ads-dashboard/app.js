@@ -249,7 +249,7 @@ async function selectTab(tab) {
   try {
     assets ??= Promise.all([
       asset("legacy-view.css?v=snap-review-02", "text"),
-      asset("legacy-view.js?v=web99-native-refresh-20261212", "text"),
+      asset("legacy-view.js?v=web99-native-stale-20261212", "text"),
       asset("brand.jpeg", "blob").then((blob) => new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(String(reader.result).split(",")[1]);
@@ -377,6 +377,17 @@ addEventListener("message", event => {
   if (activeTab === "snapchat" && frame?.pixelKeys && event.source === frame.contentWindow &&
       frame.pixelKeys.includes(event.data?.snapPixelKey)) snapchatPixelKey = event.data.snapPixelKey;
 });
+// Retain the last successful observation and refresh warning when a period is changed.
+function nativeNoteText(note, base) {
+  if (!note) return;
+  note.nativeBaseText = base;
+  note.textContent = base + (note.nativeStaleMessage ? " · " + note.nativeStaleMessage : "");
+}
+function markNativeStale(note, message) {
+  if (!note) return;
+  note.nativeStaleMessage = message;
+  nativeNoteText(note, note.nativeBaseText ?? note.textContent);
+}
 function nativePixelSnapshots(rows,source){
   const expected=source==="snapchat"?["CUSTOM_EVENT_1","CUSTOM_EVENT_2"]:["PhoneClick","WhatsAppClick"];
   const groups=new Map();
@@ -439,7 +450,7 @@ async function renderGoogleNativeContacts(version, filters, refresh = false) {
   const valid = result && !result.error && Array.isArray(result.data);
   if (refresh && !valid) {
     const oldNote = panel.querySelector("small");
-    if (oldNote) oldNote.textContent = "تعذّر تحديث قراءة Google Ads؛ القيم المعروضة من الرصد السابق.";
+    markNativeStale(oldNote, "تعذّر تحديث قراءة Google Ads؛ القيم المعروضة من الرصد السابق.");
     return;
   }
   const rows = valid ? result.data : [];
@@ -449,9 +460,9 @@ async function renderGoogleNativeContacts(version, filters, refresh = false) {
       const label = (isPhone ? "هاتف" : "واتساب") + (item.value !== null ? " · رصد " + date.format(new Date(item.observed)) : "");
       return measurementCard(isPhone ? "phone_button_click" : "whatsapp_button_click",label,item.value);
     }));
-    note.textContent = "Zernio · Google Ads All conversions · 7911294143 / 7911401215 · تاريخ المصدر " + (day || "غير محدد") +
+    nativeNoteText(note, "Zernio · Google Ads All conversions · 7911294143 / 7911401215 · تاريخ المصدر " + (day || "غير محدد") +
       " · محدد التاريخ UTC؛ لم تثبت مطابقة توقيت التقرير أو اكتمال اليوم." +
-      (!result ? " النطاق غير مدعوم." : !valid ? " تعذرت القراءة." : "");
+      (!result ? " النطاق غير مدعوم." : !valid ? " تعذرت القراءة." : ""));
   };
   if (result && Number.isInteger(dayCount) && dayCount >= 0 && dayCount <= 366) {
     for (let i=dayCount;i>=0;i--) {
@@ -510,7 +521,7 @@ async function renderPixelReceipts(source, version, refresh = false) {
     if (!snapshot) return;
     cards.replaceChildren(...snapshot.rows.map(row=>measurementCard(icons[row.event_name] || "website_page_view",
       label(row),row.received_count)));
-    note.textContent = "أحدث رصد مستقل لكل حدث · لا يعني اكتمال تغطية اليوم.";
+    nativeNoteText(note, "أحدث رصد مستقل لكل حدث · لا يعني اكتمال تغطية اليوم.");
   };
   picker.onchange();
   if (refresh && source !== "snapchat") panel.replaceChildren(heading,picker,cards,note);
@@ -1061,14 +1072,14 @@ async function refreshNativeCounters() {
       frame.contentWindow.postMessage({snapPixels:snapshots},"*");
     } else if (!Array.isArray(snapshots)) {
       const note=panel.querySelector("small");
-      if (note) note.textContent="تعذّر تحديث البيكسل؛ القيم المعروضة من الرصد السابق.";
+      markNativeStale(note,"تعذّر تحديث البيكسل؛ القيم المعروضة من الرصد السابق.");
     }
   } catch {
     if (generation!==version || activeTab!==tab || role!=="OWNER_ADMIN") return;
     if (frame && frame===el("report").querySelector("iframe[data-integrated-snap]")) frame.contentWindow.postMessage({snapPixelError:true},"*");
     else {
       const note=panel.querySelector("small");
-      if (note) note.textContent="تعذّر التحديث؛ القيم المعروضة من الرصد السابق.";
+      markNativeStale(note,"تعذّر التحديث؛ القيم المعروضة من الرصد السابق.");
     }
   } finally {
     if (nativeRefreshVersion===version) nativeRefreshVersion=null;

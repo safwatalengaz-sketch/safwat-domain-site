@@ -195,7 +195,9 @@ function snapPixelMarkup() {
   '<option value="'+esc(row.key)+'" '+(i===index?'selected':'')+'>'+esc(row.label)+'</option>').join('')+'</select>':'';
  const unavailable=[{label:"هاتف",value:"غير متاح",icon:""},{label:"واتساب",value:"غير متاح",icon:""}];
  return '<section class="pane snap-group snap-pixel"><h2>أحداث البيكسل</h2>'+dates+
-  (pixels.length?snapCards(pixels[index].cards)+'<small>أحدث رصد مستقل لكل حدث · لا يعني اكتمال تغطية اليوم.</small>':snapCards(unavailable)+'<small>لا توجد لقطة متاحة.</small>')+'</section>';
+  (pixels.length?snapCards(pixels[index].cards):snapCards(unavailable))+
+  '<small>'+(pixels.length?'أحدث رصد مستقل لكل حدث · لا يعني اكتمال تغطية اليوم.':'لا توجد لقطة متاحة.')+
+  (d.snap.pixelStale?' · تعذّر تحديث البيكسل؛ القيم المعروضة من الرصد السابق.':'')+'</small></section>';
 }
 function bindSnapPixelPicker() {
  root.querySelector("#snap-pixel-period")?.addEventListener("change",event=>{
@@ -223,6 +225,7 @@ addEventListener("message",event=>{
   const section=root.querySelector(".snap-pixel");
   const focused=document.activeElement?.id==="snap-pixel-period";
   d.snap.pixels=event.data.snapPixels;
+  d.snap.pixelStale=false;
   if(!d.snap.pixels.some(row=>row.key===d.snap.pixelKey)) d.snap.pixelKey=d.snap.pixels[0]?.key??null;
   if(section) {
    section.outerHTML=snapPixelMarkup();
@@ -230,8 +233,9 @@ addEventListener("message",event=>{
    if(focused) root.querySelector("#snap-pixel-period")?.focus();
   }
  } else if(event.data?.snapPixelError===true) {
+  d.snap.pixelStale=true;
   const note=root.querySelector(".snap-pixel small");
-  if(note) note.textContent="تعذّر تحديث البيكسل؛ القيم المعروضة من الرصد السابق.";
+  if(note && !note.textContent.includes("تعذّر تحديث البيكسل")) note.textContent+=" · تعذّر تحديث البيكسل؛ القيم المعروضة من الرصد السابق.";
  }
 });
 function render(){
