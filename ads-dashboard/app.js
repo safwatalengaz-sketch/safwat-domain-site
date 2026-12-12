@@ -249,7 +249,7 @@ async function selectTab(tab) {
   try {
     assets ??= Promise.all([
       asset("legacy-view.css?v=snap-review-02", "text"),
-      asset("legacy-view.js?v=snap-review-02", "text"),
+      asset("legacy-view.js?v=web99-native-refresh-20261212", "text"),
       asset("brand.jpeg", "blob").then((blob) => new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(String(reader.result).split(",")[1]);
@@ -1039,7 +1039,7 @@ async function refreshNativeCounters() {
   if (role!=="OWNER_ADMIN" || !["google","snapchat","tiktok"].includes(tab) || nativeRefreshVersion===version) return;
   const panel=el("pixel-receipts");
   const frame=tab==="snapchat"?el("report").querySelector("iframe[data-integrated-snap]"):null;
-  if (tab==="snapchat" ? !frame : panel.hidden || !panel.querySelector("small")) return;
+  if (tab==="snapchat" ? !frame : panel.hidden || !panel.querySelector("small") || panel.querySelector("small").textContent==="جارٍ التحميل…") return;
   nativeRefreshVersion=version;
   try {
     if (tab==="google") {
