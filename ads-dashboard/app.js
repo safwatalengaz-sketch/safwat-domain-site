@@ -411,7 +411,6 @@ function googleNativeDay(rows, day) {
 }
 async function renderGoogleNativeContacts(version, filters, refresh = false) {
   const panel = el("pixel-receipts");
-  const selectedDay = refresh ? panel.querySelector("select")?.value : null;
   const heading = document.createElement("h2");
   heading.textContent = "Google Ads · جميع التحويلات للإجراءين";
   const picker = document.createElement("select");
@@ -435,6 +434,8 @@ async function renderGoogleNativeContacts(version, filters, refresh = false) {
     result = await client.rpc("safwat_google_zernio_contact_days",{p_from:from,p_through:through});
   }
   if (generation !== version || activeTab !== "google") return;
+  // Preserve a selection changed while the refresh RPC was in flight.
+  const selectedDay = refresh ? panel.querySelector("select")?.value : null;
   const valid = result && !result.error && Array.isArray(result.data);
   if (refresh && !valid) {
     const oldNote = panel.querySelector("small");
@@ -474,7 +475,6 @@ async function renderPixelReceipts(source, version, refresh = false) {
   cards.className = "cards";
   const note = document.createElement("small");
   note.textContent = "جارٍ التحميل…";
-  const selectedKey = refresh ? panel.querySelector("select")?.value : null;
   if (!refresh) {
     panel.replaceChildren(heading,picker,cards,note);
     panel.hidden = false;
@@ -482,6 +482,8 @@ async function renderPixelReceipts(source, version, refresh = false) {
   picker.hidden = true;
   const result = await client.rpc("safwat_v2_pixel_receipts",{source_name:source});
   if (generation !== version || activeTab !== source) return;
+  // Read the current selection only after the response, not before awaiting it.
+  const selectedKey = refresh ? panel.querySelector("select")?.value : null;
   if (result.error || !Array.isArray(result.data)) {
     if (refresh) return null;
     note.textContent = "تعذّر قراءة البيكسل.";
