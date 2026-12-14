@@ -503,6 +503,9 @@ async function renderPixelReceipts(source, version, refresh = false) {
     return;
   }
   const snapshots = nativePixelSnapshots(result.data,source);
+  // A missing native observation is not permission to default to yesterday.
+  // Use only previously observed pixel identities and their own report timezone.
+  const currentDay = new Intl.DateTimeFormat("sv-SE",{timeZone:source==="snapchat"?"Asia/Riyadh":"UTC",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
   const names = {Pageview:"مشاهدات الصفحة", PAGE_VIEW:"مشاهدات الصفحة", Contact:"تواصل", PhoneClick:"هاتف", WhatsAppClick:"واتساب",
     CUSTOM_EVENT_1:"هاتف",CUSTOM_EVENT_2:"واتساب"};
   const icons = {PhoneClick:"phone_button_click",WhatsAppClick:"whatsapp_button_click",CUSTOM_EVENT_1:"phone_button_click",CUSTOM_EVENT_2:"whatsapp_button_click"};
@@ -510,6 +513,17 @@ async function renderPixelReceipts(source, version, refresh = false) {
   const expected=source==="snapchat"?["CUSTOM_EVENT_1","CUSTOM_EVENT_2"]:["PhoneClick","WhatsAppClick"];
   const missingPeriod="الفترة المحددة غير متاحة في أحدث قراءة.";
   const periodLabel = snapshot => snapshot.retainedLabel ?? (snapshot.period_from+" – "+snapshot.period_through+" · "+snapshot.report_timezone);
+  const identities=new Map();
+  for(const snapshot of snapshots){
+    const pixelId=snapshot.key.split("|")[0];
+    identities.set(pixelId+"|"+snapshot.report_timezone,{pixelId,zone:snapshot.report_timezone});
+  }
+  for(const {pixelId,zone} of identities.values()){
+    const key=[pixelId,currentDay,currentDay,zone].join("|");
+    if(!snapshots.some(item=>item.key===key)) snapshots.push({key,period_from:currentDay,period_through:currentDay,report_timezone:zone,missing:true,
+      rows:expected.map(event_name=>({event_name,received_count:null,captured_at:null}))});
+  }
+  snapshots.sort((a,b)=>b.period_through.localeCompare(a.period_through)||b.period_from.localeCompare(a.period_from)||a.key.localeCompare(b.key));
   // A successful but sparse response is not permission to change days.
   if (source==="tiktok" && selectedKey && selectedOption && !snapshots.some(item=>item.key===selectedKey)) {
     snapshots.push({key:selectedKey,retainedLabel:selectedOption.textContent,missing:true,
@@ -517,7 +531,7 @@ async function renderPixelReceipts(source, version, refresh = false) {
   }
   if (!snapshots.length) {
     cards.replaceChildren(...expected.map(event=>measurementCard(icons[event],names[event],null)));
-    note.textContent = "لا توجد لقطات متحققة بالتوقيت الأصلي.";
+    note.textContent = "لا توجد لقطات متحققة بالتوقيت الأصلي؛ تاريخ المصدر الحالي " + currentDay + " غير متاح.";
     if (refresh && source !== "snapchat") panel.replaceChildren(heading,picker,cards,note);
     return [];
   }
@@ -536,6 +550,7 @@ async function renderPixelReceipts(source, version, refresh = false) {
   return snapshots.map(snapshot=>({
     key:snapshot.key,
     label:periodLabel(snapshot),
+    missing:snapshot.missing===true,
     cards:snapshot.rows.map(row=>({label:label(row),value:row.received_count == null ? "غير متاح" : number.format(row.received_count),
       icon:metricIcons[icons[row.event_name] || "website_page_view"]}))
   }));

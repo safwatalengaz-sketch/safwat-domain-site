@@ -39,6 +39,12 @@ const stale=/الرصد السابق/;
    const values=tab==="snapchat"?f.locator(".snap-pixel article strong"):page.locator("#pixel-receipts article b");
    const note=tab==="snapchat"?f.locator(".snap-pixel small"):page.locator("#pixel-receipts small");
    const mock=async data=>{await page.evaluate(data=>{const p=api.refreshNativeCounters();release(data?{data,error:null}:{data:null,error:{message:"fixture failure"}});return p;},data);await page.waitForTimeout(100);};
+   if(tab!=="google"){
+     const today=new Intl.DateTimeFormat("sv-SE",{timeZone:tab==="snapchat"?"Asia/Riyadh":"UTC",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+     a.equal(await select.inputValue(),key(today),tab+" initial render must select current native day");
+     a.deepEqual(await values.allTextContents(),["غير متاح","غير متاح"]);
+     a.match(await note.textContent(),/الفترة المحددة غير متاحة/);
+   }
    await select.selectOption(key(days[1]));a.deepEqual(await values.allTextContents(),tab==="google"?["2","1"]:["2","2"]);
    await select.selectOption(key(days[0])); 
    const sparse=tab==="google"?data.slice(1):data.filter(row=>row.period_from===days[1]).map(row=>({...row,received_count:9}));
@@ -59,6 +65,15 @@ const stale=/الرصد السابق/;
    await mock(zero);a.equal(await select.inputValue(),key(days[0]));
    a.deepEqual(await values.allTextContents(),tab==="google"?["0","0"]:["0","2"]);
    a.doesNotMatch(await note.textContent(),/الفترة المحددة غير متاحة|الرصد السابق/);
+   if(tab!=="google"){
+     const today=new Intl.DateTimeFormat("sv-SE",{timeZone:tab==="snapchat"?"Asia/Riyadh":"UTC",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+     await select.selectOption(key(today));
+     a.deepEqual(await values.allTextContents(),["غير متاح","غير متاح"]);
+     await mock([...zero,row(today,phone,0,zone),row(today,wa,3,zone)]);
+     a.equal(await select.inputValue(),key(today));
+     a.deepEqual(await values.allTextContents(),["0","3"]);
+     a.doesNotMatch(await note.textContent(),/الفترة المحددة غير متاحة|الرصد السابق/);
+   }
    a.deepEqual(errors,[]);
    console.log(width+" "+tab+" passed: sparse, empty, failed, and original day returns with explicit zero");
    page.removeAllListeners("pageerror");
