@@ -1,0 +1,31 @@
+name: QA WEB-99 native counters (isolated)
+on:
+  push:
+    branches:
+      - qa/web99-native-missing-period-20261212
+permissions:
+  contents: read
+jobs:
+  native-counter-fixtures:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax and isolated unit regressions
+        run: |
+          node --check ads-dashboard/app.js
+          node --check ads-dashboard/legacy-view.js
+          node --test tools/qa/web99-native-refresh-race.test.mjs tools/qa/web99-native-stale-selection.test.mjs
+      - name: Install pinned browser test dependencies
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+        run: |
+          npm install --prefix "$RUNNER_TEMP/web99-qa" --no-audit --no-fund --ignore-scripts --save-exact playwright@1.49.1 @sparticuz/chromium@131.0.1
+      - name: Isolated browser fixture regression
+        run: |
+          NODE_PATH="$RUNNER_TEMP/web99-qa/node_modules" node tools/qa/web99-native-missing-period.chromium.cjs
