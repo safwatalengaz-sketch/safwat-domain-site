@@ -265,7 +265,8 @@ async function selectTab(tab) {
       contact: readMetricGroup("contact-history","contact-history"),
       attribution:filters.mode === "all" ? null : supplemental[1]?.value ?? null,
       pixelKey:snapchatPixelKey,
-      pixels:supplemental[2]?.value ?? []
+      pixels:supplemental[2]?.value ?? [],
+      pixelInitialError:!Array.isArray(supplemental[2]?.value)
     } : null;
     const data = JSON.stringify({ ...archive, ...reportModel, brand, snap }).replaceAll("<", "\\u003c");
     const frame = document.createElement("iframe");
@@ -442,7 +443,11 @@ async function renderGoogleNativeContacts(version, filters, refresh = false) {
   const dayCount = (Date.parse(through)-Date.parse(from))/86400000;
   let result = null;
   if (Number.isInteger(dayCount) && dayCount >= 0 && dayCount <= 366 && through <= today) {
-    result = await client.rpc("safwat_google_zernio_contact_days",{p_from:from,p_through:through});
+    try {
+      result = await client.rpc("safwat_google_zernio_contact_days",{p_from:from,p_through:through});
+    } catch {
+      result = {error:true,data:null};
+    }
   }
   if (generation !== version || activeTab !== "google") return;
   // Preserve a selection changed while the refresh RPC was in flight.
@@ -491,16 +496,22 @@ async function renderPixelReceipts(source, version, refresh = false) {
     panel.hidden = false;
   }
   picker.hidden = true;
-  const result = await client.rpc("safwat_v2_pixel_receipts",{source_name:source});
+  let result;
+  try {
+    result = await client.rpc("safwat_v2_pixel_receipts",{source_name:source});
+  } catch {
+    result = {error:true,data:null};
+  }
   if (generation !== version || activeTab !== source) return;
   // Read the current selection only after the response, not before awaiting it.
   const selectedPicker = refresh ? panel.querySelector("select") : null;
   const selectedKey = selectedPicker?.value;
   const selectedOption = selectedPicker?.selectedOptions?.[0];
-  if (result.error || !Array.isArray(result.data)) {
+  if (!result || result.error || !Array.isArray(result.data)) {
     if (refresh) return null;
-    note.textContent = "تعذّر قراءة البيكسل.";
-    return;
+    cards.replaceChildren(measurementCard("phone_button_click","هاتف",null),measurementCard("whatsapp_button_click","واتساب",null));
+    nativeNoteText(note,"تعذّر قراءة البيكسل؛ لا توجد قراءة مؤكدة.");
+    return null;
   }
   const snapshots = nativePixelSnapshots(result.data,source);
   // A missing native observation is not permission to default to yesterday.
