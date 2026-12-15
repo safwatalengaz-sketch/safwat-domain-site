@@ -11,7 +11,7 @@ const row=(d,event,n,zone)=>({pixel_id:"fixture",period_from:d,period_through:d,
 const setup=`const el=id=>document.getElementById(id), number=new Intl.NumberFormat("ar-SA-u-nu-latn"), date=new Intl.DateTimeFormat("ar-SA",{dateStyle:"short",timeStyle:"short",timeZone:"Asia/Riyadh"}), riyadhDay={format:()=> "2026-12-12"},reportDays=()=>["2026-12-10","2026-12-11"],metricIcons={};
 function metricIcon(){return document.createElement("i");}
 const role="OWNER_ADMIN", generation=1, reportFilters={mode:"7"},campaignSelections={};
-const client={rpc:()=>new Promise(resolve=>window.release=resolve)};`;
+const client={rpc:()=>new Promise((resolve,reject)=>{window.release=resolve;window.rejectRead=reject;})};`;
 const stale=/الرصد السابق/;
 (async()=>{
  const browser=await chromium.launch({executablePath:await portable.executablePath(),headless:true,args:portable.args});
@@ -25,20 +25,26 @@ const stale=/الرصد السابق/;
    const key=d=>tab==="google"?d:["fixture",d,d,zone].join("|");
    await page.setContent('<section id="pixel-receipts"></section><div id="report"></div>');
    await page.addScriptTag({content:setup+"\nconst activeTab="+JSON.stringify(tab)+";\n"+parentListener+"\n"+core+"\nwindow.api={renderGoogleNativeContacts,renderPixelReceipts,refreshNativeCounters};"});
-   await page.evaluate(async({tab,data,child})=>{
+   await page.evaluate(async({tab,child,throwInitial})=>{
      const promise=tab==="google"?api.renderGoogleNativeContacts(1,{mode:"7"}):api.renderPixelReceipts(tab,1);
-     release({data,error:null});const initial=await promise;
+     if(throwInitial) rejectRead(new Error("fixture initial RPC rejection"));
+     else release({data:null,error:{message:"fixture initial RPC error"}});
+     const initial=(await promise)??[];
      if(tab!=="snapchat") return;
      const frame=document.createElement("iframe");frame.dataset.integratedSnap="true";frame.setAttribute("sandbox","allow-scripts");frame.pixelKeys=initial.map(x=>x.key);
-     const d=JSON.stringify({snap:{pixels:initial,pixelKey:null}}).replaceAll("<","\\u003c");
+     const d=JSON.stringify({snap:{pixels:initial,pixelKey:null,pixelInitialError:true}}).replaceAll("<","\\u003c");
      frame.srcdoc='<div id="dashboard"></div><script>const d='+d+';const root=document.getElementById("dashboard");\n'+child+'\nroot.innerHTML=snapPixelMarkup();bindSnapPixelPicker();</'+'script>';
      document.getElementById("report").append(frame);
-   },{tab,data,child});
+   },{tab,child,throwInitial:width===390});
    const f=page.frameLocator("iframe");
    const select=tab==="snapchat"?f.locator("#snap-pixel-period"):page.locator("#pixel-receipts select");
    const values=tab==="snapchat"?f.locator(".snap-pixel article strong"):page.locator("#pixel-receipts article b");
    const note=tab==="snapchat"?f.locator(".snap-pixel small"):page.locator("#pixel-receipts small");
    const mock=async data=>{await page.evaluate(data=>{const p=api.refreshNativeCounters();release(data?{data,error:null}:{data:null,error:{message:"fixture failure"}});return p;},data);await page.waitForTimeout(100);};
+   a.deepEqual(await values.allTextContents(),["غير متاح","غير متاح"],tab+" first read failure must render unknowns");
+   a.match(await note.textContent(),/تعذّ?ر(?:ت)? القراءة|تعذّر قراءة البيكسل/,tab+" first read failure must show a warning");
+   await mock(data);
+   a.doesNotMatch(await note.textContent(),/تعذّ?ر(?:ت)? القراءة|تعذّر قراءة البيكسل/,tab+" first scheduled refresh must recover");
    if(tab!=="google"){
      const today=new Intl.DateTimeFormat("sv-SE",{timeZone:tab==="snapchat"?"Asia/Riyadh":"UTC",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
      a.equal(await select.inputValue(),key(today),tab+" initial render must select current native day");
