@@ -197,7 +197,7 @@ function snapPixelMarkup() {
  const unavailable=[{label:"هاتف",value:"غير متاح",icon:""},{label:"واتساب",value:"غير متاح",icon:""}];
  return '<section class="pane snap-group snap-pixel"><h2>أحداث البيكسل</h2>'+dates+
   (picked && !picked.missing?snapCards(picked.cards):snapCards(unavailable))+
-  '<small>'+(picked?.missing?'الفترة المحددة غير متاحة في أحدث قراءة.':picked?'أحدث رصد مستقل لكل حدث · لا يعني اكتمال تغطية اليوم.':'لا توجد لقطة متاحة.')+
+  '<small>'+(picked?.missing?'الفترة المحددة غير متاحة في أحدث قراءة.':picked?'أحدث رصد مستقل لكل حدث · لا يعني اكتمال تغطية اليوم.':d.snap.pixelInitialError?'تعذّر قراءة البيكسل؛ لا توجد قراءة مؤكدة.':'لا توجد لقطة متاحة.')+
   (d.snap.pixelStale?' · تعذّر تحديث البيكسل؛ القيم المعروضة من الرصد السابق.':'')+'</small></section>';
 }
 function bindSnapPixelPicker() {
@@ -228,6 +228,7 @@ addEventListener("message",event=>{
   const prior=d.snap.pixels.find(row=>row.key===d.snap.pixelKey);
   d.snap.pixels=[...event.data.snapPixels];
   d.snap.pixelStale=false;
+  d.snap.pixelInitialError=false;
   // Keep the user's actual selection as unavailable, even on an empty success.
   if (prior && !d.snap.pixels.some(row=>row.key===prior.key)) {
    d.snap.pixels.push({key:prior.key,label:prior.label,missing:true});
